@@ -24,6 +24,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right
 video{width:100%;max-height:300px;background:#111;border-radius:10px;margin-top:10px}
 .danger{background:#fff0f0;color:var(--red)}.good{color:var(--green);font-weight:bold}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#photoPreview{width:100%;max-width:320px;border-radius:12px;margin-top:10px}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
 </head>
@@ -35,7 +36,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <button data-tab="children">منداڵان</button>
 <button data-tab="attendance">هاتن و چوون</button>
 <button data-tab="rooms">ژوورەکان</button>
-<button data-tab="camera">کامێرا</button>
+<button data-tab="camera">کامێرا و وێنە</button>
 <button data-tab="reports">ڕاپۆرت</button>
 </nav>
 <section id="home" class="tab">
@@ -43,17 +44,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="stat"><b id="totalKids">0</b><span>کۆی منداڵان</span></div>
 <div class="stat"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div>
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
-<div class="stat"><b id="roomCount">10</b><span>ژوور</span></div>
+<div class="stat"><b>10</b><span>ژوور</span></div>
 </div></div>
-<div class="panel"><h2>تێبینی گرنگ</h2><p class="small">ئەم وەشانە تۆمارکردنی منداڵ و هاتن و چوون بە شێوەی دەستی و پێشبینینی کامێرا دەکات. کامێرا بە تەنها ناسینەوەی ڕووخسار ناکات. زانیارییەکان لەسەر هەمان مۆبایل هەڵدەگیرێن.</p></div>
+<div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لەسەر هەمان مۆبایل هەڵدەگیرێن. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
-<div class="panel"><h2>زیادکردنی منداڵ</h2>
+<div class="panel"><h2>زیادکردنی منداڵ بە شێوەی دەستی</h2>
 <form id="childForm"><div class="grid">
 <div><label for="childName">ناوی منداڵ</label><input id="childName" required placeholder="ناوی تەواو"></div>
 <div><label for="childRoom">ژوور</label><select id="childRoom"></select></div>
 <div><label for="childAge">تەمەن (ساڵ)</label><input id="childAge" type="number" min="1" max="18" placeholder="وەک 8"></div>
-<div><label for="childNote">تێبینی (ئارەزوومەندانە)</label><input id="childNote" placeholder="تێبینی"></div>
 </div><button class="btn primary" type="submit">زیادکردنی منداڵ</button></form></div>
 <div class="panel"><h2>لیستی منداڵان</h2><div class="tablewrap"><table><thead><tr><th>ناو</th><th>ژوور</th><th>تەمەن</th><th>کردار</th></tr></thead><tbody id="childrenRows"></tbody></table></div><div id="childrenEmpty" class="empty">هێشتا هیچ منداڵێک زیاد نەکراوە.</div></div>
 </section>
@@ -61,53 +61,65 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>تۆمارکردنی هاتن و چوون</h2><div class="grid">
 <div><label for="attChild">منداڵ</label><select id="attChild"></select></div>
 <div><label for="attDate">بەروار</label><input id="attDate" type="date"></div>
-</div><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button> <button class="btn" id="leaveBtn">تۆمارکردنی چوون</button>
-<p class="small">لە کاتی هاتنی منداڵ، ناوی هەڵبژێرە و دوگمەی «تۆمارکردنی هاتن» دابگرە. بۆ چوونیش هەمان شێوە.</p></div>
-<div class="panel"><h2>تۆمارەکانی ئەمڕۆ</h2><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="attRows"></tbody></table></div><div id="attEmpty" class="empty">هیچ تۆمارێک نییە.</div></div>
+</div><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button> <button class="btn" id="leaveBtn">تۆمارکردنی چوون</button></div>
+<div class="panel"><h2>تۆمارەکان</h2><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="attRows"></tbody></table></div><div id="attEmpty" class="empty">هیچ تۆمارێک نییە.</div></div>
 </section>
 <section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div></div></section>
 <section id="camera" class="tab hidden">
-<div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">ئەم بەشە کامێرای پشتەوە دەکاتەوە بۆ پێشبینین. بۆ کارکردن، پەڕەکە دەبێت بە HTTPS بێت و مۆڵەتی کامێرا بدەیت. تۆمارکردنی هاتن بە ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p>
-<button class="btn primary" id="startCamera">کردنەوەی کامێرا</button><button class="btn danger" id="stopCamera">داخستنی کامێرا</button>
+<div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">کامێرای پشتەوە بکەرەوە. پەڕەکە دەبێت HTTPS بێت و مۆڵەتی کامێرا بدەیت.</p>
+<button class="btn primary" id="startCamera" type="button">کردنەوەی کامێرا</button><button class="btn danger" id="stopCamera" type="button">داخستنی کامێرا</button>
 <video id="video" autoplay playsinline muted></video><p id="cameraStatus" class="small">کامێرا داخراوە.</p></div>
+<div class="panel"><h2>وێنەگرتن و تۆمارکردنی ناو</h2>
+<p class="small">١) کامێرا بکەرەوە. ٢) وێنە بگرە. ٣) ناوی منداڵ و ژووری دیاری بکە. ٤) تۆمارکردن بکە.</p>
+<button class="btn" id="capturePhoto" type="button">گرتنی وێنە</button>
+<canvas id="photoCanvas" class="hidden"></canvas>
+<img id="photoPreview" class="hidden" alt="وێنەی گیراو">
+<div class="grid">
+<div><label for="photoChildName">ناوی منداڵ</label><input id="photoChildName" placeholder="ناوی تەواو"></div>
+<div><label for="photoChildRoom">ژووری منداڵ</label><select id="photoChildRoom"></select></div>
+<div><label for="photoChildAge">تەمەن (ئارەزوومەندانە)</label><input id="photoChildAge" type="number" min="1" max="18" placeholder="وەک 8"></div>
+</div>
+<button class="btn primary" id="savePhotoChild" type="button">تۆمارکردنی وێنە و ناو</button>
+<p class="small">ناوەکە لە لیستی منداڵاندا هەڵدەگیرێت و وێنەکە بە فایلێکی JPG لە مۆبایلەکەت دادەبەزێت. وێنە لە سێرڤەر هەڵناگیرێت و ناسینەوەی خۆکاری ڕووخسار ناکرێت.</p>
+</div>
 </section>
-<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><div class="grid"><div><label for="reportDate">بەروار</label><input id="reportDate" type="date"></div></div><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرت (CSV)</button><p class="small">ڕاپۆرتەکە دەتوانیت لە Excel بکەیتەوە.</p></div></section>
+<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرت (CSV)</button></div></section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
 <script>
 const ROOMS=Array.from({length:10},(_,i)=>`ژووری ${i+1}`);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let children=get('center_children',[]), records=get('center_records',[]);
+let children=get('center_children',[]),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
-const today=()=>new Date().toLocaleDateString('en-CA');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
 function save(){localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));render()}
-function fillRooms(){['childRoom'].forEach(id=>$(id).innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join(''))}
-function render(){
-$('totalKids').textContent=children.length;
-const todays=records.filter(r=>r.date===today()&&r.arrival);
-$('presentKids').textContent=todays.length;
-$('absentKids').textContent=Math.max(0,children.length-todays.length);
-$('childrenRows').innerHTML=children.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
-$('childrenEmpty').classList.toggle('hidden',children.length>0);
-$('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
-$('roomList').innerHTML=ROOMS.map(room=>`<div class="stat"><b>${children.filter(c=>c.room===room).length}</b><span>${room}</span></div>`).join('');
-renderAttendance();
-}
+function fillRooms(){['childRoom','photoChildRoom'].forEach(id=>$(id).innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join(''))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('totalKids').textContent=children.length;
+ const todays=records.filter(r=>r.date===today()&&r.arrival);
+ $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
+ $('childrenRows').innerHTML=children.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
+ $('childrenEmpty').classList.toggle('hidden',children.length>0);
+ $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
+ $('roomList').innerHTML=ROOMS.map(room=>`<div class="stat"><b>${children.filter(c=>c.room===room).length}</b><span>${room}</span></div>`).join('');
+ renderAttendance();
+}
 function removeChild(id){if(confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە؟')){children=children.filter(c=>c.id!==id);save()}}
-$('childForm').addEventListener('submit',e=>{e.preventDefault();let name=$('childName').value.trim();if(!name)return;children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value,note:$('childNote').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
+$('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
-function mark(type){let id=$('attChild').value,date=$('attDate').value;if(!id){alert('سەرەتا منداڵێک زیاد بکە.');return}let r=currentRecord(id,date);if(!r){r={childId:id,date,arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
-$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');
-$('attDate').addEventListener('change',renderAttendance);
-function renderAttendance(){let date=$('attDate').value;let list=records.filter(r=>r.date===date);$('attRows').innerHTML=list.map(r=>{let c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',list.some(r=>children.some(c=>c.id===r.childId)))}
+function mark(type){const id=$('attChild').value,date=$('attDate').value;if(!id){alert('سەرەتا منداڵێک زیاد بکە.');return}let r=currentRecord(id,date);if(!r){r={childId:id,date,arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
+$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');$('attDate').addEventListener('change',renderAttendance);
+function renderAttendance(){const date=$('attDate').value,list=records.filter(r=>r.date===date);$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
-let stream=null;
-$('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('cameraStatus').textContent='کامێرا کراوەتەوە.'}catch(e){$('cameraStatus').textContent='کامێرا نەکرایەوە. مۆڵەتی کامێرا و HTTPS بپشکنە.'}};
+let stream=null,capturedPhoto='';
+$('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('cameraStatus').textContent='کامێرا کراوەتەوە.'}catch(e){$('cameraStatus').textContent='کامێرا نەکرایەوە؛ مۆڵەتی کامێرا و HTTPS بپشکنە.'}};
 $('stopCamera').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cameraStatus').textContent='کامێرا داخراوە.'};
-$('exportBtn').onclick=()=>{let date=$('reportDate').value;let rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{let c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});let csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
+$('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بکەرەوە.');return}const v=$('video'),canvas=$('photoCanvas');if(!v.videoWidth){alert('چاوەڕێ بکە تا کامێرا ئامادە دەبێت.');return}canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d').drawImage(v,0,0);capturedPhoto=canvas.toDataURL('image/jpeg',.88);$('photoPreview').src=capturedPhoto;$('photoPreview').classList.remove('hidden');$('cameraStatus').textContent='وێنەکە گیرا.'};
+$('savePhotoChild').onclick=()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}children.push({id:Date.now().toString(),name,room:$('photoChildRoom').value,age:$('photoChildAge').value,note:'وێنە لە مۆبایل دابەزێنرا'});save();const a=document.createElement('a');a.href=capturedPhoto;a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.jpg';document.body.appendChild(a);a.click();a.remove();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('ناوی منداڵ تۆمار کرا و وێنەکە دابەزێنرا. فایلەکە لە گەلەری یان Downloads بپارێزە.')};
+$('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
 fillRooms();render();
 </script>
 </body></html>
