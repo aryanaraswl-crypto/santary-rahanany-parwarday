@@ -9,6 +9,7 @@ export default async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !CENTER_APP_PIN) {
     return res.status(503).json({ error: 'Shared database is not configured yet.' });
   }
+  if (req.method === 'GET' && req.query?.status === '1') return res.status(200).json({ configured: true });
   if (req.headers['x-center-pin'] !== CENTER_APP_PIN) {
     return res.status(401).json({ error: 'PIN is incorrect.' });
   }
