@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p></header>
+<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
 <main>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
@@ -46,7 +46,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
 <div class="stat"><b>10</b><span>ژوور</span></div>
 </div></div>
-<div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لەسەر هەمان مۆبایل هەڵدەگیرێن. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
+<div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
 <div class="panel"><h2>زیادکردنی منداڵ بە شێوەی دەستی</h2>
@@ -93,7 +93,48 @@ let children=get('center_children',[]),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
-function save(){localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));render()}
+let sharedPin = '';
+let syncBusy = false;
+function save(){
+ localStorage.setItem('center_children',JSON.stringify(children));
+ localStorage.setItem('center_records',JSON.stringify(records));
+ render();
+ if(sharedPin) syncToServer();
+}
+async function syncToServer(){
+ if(syncBusy || !sharedPin) return;
+ syncBusy=true;
+ try{
+  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({children,records})});
+  if(!response.ok) throw new Error('sync');
+  $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
+ }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.'}
+ finally{syncBusy=false}
+}
+async function connectSharedData(){
+ try{
+  const status=await fetch('/api/data?status=1',{cache:'no-store'});
+  if(!status.ok) throw new Error('not configured');
+  const info=await status.json();
+  if(!info.configured) throw new Error('not configured');
+  sharedPin=sessionStorage.getItem('center_pin')||prompt('PINی هاوبەشی سەنتەر بنووسە:')||'';
+  if(!sharedPin){$('syncStatus').textContent='هاوبەشی ئۆنلاین: چوونەژوورەوە نەکرا.';return}
+  sessionStorage.setItem('center_pin',sharedPin);
+  const response=await fetch('/api/data',{headers:{'x-center-pin':sharedPin},cache:'no-store'});
+  if(response.status===401){sessionStorage.removeItem('center_pin');sharedPin='';$('syncStatus').textContent='PIN هەڵەیە.';alert('PIN هەڵەیە.');return}
+  if(!response.ok) throw new Error('read');
+  const result=await response.json();
+  if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
+   children=result.data.children;records=result.data.records;
+   localStorage.setItem('center_children',JSON.stringify(children));
+   localStorage.setItem('center_records',JSON.stringify(records));
+   render();
+  }else if(children.length || records.length){
+   await syncToServer();
+  }
+  $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';
+ }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین هێشتا ڕێکنەخراوە؛ زانیارییەکان لە مۆبایلەکە پارێزراون.'}
+}
 function fillRooms(){['childRoom','photoChildRoom'].forEach(id=>$(id).innerHTML=ROOMS.map(r=>`<option>${r}</option>`).join(''))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
@@ -122,6 +163,6 @@ $('stopCamera').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());s
 $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بکەرەوە.');return}const v=$('video'),canvas=$('photoCanvas');if(!v.videoWidth){alert('چاوەڕێ بکە تا کامێرا ئامادە دەبێت.');return}canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d').drawImage(v,0,0);capturedPhoto=canvas.toDataURL('image/jpeg',.88);$('photoPreview').src=capturedPhoto;$('photoPreview').classList.remove('hidden');$('cameraStatus').textContent='وێنەکە گیرا.'};
 $('savePhotoChild').onclick=()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}children.push({id:Date.now().toString(),name,room:$('photoChildRoom').value,age:$('photoChildAge').value,note:'وێنە لە مۆبایل دابەزێنرا'});save();const a=document.createElement('a');a.href=capturedPhoto;a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.jpg';document.body.appendChild(a);a.click();a.remove();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('ناوی منداڵ تۆمار کرا و وێنەکە دابەزێنرا. فایلەکە لە گەلەری یان Downloads بپارێزە.')};
 $('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
-fillRooms();render();
+fillRooms();render();connectSharedData();
 </script>
 </body></html>
