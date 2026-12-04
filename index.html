@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <p class="small">ناوەکە لە لیستی منداڵاندا هەڵدەگیرێت و وێنەکە بە فایلێکی JPG لە مۆبایلەکەت دادەبەزێت. وێنە لە سێرڤەر هەڵناگیرێت و ناسینەوەی خۆکاری ڕووخسار ناکرێت.</p>
 </div>
 </section>
-<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرت (CSV)</button></div></section>
+<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرت (CSV)</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
 <script>
@@ -105,14 +105,16 @@ function render(){
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<div class="stat"><b>${children.filter(c=>c.room===room).length}</b><span>${room}</span></div>`).join('');
  renderAttendance();
+ renderReports();
 }
 function removeChild(id){if(confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە؟')){children=children.filter(c=>c.id!==id);save()}}
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function mark(type){const id=$('attChild').value,date=$('attDate').value;if(!id){alert('سەرەتا منداڵێک زیاد بکە.');return}let r=currentRecord(id,date);if(!r){r={childId:id,date,arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
-$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');$('attDate').addEventListener('change',renderAttendance);
+$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');$('attDate').addEventListener('change',renderAttendance);$('reportDate').addEventListener('change',renderReports);
 function renderAttendance(){const date=$('attDate').value,list=records.filter(r=>r.date===date);$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
+function renderReports(){const date=$('reportDate').value,list=records.filter(r=>r.date===date);const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 let stream=null,capturedPhoto='';
 $('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('cameraStatus').textContent='کامێرا کراوەتەوە.'}catch(e){$('cameraStatus').textContent='کامێرا نەکرایەوە؛ مۆڵەتی کامێرا و HTTPS بپشکنە.'}};
