@@ -72,6 +72,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>وێنەگرتن و تۆمارکردنی ناو</h2>
 <p class="small">١) کامێرا بکەرەوە. ٢) وێنە بگرە. ٣) ناوی منداڵ و ژووری دیاری بکە. ٤) تۆمارکردن بکە.</p>
 <button class="btn" id="capturePhoto" type="button">گرتنی وێنە</button>
+<div class="grid"><div><label for="cameraAttChild">منداڵ بۆ تۆمارکردنی ئامادەبوون</label><select id="cameraAttChild"></select></div></div>
+<button class="btn primary" id="cameraCheckIn" type="button">تۆمارکردنی ئامادەبوون بە پشتڕاستکردنەوەی وێنە</button>
+<p class="small">وێنەکە تەنها بۆ پشتڕاستکردنەوەی دەستی بەکاردێت؛ سیستەم ڕووخسار ناناسێتەوە و وێنە لە سێرڤەر هەڵناگرێت.</p>
 <canvas id="photoCanvas" class="hidden"></canvas>
 <img id="photoPreview" class="hidden" alt="وێنەی گیراو">
 <div class="grid">
@@ -144,6 +147,7 @@ function render(){
  $('childrenRows').innerHTML=children.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
+ $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<div class="stat"><b>${children.filter(c=>c.room===room).length}</b><span>${room}</span></div>`).join('');
  renderAttendance();
  renderReports();
@@ -153,7 +157,9 @@ $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('ch
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function mark(type){const id=$('attChild').value,date=$('attDate').value;if(!id){alert('سەرەتا منداڵێک زیاد بکە.');return}let r=currentRecord(id,date);if(!r){r={childId:id,date,arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
-$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');$('attDate').addEventListener('change',renderAttendance);$('reportDate').addEventListener('change',renderReports);
+$('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');
+$('cameraCheckIn').onclick=()=>{if(!capturedPhoto){alert('سەرەتا وێنە بگرە بۆ پشتڕاستکردنەوە.');return}const id=$('cameraAttChild').value;if(!id){alert('تکایە منداڵێک هەڵبژێرە.');return}const date=today();let r=currentRecord(id,date);if(!r){r={childId:id,date,arrival:'',departure:''};records.push(r)}if(r.arrival){alert('هاتنی ئەم منداڵە ئەمڕۆ پێشتر تۆمار کراوە.');return}r.arrival=clock();save();capturedPhoto='';$('cameraStatus').textContent='ئامادەبوون بە سەرکەوتوویی تۆمار کرا؛ وێنەکە لە سێرڤەر هەڵنەگیرا.';alert('ئامادەبوونی منداڵ تۆمار کرا. وێنەکە تەنها بۆ پشتڕاستکردنەوە بوو.');};
+$('attDate').addEventListener('change',renderAttendance);$('reportDate').addEventListener('change',renderReports);
 function renderAttendance(){const date=$('attDate').value,list=records.filter(r=>r.date===date);$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
 function renderReports(){const date=$('reportDate').value,list=records.filter(r=>r.date===date);const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
