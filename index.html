@@ -128,10 +128,24 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   children=result.data.children;records=result.data.records;
+   const remoteChildren=result.data.children;
+   const remoteRecords=result.data.records;
+   const mergedChildren=[...remoteChildren];
+   for(const child of children){
+    if(!mergedChildren.some(x=>x.id===child.id || (x.name===child.name && x.room===child.room))) mergedChildren.push(child);
+   }
+   const mergedRecords=[...remoteRecords];
+   for(const record of records){
+    const index=mergedRecords.findIndex(x=>x.childId===record.childId && x.date===record.date);
+    if(index<0) mergedRecords.push(record);
+    else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
+   }
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length;
+   children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
    render();
+   if(localDataWasAdded) await syncToServer();
   }else if(children.length || records.length){
    await syncToServer();
   }
