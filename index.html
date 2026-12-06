@@ -93,6 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4','مێخەکی 5','مێخەکی 6','وەنەوشەی 1','وەنەوشەی 2','وەنەوشەی 3','وەنەوشەی 4'];
 const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let deletedChildIds=get('center_deleted_children',[]);
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -102,6 +103,7 @@ let syncBusy = false;
 function save(){
  localStorage.setItem('center_children',JSON.stringify(children));
  localStorage.setItem('center_records',JSON.stringify(records));
+ localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
  render();
  if(sharedPin) syncToServer();
 }
@@ -109,7 +111,7 @@ async function syncToServer(){
  if(syncBusy || !sharedPin) return;
  syncBusy=true;
  try{
-  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({children,records})});
+  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({children,records,deletedChildIds})});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
  }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.'}
@@ -129,22 +131,25 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room}));
-   const remoteRecords=result.data.records;
+   const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
+   deletedChildIds=[...new Set([...deletedChildIds,...remoteDeleted])];
+   const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room})).filter(c=>!deletedChildIds.includes(c.id));
+   const remoteRecords=result.data.records.filter(r=>!deletedChildIds.includes(r.childId));
    const mergedChildren=[...remoteChildren];
    for(const child of children){
-    if(!mergedChildren.some(x=>x.id===child.id || (x.name===child.name && x.room===child.room))) mergedChildren.push(child);
+    if(!deletedChildIds.includes(child.id) && !mergedChildren.some(x=>x.id===child.id || (x.name===child.name && x.room===child.room))) mergedChildren.push(child);
    }
    const mergedRecords=[...remoteRecords];
-   for(const record of records){
+   for(const record of records.filter(r=>!deletedChildIds.includes(r.childId))){
     const index=mergedRecords.findIndex(x=>x.childId===record.childId && x.date===record.date);
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
    }
-   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || result.data.children.some(c=>ROOM_MAP[c.room]);
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]);
    children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
+   localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
    render();
    if(localDataWasAdded) await syncToServer();
   }else if(children.length || records.length){
@@ -169,7 +174,17 @@ function render(){
  renderAttendance();
  renderReports();
 }
-function removeChild(id){if(confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە؟')){children=children.filter(c=>c.id!==id);save()}}
+async function removeChild(id){
+ if(!confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە و وێنە و هەموو تۆمارەکانی؟')) return;
+ const child=children.find(c=>c.id===id); if(!child) return;
+ if(child.photoPath){
+  if(!sharedPin){alert('بۆ سڕینەوەی وێنە، پێویستە هاوبەشی ئۆنلاین پەیوەست بێت.');return}
+  try{const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'x-center-pin':sharedPin}});if(!response.ok) throw new Error('photo delete failed')}catch(e){alert('وێنەکە نەسڕایەوە؛ هیچ زانیارییەک نەسڕدراوەتەوە. تکایە دووبارە هەوڵ بدە.');return}
+ }
+ deletedChildIds=[...new Set([...deletedChildIds,id])];
+ children=children.filter(c=>c.id!==id); records=records.filter(r=>r.childId!==id); save();
+ alert('ناو، وێنە و هەموو تۆمارەکانی منداڵەکە سڕدرانەوە.');
+}
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
