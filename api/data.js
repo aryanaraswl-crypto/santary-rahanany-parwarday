@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     }
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    if (!body || !Array.isArray(body.children) || !Array.isArray(body.records)) {
+    if (!body || !Array.isArray(body.children) || !Array.isArray(body.records) || (body.deletedChildIds !== undefined && !Array.isArray(body.deletedChildIds))) {
       return res.status(400).json({ error: 'Invalid data format.' });
     }
     if (body.children.length > 500 || body.records.length > 20000) {
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     const response = await fetch(endpoint + '?on_conflict=id', {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: 'main', data: { children: body.children, records: body.records }, updated_at: new Date().toISOString() })
+      body: JSON.stringify({ id: 'main', data: { children: body.children, records: body.records, deletedChildIds: body.deletedChildIds || [] }, updated_at: new Date().toISOString() })
     });
     if (!response.ok) throw new Error('Database write failed: ' + response.status);
     return res.status(200).json({ ok: true });
