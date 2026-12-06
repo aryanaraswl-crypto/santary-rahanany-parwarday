@@ -7,7 +7,8 @@
     "mobile:android": "cap sync android",
     "mobile:ios": "cap sync ios",
     "mobile:add-android": "cap add android",
-    "mobile:add-ios": "cap add ios"
+    "mobile:add-ios": "cap add ios",
+    "build:android": "cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
