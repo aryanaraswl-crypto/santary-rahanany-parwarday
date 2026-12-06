@@ -34,6 +34,18 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, photoPath: childId + '.jpg' });
     }
 
+    if (req.method === 'DELETE') {
+      const childId = String(req.query?.childId || '');
+      if (!/^[a-zA-Z0-9_-]{1,80}$/.test(childId)) return res.status(400).json({ error: 'Invalid child ID.' });
+      const removed = await fetch(base + '/storage/v1/object/child-photos', {
+        method: 'DELETE',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prefixes: [childId + '.jpg'] })
+      });
+      if (!removed.ok) { const detail = await removed.text(); console.error('Photo delete failed:', removed.status, detail); return res.status(502).json({ error: 'Photo delete failed.' }); }
+      return res.status(200).json({ ok: true });
+    }
+
     if (req.method === 'GET') {
       const childId = String(req.query?.childId || '');
       if (!/^[a-zA-Z0-9_-]{1,80}$/.test(childId)) return res.status(400).json({ error: 'Invalid child ID.' });
@@ -50,7 +62,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ url });
     }
 
-    res.setHeader('Allow', 'GET, POST');
+    res.setHeader('Allow', 'GET, POST, DELETE');
     return res.status(405).json({ error: 'Method not allowed.' });
   } catch (error) {
     console.error(error);
