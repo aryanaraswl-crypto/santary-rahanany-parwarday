@@ -1,0 +1,11 @@
+{
+  "appId": "com.santary.rahanany",
+  "appName": "تۆمارکردنی منداڵان",
+  "webDir": "mobile-web",
+  "server": {
+    "url": "https://centerrahenansite-1.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "loggingBehavior": "none"
+}
