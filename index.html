@@ -44,7 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="stat"><b id="totalKids">0</b><span>کۆی منداڵان</span></div>
 <div class="stat"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div>
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
-<div class="stat"><b>10</b><span>ژوور</span></div>
+<div class="stat"><b id="roomCount">10</b><span>ژوور</span></div>
 </div></div>
 <div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
@@ -90,9 +90,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
 <script>
-const ROOMS=Array.from({length:10},(_,i)=>`ژووری ${i+1}`);
+const ROOMS=['ژوری مێخەکی 1','ژوری مێخەکی 2','ژوری مێخەکی 3','ژوری مێخەکی 4','ژوری مێخەکی 5','ژوری مێخەکی 6','ژوری وەنەوشەی 1','ژوری وەنەوشەی 2','ژوری وەنەوشەی 3','ژوری وەنەوشەی 4'];
+const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[`ژووری ${i+1}`,ROOMS[i]]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let children=get('center_children',[]),records=get('center_records',[]);
+let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
@@ -128,7 +129,7 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   const remoteChildren=result.data.children;
+   const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room}));
    const remoteRecords=result.data.records;
    const mergedChildren=[...remoteChildren];
    for(const child of children){
@@ -140,7 +141,7 @@ async function connectSharedData(){
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
    }
-   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length;
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || result.data.children.some(c=>ROOM_MAP[c.room]);
    children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
@@ -156,6 +157,7 @@ function fillRooms(){['childRoom','photoChildRoom'].forEach(id=>$(id).innerHTML=
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
  $('totalKids').textContent=children.length;
+ $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
  $('childrenRows').innerHTML=children.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
