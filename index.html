@@ -18,6 +18,7 @@ h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repea
 label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
 button{font:inherit}.btn{margin-top:10px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .stat{background:#f5f9fd;border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:25px;display:block;color:var(--blue)}.stat span{font-size:13px;color:var(--muted)}
+.room-card{width:100%;text-align:center;cursor:pointer;font-family:inherit;transition:transform .12s,border-color .12s}.room-card:active{transform:scale(.98)}.room-card:focus{outline:3px solid #91c9f0;outline-offset:2px}.room-card small{display:block;color:var(--blue);font-weight:bold;margin-top:7px}.room-modal{position:fixed;inset:0;background:#10233799;display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}.room-modal-card{background:white;width:min(100%,440px);max-height:80vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 12px 40px #0003}.room-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.room-modal-head h2{margin:0}.room-close{border:0;border-radius:9px;padding:8px 12px;background:#eef3f8;cursor:pointer}.room-child-list{list-style:none;padding:0;margin:14px 0 0}.room-child-list li{padding:12px;border-bottom:1px solid var(--line);font-size:15px}.room-child-list li:last-child{border:0}
 table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f4f7fb}
 .tablewrap{overflow:auto}.empty{color:var(--muted);padding:16px;text-align:center}
 .hidden{display:none!important}.small{font-size:12px;color:var(--muted);line-height:1.8}
@@ -65,6 +66,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>تۆمارەکان</h2><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="attRows"></tbody></table></div><div id="attEmpty" class="empty">هیچ تۆمارێک نییە.</div></div>
 </section>
 <section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div></div></section>
+<div id="roomModal" class="room-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><div class="room-modal-card"><div class="room-modal-head"><h2 id="roomModalTitle">منداڵانی ژوور</h2><button type="button" id="closeRoomModal" class="room-close">داخستن ✕</button></div><p id="roomModalCount" class="small"></p><ul id="roomModalChildren" class="room-child-list"></ul></div></div>
 <section id="camera" class="tab hidden">
 <div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">کامێرای پشتەوە بکەرەوە. پەڕەکە دەبێت HTTPS بێت و مۆڵەتی کامێرا بدەیت.</p>
 <button class="btn primary" id="startCamera" type="button">کردنەوەی کامێرا</button><button class="btn danger" id="stopCamera" type="button">داخستنی کامێرا</button>
@@ -171,7 +173,7 @@ function render(){
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
- $('roomList').innerHTML=ROOMS.map(room=>`<div class="stat"><b>${children.filter(c=>c.room===room).length}</b><span>${room}</span></div>`).join('');
+ $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
  renderAttendance();
  renderReports();
 }
@@ -206,6 +208,11 @@ async function deleteChildRecord(id){
  }
 }
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
+function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModalTitle').textContent='منداڵانی '+room;$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
+$('roomList').addEventListener('click',e=>{const card=e.target.closest('[data-room-open]');if(card)openRoomModal(card.dataset.roomOpen)});
+$('closeRoomModal').onclick=()=>$('roomModal').classList.add('hidden');
+$('roomModal').addEventListener('click',e=>{if(e.target===$('roomModal'))$('roomModal').classList.add('hidden')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('roomModal').classList.add('hidden')});
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
