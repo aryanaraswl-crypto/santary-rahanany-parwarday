@@ -2,12 +2,19 @@ export const config = { api: { bodyParser: { sizeLimit: '1mb' } } };
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CENTER_APP_PIN } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !CENTER_APP_PIN) {
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) {
     return res.status(503).json({ error: 'Shared storage is not configured.' });
   }
-  if (req.headers['x-center-pin'] !== CENTER_APP_PIN) {
-    return res.status(401).json({ error: 'PIN is incorrect.' });
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) return res.status(401).json({ error: 'Authentication required.' });
+  const authCheck = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', {
+    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + token }
+  });
+  if (!authCheck.ok) return res.status(401).json({ error: 'Session is invalid.' });
+  const authUser = await authCheck.json();
+  if (String(authUser.email || '').toLowerCase() !== 'aryan.a.raswl@gmail.com') {
+    return res.status(403).json({ error: 'This account is not authorized.' });
   }
   const base = SUPABASE_URL.replace(/\/$/, '');
   const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY };
