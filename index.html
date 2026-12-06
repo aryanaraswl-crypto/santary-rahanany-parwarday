@@ -178,15 +178,32 @@ function render(){
 async function deleteChildRecord(id){
  if(!confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە و وێنە و هەموو تۆمارەکانی؟')) return;
  const child=children.find(c=>c.id===id); if(!child) return;
- if(child.photoPath){
-  if(!sharedPin){alert('بۆ سڕینەوەی وێنە، پێویستە هاوبەشی ئۆنلاین پەیوەست بێت.');return}
-  try{const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'x-center-pin':sharedPin}});if(!response.ok) throw new Error('photo delete failed')}catch(e){alert('وێنەکە نەسڕایەوە؛ هیچ زانیارییەک نەسڕدراوەتەوە. تکایە دووبارە هەوڵ بدە.');return}
- }
+
+ // Always remove the child locally first. A failed photo request must never
+ // prevent the name and attendance records from being deleted.
  deletedChildIds=[...new Set([...deletedChildIds,id])];
- children=children.filter(c=>c.id!==id); records=records.filter(r=>r.childId!==id);
- localStorage.setItem('center_children',JSON.stringify(children)); localStorage.setItem('center_records',JSON.stringify(records)); localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds)); render();
- const synced=await syncToServer();
- alert(synced?'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕدرانەوە.':'لە مۆبایلەکەت سڕدرایەوە، بەڵام هاوبەشی ئۆنلاین سەرکەوتوو نەبوو؛ پەیوەندی بپشکنە و دووبارە هەوڵ بدە.');
+ children=children.filter(c=>c.id!==id);
+ records=records.filter(r=>r.childId!==id);
+ localStorage.setItem('center_children',JSON.stringify(children));
+ localStorage.setItem('center_records',JSON.stringify(records));
+ localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
+ render();
+
+ let photoRemoved=!child.photoPath;
+ if(child.photoPath && sharedPin){
+  try{
+   const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'x-center-pin':sharedPin}});
+   photoRemoved=response.ok;
+  }catch(e){photoRemoved=false}
+ }
+ const synced=sharedPin ? await syncToServer() : false;
+ if(synced){
+  alert(photoRemoved
+   ? 'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕانەوە.'
+   : 'ناو و تۆمارەکان لە هەموو مۆبایلەکان سڕانەوە؛ بەڵام سڕینەوەی فایلەکەی وێنە لە سێرڤەر سەرکەوتوو نەبوو.');
+ }else{
+  alert('ناو و تۆمارەکانی منداڵەکە لەم مۆبایلە سڕانەوە. بۆ ئەوەی لە مۆبایلەکانی تر و لە سێرڤەرەوەش بسڕدرێنەوە، کاتێک هاوبەشی ئۆنلاین پەیوەست بوو زانیارییەکان هاوکات دەبنەوە.');
+ }
 }
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
