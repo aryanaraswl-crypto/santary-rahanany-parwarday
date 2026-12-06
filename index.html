@@ -166,7 +166,7 @@ function render(){
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
- $('childrenRows').innerHTML=children.map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
+ $('childrenRows').innerHTML=children.map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
  loadChildPhotos();
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
@@ -175,7 +175,7 @@ function render(){
  renderAttendance();
  renderReports();
 }
-async function removeChild(id){
+async function deleteChildRecord(id){
  if(!confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە و وێنە و هەموو تۆمارەکانی؟')) return;
  const child=children.find(c=>c.id===id); if(!child) return;
  if(child.photoPath){
@@ -188,6 +188,7 @@ async function removeChild(id){
  const synced=await syncToServer();
  alert(synced?'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕدرانەوە.':'لە مۆبایلەکەت سڕدرایەوە، بەڵام هاوبەشی ئۆنلاین سەرکەوتوو نەبوو؛ پەیوەندی بپشکنە و دووبارە هەوڵ بدە.');
 }
+$('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
