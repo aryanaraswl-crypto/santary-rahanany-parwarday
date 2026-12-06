@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right
 video{width:100%;max-height:300px;background:#111;border-radius:10px;margin-top:10px}
 .danger{background:#fff0f0;color:var(--red)}.good{color:var(--green);font-weight:bold}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-#photoPreview{width:100%;max-width:320px;border-radius:12px;margin-top:10px}
+#photoPreview{width:100%;max-width:320px;border-radius:12px;margin-top:10px}.child-photo{width:54px;height:54px;object-fit:cover;border-radius:9px;background:#eef2f7}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
 </head>
@@ -55,7 +55,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div><label for="childRoom">ژوور</label><select id="childRoom"></select></div>
 <div><label for="childAge">تەمەن (ساڵ)</label><input id="childAge" type="number" min="1" max="18" placeholder="وەک 8"></div>
 </div><button class="btn primary" type="submit">زیادکردنی منداڵ</button></form></div>
-<div class="panel"><h2>لیستی منداڵان</h2><div class="tablewrap"><table><thead><tr><th>ناو</th><th>ژوور</th><th>تەمەن</th><th>کردار</th></tr></thead><tbody id="childrenRows"></tbody></table></div><div id="childrenEmpty" class="empty">هێشتا هیچ منداڵێک زیاد نەکراوە.</div></div>
+<div class="panel"><h2>لیستی منداڵان</h2><div class="tablewrap"><table><thead><tr><th>وێنە</th><th>ناو</th><th>ژوور</th><th>تەمەن</th><th>کردار</th></tr></thead><tbody id="childrenRows"></tbody></table></div><div id="childrenEmpty" class="empty">هێشتا هیچ منداڵێک زیاد نەکراوە.</div></div>
 </section>
 <section id="attendance" class="tab hidden">
 <div class="panel"><h2>تۆمارکردنی هاتن و چوون</h2><div class="grid">
@@ -160,7 +160,8 @@ function render(){
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
- $('childrenRows').innerHTML=children.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
+ $('childrenRows').innerHTML=children.map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger" onclick="removeChild('${c.id}')">سڕینەوە</button></td></tr>`).join('');
+ loadChildPhotos();
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
@@ -179,11 +180,23 @@ $('attDate').addEventListener('change',renderAttendance);$('reportDate').addEven
 function renderAttendance(){const date=$('attDate').value,list=records.filter(r=>r.date===date);$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${c.room}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
 function renderReports(){const date=$('reportDate').value,list=records.filter(r=>r.date===date);const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
+async function loadChildPhotos(){
+ if(!sharedPin) return;
+ for(const child of children.filter(c=>c.photoPath)){
+  const img=document.getElementById('child-photo-'+child.id); if(!img) continue;
+  try{
+   const response=await fetch('/api/photo?childId='+encodeURIComponent(child.id),{headers:{'x-center-pin':sharedPin},cache:'no-store'});
+   if(!response.ok) continue;
+   const data=await response.json();
+   if(data.url) img.src=data.url;
+  }catch(e){}
+ }
+}
 let stream=null,capturedPhoto='';
 $('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('cameraStatus').textContent='کامێرا کراوەتەوە.'}catch(e){$('cameraStatus').textContent='کامێرا نەکرایەوە؛ مۆڵەتی کامێرا و HTTPS بپشکنە.'}};
 $('stopCamera').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cameraStatus').textContent='کامێرا داخراوە.'};
 $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بکەرەوە.');return}const v=$('video'),canvas=$('photoCanvas');if(!v.videoWidth){alert('چاوەڕێ بکە تا کامێرا ئامادە دەبێت.');return}canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d').drawImage(v,0,0);capturedPhoto=canvas.toDataURL('image/jpeg',.88);$('photoPreview').src=capturedPhoto;$('photoPreview').classList.remove('hidden');$('cameraStatus').textContent='وێنەکە گیرا.'};
-$('savePhotoChild').onclick=()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}children.push({id:Date.now().toString(),name,room:$('photoChildRoom').value,age:$('photoChildAge').value,note:'وێنە لە مۆبایل دابەزێنرا'});save();const a=document.createElement('a');a.href=capturedPhoto;a.download=name.replace(/[\\/:*?"<>|]/g,'_')+'.jpg';document.body.appendChild(a);a.click();a.remove();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('ناوی منداڵ تۆمار کرا و وێنەکە دابەزێنرا. فایلەکە لە گەلەری یان Downloads بپارێزە.')};
+$('savePhotoChild').onclick=async()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!sharedPin){alert('پەیوەندی هاوبەشی ئۆنلاین نییە؛ تکایە دووبارە پەیوەست ببە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,age:$('photoChildAge').value,photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و PIN بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
 $('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
 fillRooms();render();connectSharedData();
 </script>
