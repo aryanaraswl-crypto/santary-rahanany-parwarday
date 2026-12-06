@@ -259,7 +259,7 @@ async function initializeAuth(){
   if(!cfgRes.ok) throw new Error('Auth config missing');
   const cfg=await cfgRes.json();
   if(!cfg.url||!cfg.anonKey) throw new Error('Auth config missing');
-  supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+  supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(session && session.user?.email?.toLowerCase()===OWNER_EMAIL){
    authSession=session;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
@@ -287,7 +287,7 @@ $('sendLoginLink').onclick=async()=>{
  const btn=$('sendLoginLink');btn.disabled=true;$('loginStatus').textContent='لینکی چوونەژوورەوە دەنێردرێت...';
  try{
   if(!supabaseClient) throw new Error('Auth config missing');
-  const {error}=await supabaseClient.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:location.origin,shouldCreateUser:true}});
+  const {error}=await supabaseClient.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:'https://centerrahenansite-1-git-main-aryan-09cc.vercel.app',shouldCreateUser:true}});
   if(error) throw error;
   $('loginStatus').textContent='لینکەکە نێردرا. ئیمەیڵەکەت بکەرەوە و لینکی چوونەژوورەوە بکە.';
  }catch(e){$('loginStatus').textContent='ناردنی لینک سەرکەوتوو نەبوو. ڕێکخستنی ئیمەیڵی Supabase بپشکنە.'}
