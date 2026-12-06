@@ -90,8 +90,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
 <script>
-const ROOMS=['ژوری مێخەکی 1','ژوری مێخەکی 2','ژوری مێخەکی 3','ژوری مێخەکی 4','ژوری مێخەکی 5','ژوری مێخەکی 6','ژوری وەنەوشەی 1','ژوری وەنەوشەی 2','ژوری وەنەوشەی 3','ژوری وەنەوشەی 4'];
-const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[`ژووری ${i+1}`,ROOMS[i]]));
+const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4','مێخەکی 5','مێخەکی 6','وەنەوشەی 1','وەنەوشەی 2','وەنەوشەی 3','وەنەوشەی 4'];
+const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
