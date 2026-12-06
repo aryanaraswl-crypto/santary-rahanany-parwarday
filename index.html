@@ -37,8 +37,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
 </head>
-<body>
-<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
+<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">بۆ پاراستنی زانیارییەکانی منداڵان، لینکی چوونەژوورەوە بۆ ئیمەیڵی خاوەنی سەنتەر دەنێردرێت.</p><label for="loginEmail">ئیمەیڵی خاوەن</label><input id="loginEmail" type="email" value="aryan.a.raswl@gmail.com" readonly><button id="sendLoginLink" type="button" class="btn primary" style="width:100%">ناردنی لینکی چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
@@ -99,6 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرت (CSV)</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4','مێخەکی 5','مێخەکی 6','وەنەوشەی 1','وەنەوشەی 2','وەنەوشەی 3','وەنەوشەی 4'];
 const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
@@ -108,20 +109,22 @@ let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.ro
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
-let sharedPin = '';
+let supabaseClient=null;
+let authSession=null;
+const OWNER_EMAIL='aryan.a.raswl@gmail.com';
 let syncBusy = false;
 function save(){
  localStorage.setItem('center_children',JSON.stringify(children));
  localStorage.setItem('center_records',JSON.stringify(records));
  localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
  render();
- if(sharedPin) syncToServer();
+ if(authSession) syncToServer();
 }
 async function syncToServer(){
- if(syncBusy || !sharedPin) return;
+ if(syncBusy || !authSession) return;
  syncBusy=true;
  try{
-  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({children,records,deletedChildIds})});
+  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authSession.access_token},body:JSON.stringify({children,records,deletedChildIds})});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
   return true;
@@ -134,11 +137,9 @@ async function connectSharedData(){
   if(!status.ok) throw new Error('not configured');
   const info=await status.json();
   if(!info.configured) throw new Error('not configured');
-  sharedPin=sessionStorage.getItem('center_pin')||prompt('PINی هاوبەشی سەنتەر بنووسە:')||'';
-  if(!sharedPin){$('syncStatus').textContent='هاوبەشی ئۆنلاین: چوونەژوورەوە نەکرا.';return}
-  sessionStorage.setItem('center_pin',sharedPin);
-  const response=await fetch('/api/data',{headers:{'x-center-pin':sharedPin},cache:'no-store'});
-  if(response.status===401){sessionStorage.removeItem('center_pin');sharedPin='';$('syncStatus').textContent='PIN هەڵەیە.';alert('PIN هەڵەیە.');return}
+  if(!authSession) throw new Error('not signed in');
+  const response=await fetch('/api/data',{headers:{'Authorization':'Bearer '+authSession.access_token},cache:'no-store'});
+  if(response.status===401){await supabaseClient.auth.signOut();authSession=null;$('syncStatus').textContent='چوونەژوورەوە دووبارە بکە.';return}
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
@@ -200,13 +201,13 @@ async function deleteChildRecord(id){
  render();
 
  let photoRemoved=!child.photoPath;
- if(child.photoPath && sharedPin){
+ if(child.photoPath && authSession){
   try{
-   const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'x-center-pin':sharedPin}});
+   const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'Authorization':'Bearer '+authSession.access_token}});
    photoRemoved=response.ok;
   }catch(e){photoRemoved=false}
  }
- const synced=sharedPin ? await syncToServer() : false;
+ const synced=authSession ? await syncToServer() : false;
  if(synced){
   alert(photoRemoved
    ? 'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕانەوە.'
@@ -234,11 +235,11 @@ function renderAttendance(){const date=$('attDate').value,list=sortRecordsByRoom
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 async function loadChildPhotos(){
- if(!sharedPin) return;
+ if(!authSession) return;
  for(const child of children.filter(c=>c.photoPath)){
   const img=document.getElementById('child-photo-'+child.id); if(!img) continue;
   try{
-   const response=await fetch('/api/photo?childId='+encodeURIComponent(child.id),{headers:{'x-center-pin':sharedPin},cache:'no-store'});
+   const response=await fetch('/api/photo?childId='+encodeURIComponent(child.id),{headers:{'Authorization':'Bearer '+authSession.access_token},cache:'no-store'});
    if(!response.ok) continue;
    const data=await response.json();
    if(data.url) img.src=data.url;
@@ -249,9 +250,51 @@ let stream=null,capturedPhoto='';
 $('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('cameraStatus').textContent='کامێرا کراوەتەوە.'}catch(e){$('cameraStatus').textContent='کامێرا نەکرایەوە؛ مۆڵەتی کامێرا و HTTPS بپشکنە.'}};
 $('stopCamera').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cameraStatus').textContent='کامێرا داخراوە.'};
 $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بکەرەوە.');return}const v=$('video'),canvas=$('photoCanvas');if(!v.videoWidth){alert('چاوەڕێ بکە تا کامێرا ئامادە دەبێت.');return}canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d').drawImage(v,0,0);capturedPhoto=canvas.toDataURL('image/jpeg',.88);$('photoPreview').src=capturedPhoto;$('photoPreview').classList.remove('hidden');$('cameraStatus').textContent='وێنەکە گیرا.'};
-$('savePhotoChild').onclick=async()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!sharedPin){alert('پەیوەندی هاوبەشی ئۆنلاین نییە؛ تکایە دووبارە پەیوەست ببە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,age:$('photoChildAge').value,photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و PIN بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
+$('savePhotoChild').onclick=async()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!authSession){alert('سەرەتا بە هەژماری سەنتەر بچۆ ژوورەوە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authSession.access_token},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,age:$('photoChildAge').value,photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و هەژماری بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
 $('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
-fillRooms();render();connectSharedData();
+fillRooms();render();
+async function initializeAuth(){
+ try{
+  const cfgRes=await fetch('/api/auth-config',{cache:'no-store'});
+  if(!cfgRes.ok) throw new Error('Auth config missing');
+  const cfg=await cfgRes.json();
+  if(!cfg.url||!cfg.anonKey) throw new Error('Auth config missing');
+  supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(session && session.user?.email?.toLowerCase()===OWNER_EMAIL){
+   authSession=session;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
+   await connectSharedData();
+  }else{
+   if(session) await supabaseClient.auth.signOut();
+   $('authGate').style.display='flex';
+  }
+  supabaseClient.auth.onAuthStateChange(async(_event,sessionNow)=>{
+   if(sessionNow && sessionNow.user?.email?.toLowerCase()===OWNER_EMAIL){
+    authSession=sessionNow;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
+    await connectSharedData();
+   }else{
+    authSession=null;$('logoutBtn').style.display='none';$('authGate').style.display='flex';
+    $('syncStatus').textContent='تکایە بە ئیمەیڵی خاوەنی سەنتەر بچۆ ژوورەوە.';
+   }
+  });
+ }catch(e){
+  $('authGate').style.display='flex';
+  $('loginStatus').textContent='ڕێکخستنی چوونەژوورەوە تەواو نییە؛ کلیلی Supabase Auth پێویستە.';
+  $('syncStatus').textContent='چوونەژوورەوەی ئۆنلاین ڕێکنەخراوە.';
+ }
+}
+$('sendLoginLink').onclick=async()=>{
+ const btn=$('sendLoginLink');btn.disabled=true;$('loginStatus').textContent='لینکی چوونەژوورەوە دەنێردرێت...';
+ try{
+  if(!supabaseClient) throw new Error('Auth config missing');
+  const {error}=await supabaseClient.auth.signInWithOtp({email:OWNER_EMAIL,options:{emailRedirectTo:location.origin,shouldCreateUser:true}});
+  if(error) throw error;
+  $('loginStatus').textContent='لینکەکە نێردرا. ئیمەیڵەکەت بکەرەوە و لینکی چوونەژوورەوە بکە.';
+ }catch(e){$('loginStatus').textContent='ناردنی لینک سەرکەوتوو نەبوو. ڕێکخستنی ئیمەیڵی Supabase بپشکنە.'}
+ finally{btn.disabled=false}
+};
+$('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
+initializeAuth();
 </script>
 
 <script>
