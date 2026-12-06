@@ -114,7 +114,8 @@ async function syncToServer(){
   const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({children,records,deletedChildIds})});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
- }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.'}
+  return true;
+ }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.';return false}
  finally{syncBusy=false}
 }
 async function connectSharedData(){
@@ -182,8 +183,10 @@ async function removeChild(id){
   try{const response=await fetch('/api/photo?childId='+encodeURIComponent(id),{method:'DELETE',headers:{'x-center-pin':sharedPin}});if(!response.ok) throw new Error('photo delete failed')}catch(e){alert('وێنەکە نەسڕایەوە؛ هیچ زانیارییەک نەسڕدراوەتەوە. تکایە دووبارە هەوڵ بدە.');return}
  }
  deletedChildIds=[...new Set([...deletedChildIds,id])];
- children=children.filter(c=>c.id!==id); records=records.filter(r=>r.childId!==id); save();
- alert('ناو، وێنە و هەموو تۆمارەکانی منداڵەکە سڕدرانەوە.');
+ children=children.filter(c=>c.id!==id); records=records.filter(r=>r.childId!==id);
+ localStorage.setItem('center_children',JSON.stringify(children)); localStorage.setItem('center_records',JSON.stringify(records)); localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds)); render();
+ const synced=await syncToServer();
+ alert(synced?'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕدرانەوە.':'لە مۆبایلەکەت سڕدرایەوە، بەڵام هاوبەشی ئۆنلاین سەرکەوتوو نەبوو؛ پەیوەندی بپشکنە و دووبارە هەوڵ بدە.');
 }
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim();if(!name)return;if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,age:$('childAge').value});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
