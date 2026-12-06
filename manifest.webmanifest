@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "سیستەمی تۆمارکردنی هاتن و چوونی منداڵان",
+  "short_name": "تۆمارکردنی منداڵان",
+  "description": "سیستەمی هاوبەشی تۆمارکردنی هاتن و چوونی منداڵان",
+  "lang": "ckb",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#1769aa",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

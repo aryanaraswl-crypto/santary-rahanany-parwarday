@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769aa">
+<meta name="application-name" content="سیستەمی تۆمارکردنی هاتن و چوونی منداڵان">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تۆمارکردنی منداڵان">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg">
+<link rel="apple-touch-icon" href="/icons/app-icon.svg">
 <title>سیستەمی تۆمارکردنی منداڵان</title>
 <style>
 :root{--blue:#1769aa;--bg:#f3f6fa;--ink:#172536;--muted:#64748b;--line:#dce4ed;--green:#168653;--red:#bd3e3e}
@@ -244,5 +252,13 @@ $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بک
 $('savePhotoChild').onclick=async()=>{const name=$('photoChildName').value.trim();if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!sharedPin){alert('پەیوەندی هاوبەشی ئۆنلاین نییە؛ تکایە دووبارە پەیوەست ببە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','x-center-pin':sharedPin},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,age:$('photoChildAge').value,photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildAge').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و PIN بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
 $('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
 fillRooms();render();connectSharedData();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
 </script>
 </body></html>
