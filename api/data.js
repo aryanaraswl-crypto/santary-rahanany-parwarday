@@ -17,7 +17,6 @@ export default async function handler(req, res) {
   const endpoint = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/center_data';
   const headers = {
     apikey: SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY,
     'Content-Type': 'application/json'
   };
 
