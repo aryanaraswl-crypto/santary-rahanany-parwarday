@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
 </head>
-<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">بۆ پاراستنی زانیارییەکانی منداڵان، لینکی چوونەژوورەوە بۆ ئیمەیڵی خاوەنی سەنتەر دەنێردرێت.</p><label for="loginEmail">ئیمەیڵی خاوەن</label><input id="loginEmail" type="email" value="aryan.a.raswl@gmail.com" readonly><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.sendAdminLoginLink(this)">ناردنی لینکی چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:10px auto 0" onclick="document.getElementById('authGate').style.display='flex'">چوونەژوورەوەی بەڕێوەبەر</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <nav>
@@ -101,28 +101,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.sendAdminLoginLink = async function(btn) {
+window.loginAdminWithPin = async function(btn) {
   const status = document.getElementById('loginStatus');
+  const pin = document.getElementById('adminPin').value.trim();
+  if (!pin) { status.textContent = 'تکایە PIN بنووسە.'; return; }
   btn.disabled = true;
-  status.textContent = 'لینکی چوونەژوورەوە دەنێردرێت...';
+  status.textContent = 'چوونەژوورەوە دەکرێت...';
   try {
-    if (!window.supabase) throw new Error('کتێبخانەی Supabase بار نەبوو؛ پەڕەکە نوێ بکەرەوە.');
-    const response = await fetch('/api/auth-config', {cache:'no-store'});
-    if (!response.ok) throw new Error('ڕێکخستنی پەیوەندی سێرڤەر ئامادە نییە (' + response.status + ').');
-    const cfg = await response.json();
-    if (!cfg.url || !cfg.anonKey) throw new Error('کلیلی گشتی Supabase لە Vercel نییە.');
-    const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-    const {error} = await client.auth.signInWithOtp({
-      email: 'aryan.a.raswl@gmail.com',
-      options: {emailRedirectTo:'https://centerrahenansite-1.vercel.app/', shouldCreateUser:true}
-    });
-    if (error) throw error;
-    status.textContent = 'لینکی چوونەژوورەوە نێردرا؛ ئیمەیڵەکەت بپشکنە.';
-  } catch (e) {
-    status.textContent = 'ناردنی لینک نەکرا: ' + (e.message || 'هەڵەیەکی نەناسراو');
-  } finally {
-    btn.disabled = false;
-  }
+    const response = await fetch('/api/admin-login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'چوونەژوورەوە سەرکەوتوو نەبوو.');
+    sessionStorage.setItem('center_admin_token', result.token);
+    authSession = {access_token:result.token};
+    isAdmin = true;
+    document.getElementById('adminPin').value = '';
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('logoutBtn').style.display = 'inline-block';
+    render();
+    await connectSharedData();
+    status.textContent = '';
+  } catch (e) { status.textContent = e.message || 'PIN ـەکە هەڵەیە.'; }
+  finally { btn.disabled = false; }
 };
 </script>
 <script>
@@ -293,34 +292,11 @@ $('savePhotoChild').onclick=async()=>{const name=$('photoChildName').value.trim(
 $('exportBtn').onclick=()=>{const date=$('reportDate').value,rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c)rows.push([c.name,c.room,r.date,r.arrival,r.departure])});const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`attendance-${date}.csv`;a.click();URL.revokeObjectURL(a.href)};
 fillRooms();render();
 async function initializeAuth(){
- try{
-  const cfgRes=await fetch('/api/auth-config',{cache:'no-store'});
-  if(!cfgRes.ok) throw new Error('Auth config missing');
-  const cfg=await cfgRes.json();
-  if(!cfg.url||!cfg.anonKey) throw new Error('Auth config missing');
-  supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
-  const {data:{session}}=await supabaseClient.auth.getSession();
-  if(session && session.user?.email?.toLowerCase()===OWNER_EMAIL){
-   authSession=session;isAdmin=true;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
-   await connectSharedData();
-  }else{
-   if(session) await supabaseClient.auth.signOut();
-   authSession=null;isAdmin=false;$('authGate').style.display='none';await connectSharedData();
-  }
-  supabaseClient.auth.onAuthStateChange(async(_event,sessionNow)=>{
-   if(sessionNow && sessionNow.user?.email?.toLowerCase()===OWNER_EMAIL){
-    authSession=sessionNow;isAdmin=true;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
-    await connectSharedData();
-   }else{
-    authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';await connectSharedData();
-   }
-  });
- }catch(e){
-  authSession=null;isAdmin=false;$('authGate').style.display='none';connectSharedData();
-  $('loginStatus').textContent='چوونەژوورەوەی بەڕێوەبەر لەم کاتەدا بەردەست نییە.';
- }
+ const token=sessionStorage.getItem('center_admin_token');
+ if(token){authSession={access_token:token};isAdmin=true;$('logoutBtn').style.display='inline-block';render();}
+ await connectSharedData();
 }
-$('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
+$('logoutBtn').onclick=async()=>{sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';render();await connectSharedData();};
 $('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
 initializeAuth();
 </script>
