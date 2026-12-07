@@ -1,3 +1,5 @@
+import { isAdminRequest } from '../lib/admin-auth.js';
+
 export const config={api:{bodyParser:{sizeLimit:'1mb'}}};
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -5,14 +7,9 @@ export default async function handler(req,res){
  if(!SUPABASE_URL||!SUPABASE_SERVICE_ROLE_KEY)return res.status(503).json({error:'Shared storage is not configured.'});
  const base=SUPABASE_URL.replace(/\/$/,'');
  const headers={apikey:SUPABASE_SERVICE_ROLE_KEY};
- let isAdmin=false;
  const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
- if(token){
-  const check=await fetch(base+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+token}});
-  if(!check.ok)return res.status(401).json({error:'Session is invalid.'});
-  const user=await check.json();isAdmin=String(user.email||'').toLowerCase()==='aryan.a.raswl@gmail.com';
-  if(!isAdmin)return res.status(403).json({error:'This account is not authorized.'});
- }
+ const isAdmin=isAdminRequest(req);
+ if(token && !isAdmin)return res.status(401).json({error:'Administrator session is invalid or expired.'});
  try{
   if(req.method==='GET'){
    const id=String(req.query?.childId||'');if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id))return res.status(400).json({error:'Invalid child ID.'});
