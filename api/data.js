@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     let next;
     if(isAdmin){
       if(!body||!Array.isArray(body.children)||!Array.isArray(body.records)||(body.deletedChildIds!==undefined&&!Array.isArray(body.deletedChildIds)))return res.status(400).json({error:'Invalid data format.'});
-      if(body.children.length>500||body.records.length>20000)return res.status(413).json({error:'Data limit exceeded.'});
+      if(body.children.length>100||body.records.length>20000)return res.status(413).json({error:'Data limit exceeded.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],teachersByRoom:body.teachersByRoom||current.teachersByRoom||{}};
     }else{
       if(!body||!Array.isArray(body.records)||Object.keys(body).some(k=>k!=='records'))return res.status(403).json({error:'Staff can only record attendance.'});
