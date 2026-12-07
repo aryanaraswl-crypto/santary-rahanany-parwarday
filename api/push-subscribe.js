@@ -12,7 +12,7 @@ export default async function handler(req, res) {
       const subscription=body?.subscription;
       if(!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth || String(subscription.endpoint).length>2048) return res.status(400).json({error:'Invalid push subscription.'});
       const saved=await fetch(endpoint+'?on_conflict=endpoint',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({endpoint:subscription.endpoint,subscription,updated_at:new Date().toISOString()})});
-      if(!saved.ok)throw new Error('Subscription save failed');
+      if(!saved.ok){const detail=await saved.text();console.error('Subscription save failed:',saved.status,detail);return res.status(502).json({error:'Supabase '+saved.status+': '+detail.slice(0,500)});}
       return res.status(200).json({ok:true});
     }
     const subscription=body?.subscription;
