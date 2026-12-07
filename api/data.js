@@ -1,3 +1,5 @@
+import { isAdminRequest } from '../lib/admin-auth.js';
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!['GET','PUT'].includes(req.method)) { res.setHeader('Allow','GET, PUT'); return res.status(405).json({error:'Method not allowed'}); }
@@ -7,15 +9,9 @@ export default async function handler(req, res) {
   const base=SUPABASE_URL.replace(/\/$/,'');
   const endpoint=base+'/rest/v1/center_data';
   const headers={apikey:SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json'};
-  let isAdmin=false;
   const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
-  if(token){
-    const auth=await fetch(base+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+token}});
-    if(!auth.ok)return res.status(401).json({error:'Session is invalid.'});
-    const user=await auth.json();
-    isAdmin=String(user.email||'').toLowerCase()==='aryan.a.raswl@gmail.com';
-    if(!isAdmin)return res.status(403).json({error:'This account is not authorized.'});
-  }
+  const isAdmin=isAdminRequest(req);
+  if(token && !isAdmin)return res.status(401).json({error:'Administrator session is invalid or expired.'});
   try{
     if(req.method==='GET'){
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
