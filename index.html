@@ -319,7 +319,8 @@ async function enablePushNotifications(){
 }
 $('enableNotifications').addEventListener('click',enablePushNotifications);
 if('Notification'in window&&Notification.permission==='granted'){$('notificationStatus').textContent='مۆڵەتی نۆتیفیکەیشن لەم مۆبایلە پێشتر دراوە؛ ئەگەر هێشتا تۆمار نەکراوە دوگمەکە دابگرە.'}
-\nfillRooms();render();
+
+fillRooms();render();
 async function initializeAuth(){
  const token=sessionStorage.getItem('center_admin_token');
  if(token){authSession={access_token:token};isAdmin=true;$('logoutBtn').style.display='inline-block';render();}
