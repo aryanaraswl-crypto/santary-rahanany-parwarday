@@ -187,7 +187,7 @@ function render(){
  loadChildPhotos();
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
- $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';\n document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));\n $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
+ $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
