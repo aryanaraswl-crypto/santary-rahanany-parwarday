@@ -110,13 +110,16 @@ const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
 let supabaseClient=null;
-let authSession=null;\nlet isAdmin=false;
+let authSession=null;
+let isAdmin=false;
+let teachersByRoom=get('center_teachers_by_room',{});
 const OWNER_EMAIL='aryan.a.raswl@gmail.com';
 let syncBusy = false;
 function save(){
  localStorage.setItem('center_children',JSON.stringify(children));
  localStorage.setItem('center_records',JSON.stringify(records));
  localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
+ localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));
  render();
  syncToServer();
 }
@@ -181,7 +184,9 @@ function render(){
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
  $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger admin-only" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
  loadChildPhotos();
- $('childrenEmpty').classList.toggle('hidden',children.length>0);\n document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));\n $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
+ $('childrenEmpty').classList.toggle('hidden',children.length>0);
+ document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
+ $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';\n document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));\n $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
@@ -294,7 +299,8 @@ $('sendLoginLink').onclick=async()=>{
  finally{btn.disabled=false}
 };
 $('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
-$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';\ninitializeAuth();
+$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';\n$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
+initializeAuth();
 </script>
 
 <script>
