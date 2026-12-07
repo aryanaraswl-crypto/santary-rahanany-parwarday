@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
 </head>
-<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">بۆ پاراستنی زانیارییەکانی منداڵان، لینکی چوونەژوورەوە بۆ ئیمەیڵی خاوەنی سەنتەر دەنێردرێت.</p><label for="loginEmail">ئیمەیڵی خاوەن</label><input id="loginEmail" type="email" value="aryan.a.raswl@gmail.com" readonly><button id="sendLoginLink" type="button" class="btn primary" style="width:100%">ناردنی لینکی چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">بۆ پاراستنی زانیارییەکانی منداڵان، لینکی چوونەژوورەوە بۆ ئیمەیڵی خاوەنی سەنتەر دەنێردرێت.</p><label for="loginEmail">ئیمەیڵی خاوەن</label><input id="loginEmail" type="email" value="aryan.a.raswl@gmail.com" readonly><button id="sendLoginLink" type="button" class="btn primary" style="width:100%">ناردنی لینکی چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <nav>
@@ -121,10 +121,12 @@ function save(){
  if(authSession) syncToServer();
 }
 async function syncToServer(){
- if(syncBusy || !authSession) return;
+ if(syncBusy) return;
  syncBusy=true;
  try{
-  const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authSession.access_token},body:JSON.stringify({children,records,deletedChildIds})});
+  const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
+  const payload=authSession?{children,records,deletedChildIds}:{records};
+  const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
   return true;
@@ -137,8 +139,8 @@ async function connectSharedData(){
   if(!status.ok) throw new Error('not configured');
   const info=await status.json();
   if(!info.configured) throw new Error('not configured');
-  if(!authSession) throw new Error('not signed in');
-  const response=await fetch('/api/data',{headers:{'Authorization':'Bearer '+authSession.access_token},cache:'no-store'});
+  const readHeaders={};if(authSession)readHeaders.Authorization='Bearer '+authSession.access_token;
+  const response=await fetch('/api/data',{headers:readHeaders,cache:'no-store'});
   if(response.status===401){await supabaseClient.auth.signOut();authSession=null;$('syncStatus').textContent='چوونەژوورەوە دووبارە بکە.';return}
   if(!response.ok) throw new Error('read');
   const result=await response.json();
@@ -262,19 +264,18 @@ async function initializeAuth(){
   supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{flowType:'implicit',autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
   const {data:{session}}=await supabaseClient.auth.getSession();
   if(session && session.user?.email?.toLowerCase()===OWNER_EMAIL){
-   authSession=session;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
+   authSession=session;isAdmin=true;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
    await connectSharedData();
   }else{
    if(session) await supabaseClient.auth.signOut();
-   $('authGate').style.display='flex';
+   authSession=null;$('authGate').style.display='none';await connectSharedData();
   }
   supabaseClient.auth.onAuthStateChange(async(_event,sessionNow)=>{
    if(sessionNow && sessionNow.user?.email?.toLowerCase()===OWNER_EMAIL){
     authSession=sessionNow;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
     await connectSharedData();
    }else{
-    authSession=null;$('logoutBtn').style.display='none';$('authGate').style.display='flex';
-    $('syncStatus').textContent='تکایە بە ئیمەیڵی خاوەنی سەنتەر بچۆ ژوورەوە.';
+    authSession=null;$('logoutBtn').style.display='none';$('authGate').style.display='none';await connectSharedData();
    }
   });
  }catch(e){
