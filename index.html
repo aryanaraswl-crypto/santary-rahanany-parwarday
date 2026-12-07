@@ -192,6 +192,7 @@ function render(){
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
  $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">گۆڕینی مامۆستایان</button>':'')+'</p>').join('');
+ $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">گۆڕینی مامۆستایان</button>':'')+'</p>').join('');
 
  renderAttendance();
  renderReports();
@@ -227,6 +228,8 @@ async function deleteChildRecord(id){
  }
 }
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
+$('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
+$('roomTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher-room]');if(!b||!isAdmin)return;const room=b.dataset.teacherRoom;const value=prompt('ناوی مامۆستایان بە کۆما لێک جیا بکەرەوە. بۆ سڕینەوەی هەمووی بەتاڵی بهێڵەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();});
 $('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
 $('roomTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher-room]');if(!b||!isAdmin)return;const room=b.dataset.teacherRoom;const value=prompt('ناوی مامۆستایان بە کۆما لێک جیا بکەرەوە. بۆ سڕینەوەی هەمووی بەتاڵی بهێڵەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();});
 function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModalTitle').textContent='منداڵانی '+room;$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
