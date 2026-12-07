@@ -73,7 +73,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </div><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button> <button class="btn" id="leaveBtn">تۆمارکردنی چوون</button></div>
 <div class="panel"><h2>تۆمارەکان</h2><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="attRows"></tbody></table></div><div id="attEmpty" class="empty">هیچ تۆمارێک نییە.</div></div>
 </section>
-<section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div></div></section>
+<section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div><div id="roomTeachers"></div></div></section>
 <div id="roomModal" class="room-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><div class="room-modal-card"><div class="room-modal-head"><h2 id="roomModalTitle">منداڵانی ژوور</h2><button type="button" id="closeRoomModal" class="room-close">داخستن ✕</button></div><p id="roomModalCount" class="small"></p><ul id="roomModalChildren" class="room-child-list"></ul></div></div>
 <section id="camera" class="tab hidden admin-only">
 <div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">کامێرای پشتەوە بکەرەوە. پەڕەکە دەبێت HTTPS بێت و مۆڵەتی کامێرا بدەیت.</p>
@@ -182,7 +182,7 @@ function render(){
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
- $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger admin-only" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
+ $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${isAdmin?'<select data-move-child="'+esc(c.id)+'">'+ROOMS.map(r=>'<option '+(r===c.room?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>':esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger admin-only" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
  loadChildPhotos();
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
@@ -190,6 +190,8 @@ function render(){
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
+ $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">گۆڕینی مامۆستایان</button>':'')+'</p>').join('');
+
  renderAttendance();
  renderReports();
 }
@@ -224,6 +226,8 @@ async function deleteChildRecord(id){
  }
 }
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
+$('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
+$('roomTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher-room]');if(!b||!isAdmin)return;const room=b.dataset.teacherRoom;const value=prompt('ناوی مامۆستایان بە کۆما لێک جیا بکەرەوە. بۆ سڕینەوەی هەمووی بەتاڵی بهێڵەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();});
 function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModalTitle').textContent='منداڵانی '+room;$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
 $('roomList').addEventListener('click',e=>{const card=e.target.closest('[data-room-open]');if(card)openRoomModal(card.dataset.roomOpen)});
 $('closeRoomModal').onclick=()=>$('roomModal').classList.add('hidden');
