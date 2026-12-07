@@ -208,12 +208,12 @@ function fillRooms(){['childRoom','photoChildRoom'].forEach(id=>$(id).innerHTML=
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ageInYears(birthDate){if(!birthDate)return null;const parts=String(birthDate).split('-').map(Number);if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return null;const [year,month,day]=parts;const now=new Date();let age=now.getFullYear()-year;if(now.getMonth()+1<month||(now.getMonth()+1===month&&now.getDate()<day))age--;return age>=0?age:null}
 function childAgeLabel(child){const age=ageInYears(child.birthDate);return age===null?(child.age?`${child.age} ساڵ`:'—'):`${age} ساڵ`}
-function render()
+function render(){
  $('totalKids').textContent=children.length;
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
- $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${isAdmin?'<select data-move-child="'+esc(c.id)+'">'+ROOMS.map(r=>'<option '+(r===c.room?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>':esc(c.room)}</td><td>${c.birthDate||'—'}</td><td>${childAgeLabel(c)}</td><td><button class="btn danger admin-only" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
+  $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>'<tr><td>'+(c.photoPath?'<img class="child-photo" id="child-photo-'+esc(c.id)+'" alt="وێنەی '+esc(c.name)+'">':'—')+'</td><td>'+esc(c.name)+'</td><td>'+(isAdmin?'<select data-move-child="'+esc(c.id)+'">'+ROOMS.map(r=>'<option '+(r===c.room?'selected':'')+'>'+esc(r)+'</option>').join('')+'</select>':esc(c.room))+'</td><td>'+(c.birthDate||'—')+'</td><td>'+childAgeLabel(c)+'</td><td><button class="btn danger admin-only" data-delete-child="'+esc(c.id)+'">سڕینەوە</button></td></tr>').join('');
  loadChildPhotos();
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
