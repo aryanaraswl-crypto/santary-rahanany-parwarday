@@ -148,6 +148,7 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
+   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
    deletedChildIds=[...new Set([...deletedChildIds,...remoteDeleted])];
    const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room})).filter(c=>!deletedChildIds.includes(c.id));
@@ -287,9 +288,8 @@ async function initializeAuth(){
    }
   });
  }catch(e){
-  $('authGate').style.display='flex';
-  $('loginStatus').textContent='ڕێکخستنی چوونەژوورەوە تەواو نییە؛ کلیلی Supabase Auth پێویستە.';
-  $('syncStatus').textContent='چوونەژوورەوەی ئۆنلاین ڕێکنەخراوە.';
+  authSession=null;isAdmin=false;$('authGate').style.display='none';connectSharedData();
+  $('loginStatus').textContent='چوونەژوورەوەی بەڕێوەبەر لەم کاتەدا بەردەست نییە.';
  }
 }
 $('sendLoginLink').onclick=async()=>{
@@ -303,7 +303,7 @@ $('sendLoginLink').onclick=async()=>{
  finally{btn.disabled=false}
 };
 $('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
-$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';\n$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
+$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
 initializeAuth();
 </script>
 
