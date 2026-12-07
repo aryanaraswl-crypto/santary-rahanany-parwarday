@@ -38,14 +38,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">بۆ پاراستنی زانیارییەکانی منداڵان، لینکی چوونەژوورەوە بۆ ئیمەیڵی خاوەنی سەنتەر دەنێردرێت.</p><label for="loginEmail">ئیمەیڵی خاوەن</label><input id="loginEmail" type="email" value="aryan.a.raswl@gmail.com" readonly><button id="sendLoginLink" type="button" class="btn primary" style="width:100%">ناردنی لینکی چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
-<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
+<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:10px auto 0">چوونەژوورەوەی بەڕێوەبەر</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
 <button data-tab="children">منداڵان</button>
 <button data-tab="attendance">هاتن و چوون</button>
 <button data-tab="rooms">ژوورەکان</button>
-<button data-tab="camera">کامێرا و وێنە</button>
+<button data-tab="camera" class="admin-only">کامێرا و وێنە</button>
 <button data-tab="reports">ڕاپۆرت</button>
 </nav>
 <section id="home" class="tab">
@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
-<div class="panel"><h2>زیادکردنی منداڵ بە شێوەی دەستی</h2>
+<div class="panel admin-only"><h2>زیادکردنی منداڵ بە شێوەی دەستی</h2>
 <form id="childForm"><div class="grid">
 <div><label for="childName">ناوی منداڵ</label><input id="childName" required placeholder="ناوی تەواو"></div>
 <div><label for="childRoom">ژوور</label><select id="childRoom"></select></div>
@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 <section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div></div></section>
 <div id="roomModal" class="room-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><div class="room-modal-card"><div class="room-modal-head"><h2 id="roomModalTitle">منداڵانی ژوور</h2><button type="button" id="closeRoomModal" class="room-close">داخستن ✕</button></div><p id="roomModalCount" class="small"></p><ul id="roomModalChildren" class="room-child-list"></ul></div></div>
-<section id="camera" class="tab hidden">
+<section id="camera" class="tab hidden admin-only">
 <div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">کامێرای پشتەوە بکەرەوە. پەڕەکە دەبێت HTTPS بێت و مۆڵەتی کامێرا بدەیت.</p>
 <button class="btn primary" id="startCamera" type="button">کردنەوەی کامێرا</button><button class="btn danger" id="stopCamera" type="button">داخستنی کامێرا</button>
 <video id="video" autoplay playsinline muted></video><p id="cameraStatus" class="small">کامێرا داخراوە.</p></div>
@@ -104,13 +104,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4','مێخەکی 5','مێخەکی 6','وەنەوشەی 1','وەنەوشەی 2','وەنەوشەی 3','وەنەوشەی 4'];
 const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let deletedChildIds=get('center_deleted_children',[]);
+let deletedChildIds=get('center_deleted_children',[]);\nlet teachersByRoom=get('center_teachers_by_room',{});
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('attDate').value=today();$('reportDate').value=today();
 let supabaseClient=null;
-let authSession=null;
+let authSession=null;\nlet isAdmin=false;
 const OWNER_EMAIL='aryan.a.raswl@gmail.com';
 let syncBusy = false;
 function save(){
@@ -118,14 +118,14 @@ function save(){
  localStorage.setItem('center_records',JSON.stringify(records));
  localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
  render();
- if(authSession) syncToServer();
+ syncToServer();
 }
 async function syncToServer(){
  if(syncBusy) return;
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=authSession?{children,records,deletedChildIds}:{records};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom}:{records};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
@@ -179,9 +179,9 @@ function render(){
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
  $('presentKids').textContent=todays.length;$('absentKids').textContent=Math.max(0,children.length-todays.length);
- $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
+ $('childrenRows').innerHTML=sortChildrenByRoom(children).map(c=>`<tr><td>${c.photoPath?`<img class="child-photo" id="child-photo-${esc(c.id)}" alt="وێنەی ${esc(c.name)}">`:'—'}</td><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${c.age||'—'}</td><td><button class="btn danger admin-only" data-delete-child="${esc(c.id)}">سڕینەوە</button></td></tr>`).join('');
  loadChildPhotos();
- $('childrenEmpty').classList.toggle('hidden',children.length>0);
+ $('childrenEmpty').classList.toggle('hidden',children.length>0);\n document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));\n $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
@@ -237,11 +237,10 @@ function renderAttendance(){const date=$('attDate').value,list=sortRecordsByRoom
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 async function loadChildPhotos(){
- if(!authSession) return;
  for(const child of children.filter(c=>c.photoPath)){
   const img=document.getElementById('child-photo-'+child.id); if(!img) continue;
   try{
-   const response=await fetch('/api/photo?childId='+encodeURIComponent(child.id),{headers:{'Authorization':'Bearer '+authSession.access_token},cache:'no-store'});
+   const photoHeaders={};if(authSession)photoHeaders.Authorization='Bearer '+authSession.access_token;const response=await fetch('/api/photo?childId='+encodeURIComponent(child.id),{headers:photoHeaders,cache:'no-store'});
    if(!response.ok) continue;
    const data=await response.json();
    if(data.url) img.src=data.url;
@@ -268,14 +267,14 @@ async function initializeAuth(){
    await connectSharedData();
   }else{
    if(session) await supabaseClient.auth.signOut();
-   authSession=null;$('authGate').style.display='none';await connectSharedData();
+   authSession=null;isAdmin=false;$('authGate').style.display='none';await connectSharedData();
   }
   supabaseClient.auth.onAuthStateChange(async(_event,sessionNow)=>{
    if(sessionNow && sessionNow.user?.email?.toLowerCase()===OWNER_EMAIL){
-    authSession=sessionNow;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
+    authSession=sessionNow;isAdmin=true;$('authGate').style.display='none';$('logoutBtn').style.display='inline-block';
     await connectSharedData();
    }else{
-    authSession=null;$('logoutBtn').style.display='none';$('authGate').style.display='none';await connectSharedData();
+    authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';await connectSharedData();
    }
   });
  }catch(e){
@@ -295,7 +294,7 @@ $('sendLoginLink').onclick=async()=>{
  finally{btn.disabled=false}
 };
 $('logoutBtn').onclick=async()=>{if(supabaseClient)await supabaseClient.auth.signOut();};
-initializeAuth();
+$('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';\ninitializeAuth();
 </script>
 
 <script>
