@@ -104,7 +104,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4','مێخەکی 5','مێخەکی 6','وەنەوشەی 1','وەنەوشەی 2','وەنەوشەی 3','وەنەوشەی 4'];
 const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let deletedChildIds=get('center_deleted_children',[]);\nlet teachersByRoom=get('center_teachers_by_room',{});
+let deletedChildIds=get('center_deleted_children',[]);
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -112,7 +112,7 @@ $('attDate').value=today();$('reportDate').value=today();
 let supabaseClient=null;
 let authSession=null;
 let isAdmin=false;
-let teachersByRoom=get('center_teachers_by_room',{});
+
 const OWNER_EMAIL='aryan.a.raswl@gmail.com';
 let syncBusy = false;
 function save(){
