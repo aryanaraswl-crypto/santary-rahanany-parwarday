@@ -219,7 +219,7 @@ function render(){
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
- $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">زیادکردن / گۆڕینی مامۆستا</button>':'')+'</p>').join('');
+ $('roomTeachers').innerHTML=ROOMS.map(room=>'<div class="panel room-teacher-card"><b>'+esc(room)+'</b><div class="small" style="margin-top:8px">مامۆستا: '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+'</div>'+(isAdmin?' <button class="btn" style="margin-top:8px" data-teacher-room="'+esc(room)+'">زیادکردن / گۆڕینی مامۆستا</button>':'')+'</div>').join('');
 
  renderAttendance();
  renderReports();
