@@ -129,6 +129,7 @@ const ROOMS=['مێخەکی 1','مێخەکی 2','مێخەکی 3','مێخەکی 4'
 const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${i+1}`,ROOMS[i]],[`ژوری ${i+1}`,ROOMS[i]]]).flat().concat([['ژوری مێخەکی 1','مێخەکی 1'],['ژوری مێخەکی 2','مێخەکی 2'],['ژوری مێخەکی 3','مێخەکی 3'],['ژوری مێخەکی 4','مێخەکی 4'],['ژوری مێخەکی 5','مێخەکی 5'],['ژوری مێخەکی 6','مێخەکی 6'],['ژوری وەنەوشەی 1','وەنەوشەی 1'],['ژوری وەنەوشەی 2','وەنەوشەی 2'],['ژوری وەنەوشەی 3','وەنەوشەی 3'],['ژوری وەنەوشەی 4','وەنەوشەی 4']]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let deletedChildIds=get('center_deleted_children',[]);
+let teachersByRoom=get('center_teachers_by_room',{});
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -174,6 +175,9 @@ async function connectSharedData(){
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
    if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
+   const remoteTeachers=result.data.teachersByRoom||{};
+   teachersByRoom={...remoteTeachers,...teachersByRoom};
+   localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));
    deletedChildIds=[...new Set([...deletedChildIds,...remoteDeleted])];
    const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room})).filter(c=>!deletedChildIds.includes(c.id));
    const remoteRecords=result.data.records.filter(r=>!deletedChildIds.includes(r.childId));
@@ -187,7 +191,7 @@ async function connectSharedData(){
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
    }
-   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]);
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]) || JSON.stringify(teachersByRoom)!==JSON.stringify(remoteTeachers);
    children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
@@ -215,8 +219,7 @@ function render(){
  $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
- $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">گۆڕینی مامۆستایان</button>':'')+'</p>').join('');
- $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">گۆڕینی مامۆستایان</button>':'')+'</p>').join('');
+ $('roomTeachers').innerHTML=ROOMS.map(room=>'<p class="small"><b>'+esc(room)+':</b> '+esc((teachersByRoom[room]||[]).join('، ')||'مامۆستا دیاری نەکراوە')+(isAdmin?' <button class="btn" data-teacher-room="'+esc(room)+'">زیادکردن / گۆڕینی مامۆستا</button>':'')+'</p>').join('');
 
  renderAttendance();
  renderReports();
@@ -252,8 +255,6 @@ async function deleteChildRecord(id){
  }
 }
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button) deleteChildRecord(button.dataset.deleteChild);});
-$('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
-$('roomTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher-room]');if(!b||!isAdmin)return;const room=b.dataset.teacherRoom;const value=prompt('ناوی مامۆستایان بە کۆما لێک جیا بکەرەوە. بۆ سڕینەوەی هەمووی بەتاڵی بهێڵەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();});
 $('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
 $('roomTeachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher-room]');if(!b||!isAdmin)return;const room=b.dataset.teacherRoom;const value=prompt('ناوی مامۆستایان بە کۆما لێک جیا بکەرەوە. بۆ سڕینەوەی هەمووی بەتاڵی بهێڵەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();});
 function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModalTitle').textContent='منداڵانی '+room;$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
