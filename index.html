@@ -312,7 +312,7 @@ async function enablePushNotifications(){
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)});
   const saved=await fetch('/api/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:subscription.toJSON()})});
-  if(!saved.ok)throw new Error('تۆمارکردنی مۆبایل سەرکەوتوو نەبوو.');
+  if(!saved.ok){let detail='';try{const problem=await saved.json();detail=problem.error||''}catch(e){}throw new Error('تۆمارکردنی مۆبایل سەرکەوتوو نەبوو. '+detail)}
   status.textContent='نۆتیفیکەیشن لەم مۆبایلە چالاکە؛ ئاگادارکردنەوەکان بۆ ئەم مۆبایلە دێن.';
  }catch(e){status.textContent=e.message||'هەڵەیەک ڕوویدا.'}
  finally{button.disabled=false}
