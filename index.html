@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right
 video{width:100%;max-height:300px;background:#111;border-radius:10px;margin-top:10px}
 .danger{background:#fff0f0;color:var(--red)}.good{color:var(--green);font-weight:bold}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-.age-limit-warning{color:#bd3e3e!important;font-weight:800;text-decoration:underline;text-decoration-color:#efb0b0;text-decoration-thickness:2px;text-underline-offset:3px}
+.notification-panel{padding:9px 12px;margin-bottom:9px}.notification-panel h2{font-size:14px;margin:0 0 5px}.notification-panel p{font-size:11px;line-height:1.45;margin:4px 0}.notification-panel .btn{font-size:12px;padding:7px 11px;margin-top:4px;border-radius:8px}.age-limit-warning{color:#bd3e3e!important;font-weight:800;text-decoration:underline;text-decoration-color:#efb0b0;text-decoration-thickness:2px;text-underline-offset:3px}
 #photoPreview{width:100%;max-width:320px;border-radius:12px;margin-top:10px}.child-photo{width:54px;height:54px;object-fit:cover;border-radius:9px;background:#eef2f7}
 @media(max-width:500px){header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}}
 </style>
@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
 <div class="stat"><b id="roomCount">10</b><span>ژوور</span></div>
 </div></div>
-<div class="panel"><h2>ئاگادارکردنەوەی تەمەنی ١٥ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
+<div class="panel notification-panel"><h2>ئاگادارکردنەوەی تەمەنی ١٥ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
 <div class="panel admin-only"><h2>زیادکردنی منداڵ بە شێوەی دەستی</h2>
