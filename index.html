@@ -169,7 +169,7 @@ async function connectSharedData(){
   if(!info.configured) throw new Error('not configured');
   const readHeaders={};if(authSession)readHeaders.Authorization='Bearer '+authSession.access_token;
   const response=await fetch('/api/data',{headers:readHeaders,cache:'no-store'});
-  if(response.status===401){await supabaseClient.auth.signOut();authSession=null;$('syncStatus').textContent='چوونەژوورەوە دووبارە بکە.';return}
+  if(response.status===401){sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';render();$('syncStatus').textContent='PIN ـی بەڕێوەبەر دووبارە بنووسە.';return}
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
