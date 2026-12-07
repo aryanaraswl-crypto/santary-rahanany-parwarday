@@ -1,56 +1,53 @@
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'GET' && req.method !== 'PUT') {
-    res.setHeader('Allow', 'GET, PUT');
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
+  if (!['GET','PUT'].includes(req.method)) { res.setHeader('Allow','GET, PUT'); return res.status(405).json({error:'Method not allowed'}); }
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    return res.status(503).json({ error: 'Shared database is not configured yet.' });
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return res.status(503).json({error:'Shared database is not configured yet.'});
+  if (req.method === 'GET' && req.query?.status === '1') return res.status(200).json({configured:true});
+  const base=SUPABASE_URL.replace(/\/$/,'');
+  const endpoint=base+'/rest/v1/center_data';
+  const headers={apikey:SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json'};
+  let isAdmin=false;
+  const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
+  if(token){
+    const auth=await fetch(base+'/auth/v1/user',{headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+token}});
+    if(!auth.ok)return res.status(401).json({error:'Session is invalid.'});
+    const user=await auth.json();
+    isAdmin=String(user.email||'').toLowerCase()==='aryan.a.raswl@gmail.com';
+    if(!isAdmin)return res.status(403).json({error:'This account is not authorized.'});
   }
-  if (req.method === 'GET' && req.query?.status === '1') return res.status(200).json({ configured: true });
-  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!token) return res.status(401).json({ error: 'Authentication required.' });
-  const authCheck = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', {
-    headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + token }
-  });
-  if (!authCheck.ok) return res.status(401).json({ error: 'Session is invalid.' });
-  const authUser = await authCheck.json();
-  if (String(authUser.email || '').toLowerCase() !== 'aryan.a.raswl@gmail.com') {
-    return res.status(403).json({ error: 'This account is not authorized.' });
-  }
-
-  const endpoint = SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/center_data';
-  const headers = {
-    apikey: SUPABASE_SERVICE_ROLE_KEY,
-    'Content-Type': 'application/json'
-  };
-
-  try {
-    if (req.method === 'GET') {
-      const response = await fetch(endpoint + '?id=eq.main&select=data', { headers });
-      if (!response.ok) throw new Error('Database read failed: ' + response.status);
-      const rows = await response.json();
-      return res.status(200).json({ data: rows[0]?.data ?? null });
+  try{
+    if(req.method==='GET'){
+      const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
+      if(!response.ok)throw new Error('Database read failed');
+      const rows=await response.json();
+      return res.status(200).json({data:rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{}}});
     }
-
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    if (!body || !Array.isArray(body.children) || !Array.isArray(body.records) || (body.deletedChildIds !== undefined && !Array.isArray(body.deletedChildIds))) {
-      return res.status(400).json({ error: 'Invalid data format.' });
+    const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    const read=await fetch(endpoint+'?id=eq.main&select=data',{headers});
+    if(!read.ok)throw new Error('Database read failed');
+    const rows=await read.json();
+    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{}};
+    let next;
+    if(isAdmin){
+      if(!body||!Array.isArray(body.children)||!Array.isArray(body.records)||(body.deletedChildIds!==undefined&&!Array.isArray(body.deletedChildIds)))return res.status(400).json({error:'Invalid data format.'});
+      if(body.children.length>500||body.records.length>20000)return res.status(413).json({error:'Data limit exceeded.'});
+      next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],teachersByRoom:body.teachersByRoom||current.teachersByRoom||{}};
+    }else{
+      if(!body||!Array.isArray(body.records)||Object.keys(body).some(k=>k!=='records'))return res.status(403).json({error:'Staff can only record attendance.'});
+      const allowed=new Set((current.children||[]).map(c=>String(c.id)));
+      const merged=[...(current.records||[])];
+      for(const r of body.records){
+        if(!r||!allowed.has(String(r.childId))||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||!['string','undefined'].includes(typeof r.arrival)||!['string','undefined'].includes(typeof r.departure))return res.status(400).json({error:'Invalid attendance record.'});
+        const i=merged.findIndex(x=>x.childId===r.childId&&x.date===r.date);
+        if(i<0)merged.push({childId:r.childId,date:r.date,arrival:r.arrival||'',departure:r.departure||''});
+        else merged[i]={...merged[i],arrival:r.arrival||merged[i].arrival||'',departure:r.departure||merged[i].departure||''};
+      }
+      if(merged.length>20000)return res.status(413).json({error:'Data limit exceeded.'});
+      next={...current,records:merged};
     }
-    if (body.children.length > 500 || body.records.length > 20000) {
-      return res.status(413).json({ error: 'Data limit exceeded.' });
-    }
-    const response = await fetch(endpoint + '?on_conflict=id', {
-      method: 'POST',
-      headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: 'main', data: { children: body.children, records: body.records, deletedChildIds: body.deletedChildIds || [] }, updated_at: new Date().toISOString() })
-    });
-    if (!response.ok) throw new Error('Database write failed: ' + response.status);
-    return res.status(200).json({ ok: true });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Database operation failed.' });
-  }
+    const saved=await fetch(endpoint+'?on_conflict=id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'main',data:next,updated_at:new Date().toISOString()})});
+    if(!saved.ok)throw new Error('Database write failed');
+    return res.status(200).json({ok:true});
+  }catch(error){console.error(error);return res.status(500).json({error:'Database operation failed.'});}
 }
