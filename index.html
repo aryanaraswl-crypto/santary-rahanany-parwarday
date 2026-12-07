@@ -318,7 +318,31 @@ async function enablePushNotifications(){
  finally{button.disabled=false}
 }
 $('enableNotifications').addEventListener('click',enablePushNotifications);
-if('Notification'in window&&Notification.permission==='granted'){$('notificationStatus').textContent='مۆڵەتی نۆتیفیکەیشن لەم مۆبایلە پێشتر دراوە؛ ئەگەر هێشتا تۆمار نەکراوە دوگمەکە دابگرە.'}
+async function restorePushNotificationStatus(){
+ const status=$('notificationStatus');
+ if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window)) return;
+ if(Notification.permission!=='granted'){
+  status.textContent='نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.';
+  return;
+ }
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   status.textContent='مۆڵەتی نۆتیفیکەیشن هەیە، بەڵام ئەم مۆبایلە تۆمار نەکراوە؛ دوگمەی چالاککردن دابگرە.';
+   return;
+  }
+  const saved=await fetch('/api/push-subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:subscription.toJSON()})});
+  if(!saved.ok){
+   let detail='';try{const problem=await saved.json();detail=problem.error||''}catch(e){}
+   throw new Error(detail||'تۆمارکردنی مۆبایل لە سێرڤەر سەرکەوتوو نەبوو.');
+  }
+  status.textContent='نۆتیفیکەیشن لەم مۆبایلە چالاکە؛ دوای چوونەژوورەوەش چالاک دەمێنێتەوە.';
+ }catch(error){
+  status.textContent='مۆڵەت هەیە، بەڵام تۆمارکردنی نۆتیفیکەیشن لە سێرڤەر کێشەی هەیە: '+(error.message||'هەڵەیەک ڕوویدا.');
+ }
+}
+restorePushNotificationStatus();
 
 fillRooms();render();
 async function initializeAuth(){
