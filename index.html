@@ -68,10 +68,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>لیستی منداڵان</h2><div class="tablewrap"><table><thead><tr><th>وێنە</th><th>ناو</th><th>ژوور</th><th>بەرواری لەدایکبوون</th><th>تەمەن</th><th>کردار</th></tr></thead><tbody id="childrenRows"></tbody></table></div><div id="childrenEmpty" class="empty">هێشتا هیچ منداڵێک زیاد نەکراوە.</div></div>
 </section>
 <section id="attendance" class="tab hidden">
-<div class="panel"><h2>تۆمارکردنی هاتن و چوون</h2><div class="grid">
-<div><label for="attChild">منداڵ</label><select id="attChild"></select></div>
-<div><label for="attDate">بەروار</label><input id="attDate" type="date"></div>
-</div><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button> <button class="btn" id="leaveBtn">تۆمارکردنی چوون</button></div>
+<div class="panel"><h2>تۆمارکردنی هاتن و چوون</h2>
+<p class="small">سەرەتا ژوورەکە هەڵبژێرە، پاشان ناوی منداڵ دیاری بکە.</p>
+<h3 style="font-size:15px;margin:12px 0">١) ژوور هەڵبژێرە</h3><div id="attendanceRoomList" class="stats"></div>
+<div id="attendanceChildPanel" class="hidden" style="margin-top:16px">
+<h3 id="attendanceSelectedRoom" style="font-size:15px;margin:0 0 10px"></h3>
+<div class="grid"><div><label for="attChild">٢) ناوی منداڵ هەڵبژێرە</label><select id="attChild"></select></div>
+<div><label for="attDate">بەروار</label><input id="attDate" type="date"></div></div>
+<button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button> <button class="btn" id="leaveBtn">تۆمارکردنی چوون</button>
+</div></div>
 <div class="panel"><h2>تۆمارەکان</h2><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>تەمەن</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="attRows"></tbody></table></div><div id="attEmpty" class="empty">هیچ تۆمارێک نییە.</div></div>
 </section>
 <section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div><div id="roomTeachers"></div></div></section>
@@ -221,7 +226,7 @@ function render(){
  $('childrenEmpty').classList.toggle('hidden',children.length>0);
  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
  $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
- $('attChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
+ renderAttendanceRoomPicker();
  $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>بینینی ناوی منداڵان ←</small></button>`).join('');
  $('roomTeachers').innerHTML='';
@@ -269,9 +274,25 @@ $('editRoomTeacher').onclick=()=>{if(!isAdmin)return;const room=$('roomModal').d
 $('roomModal').addEventListener('click',e=>{if(e.target===$('roomModal'))$('roomModal').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('roomModal').classList.add('hidden')});
 $('childForm').addEventListener('submit',e=>{e.preventDefault();const name=$('childName').value.trim(),birthDate=$('childBirthDate').value;if(!name||!birthDate)return;if(ageInYears(birthDate)===null){alert('بەرواری لەدایکبوون دروست نییە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,birthDate});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
+function renderAttendanceRoomPicker(){
+ const selected=$('attendanceRoomList').dataset.selectedRoom||'';
+ $('attendanceRoomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card ${selected===room?'active':''}" data-attendance-room="${esc(room)}"><b>${children.filter(c=>c.room===room).length}</b><span>${esc(room)}</span><small>${selected===room?'ژوورەکە هەڵبژێردراوە':'هەڵبژاردنی ژوور ←'}</small></button>`).join('');
+ $('attendanceRoomList').dataset.selectedRoom=selected;
+ $('attendanceChildPanel').classList.toggle('hidden',!selected);
+ if(selected){
+  $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
+  const roomChildren=children.filter(c=>c.room===selected);
+  $('attChild').innerHTML=roomChildren.length?'<option value="">ناوی منداڵ هەڵبژێرە</option>'+roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(''):'<option value="">هیچ منداڵێک لەم ژوورە نییە</option>';
+ }
+}
+$('attendanceRoomList').addEventListener('click',e=>{
+ const card=e.target.closest('[data-attendance-room]');if(!card)return;
+ $('attendanceRoomList').dataset.selectedRoom=card.dataset.attendanceRoom;
+ renderAttendanceRoomPicker();
+});
 function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
-function mark(type){const id=$('attChild').value,date=$('attDate').value;if(!id){alert('سەرەتا منداڵێک زیاد بکە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
+function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
 $('arriveBtn').onclick=()=>mark('arrival');$('leaveBtn').onclick=()=>mark('departure');
 $('cameraCheckIn').onclick=()=>{if(!capturedPhoto){alert('سەرەتا وێنە بگرە بۆ پشتڕاستکردنەوە.');return}const id=$('cameraAttChild').value;if(!id){alert('تکایە منداڵێک هەڵبژێرە.');return}const date=today();let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(r.arrival){alert('هاتنی ئەم منداڵە ئەمڕۆ پێشتر تۆمار کراوە.');return}r.arrival=clock();save();capturedPhoto='';$('cameraStatus').textContent='ئامادەبوون بە سەرکەوتوویی تۆمار کرا؛ وێنەکە لە سێرڤەر هەڵنەگیرا.';alert('ئامادەبوونی منداڵ تۆمار کرا. وێنەکە تەنها بۆ پشتڕاستکردنەوە بوو.');};
 $('attDate').addEventListener('change',renderAttendance);$('reportDate').addEventListener('change',renderReports);
