@@ -75,7 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 @media(max-width:500px){.group-switcher{gap:5px}.group-tab{font-size:11px;padding:10px 4px}}
 
-</style>
+.natural-trainer-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border,#ddd);border-radius:10px;background:var(--card,#f7f7f7);font-weight:700;font-size:1.05rem;color:inherit;cursor:pointer}.natural-days{margin-top:12px}.natural-day{margin:12px 0;padding:10px;border:1px solid var(--border,#ddd);border-radius:10px}.natural-day h4{margin:0 0 10px}.natural-child-row{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:8px;overflow-x:auto}.natural-child-slot{min-width:110px;text-align:center;padding:8px;border-radius:8px;background:var(--card,#f7f7f7);display:flex;flex-direction:column;gap:6px}.natural-child-name{font-weight:700;overflow-wrap:anywhere}.natural-child-slot .btn{white-space:normal;padding:6px 4px;font-size:.85rem}@media(max-width:700px){.natural-child-row{grid-template-columns:repeat(5,minmax(105px,1fr));overflow-x:auto}}</style>
 </head>
 <body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
@@ -209,9 +209,13 @@ function emptyNaturalSchedule(){return Array.from({length:3},()=>Object.fromEntr
 function normalizeNaturalSchedule(value){
  const base=emptyNaturalSchedule();
  if(!Array.isArray(value)||value.length!==3)return base;
- return value.map((window,index)=>Object.fromEntries(NATURAL_DAYS.map(([key])=>[key,(Array.isArray(window?.[key])?window[key]:[]).filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean).slice(0,5)])));
+ return value.map(window=>Object.fromEntries(NATURAL_DAYS.map(([key])=>[key,(Array.isArray(window?.[key])?window[key]:[]).slice(0,5).map(item=>{
+  if(typeof item==='string')return {name:item.trim(),arrival:''};
+  return item&&typeof item.name==='string'?{name:item.name.trim(),arrival:typeof item.arrival==='string'?item.arrival:''}:null;
+ }).filter(item=>item&&item.name)])));
 }
 let naturalSchedule=normalizeNaturalSchedule(get('center_natural_schedule',emptyNaturalSchedule()));
+let naturalOpen=[false,false,false];
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -238,7 +242,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule}:{records,weeklyGroups};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule}:{records,weeklyGroups,naturalSchedule};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
@@ -308,10 +312,13 @@ function daysUntil14thBirthday(birthDate){if(!birthDate)return null;const p=Stri
 function render(){
  const naturalGrid=$('naturalTrainerGrid');
  if(naturalGrid)naturalGrid.innerHTML=naturalTrainers.map((name,index)=>{
+  const expanded=naturalOpen[index];
   const days=NATURAL_DAYS.map(([key,label])=>{
-   const names=naturalSchedule[index][key]||[];
-   return '<div class="weekly-day"><h4>'+label+' ('+names.length+'/5)</h4><div>'+names.map((child,i)=>'<div class="weekly-entry"><span>'+esc(child)+'</span>'+(isAdmin?'<button type="button" class="btn danger" data-natural-child-delete="'+index+'" data-day="'+key+'" data-child-index="'+i+'">سڕینەوە</button>':'')+'</div>').join('')+'</div>'+(isAdmin?'<form class="weekly-addline" data-natural-add="'+index+'" data-day="'+key+'"><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required '+(names.length>=5?'disabled':'')+'><button class="btn primary" type="submit" '+(names.length>=5?'disabled':'')+'>زیادکردن</button></form>':'')+'</div>';
+   const entries=naturalSchedule[index][key]||[];
+   return '<section class="natural-day"><h4>'+label+'</h4><div class="natural-child-row">'+entries.map((entry,i)=>'<div class="natural-child-slot"><div class="natural-child-name">'+esc(entry.name)+'</div><button type="button" class="btn '+(entry.arrival?'success':'primary')+'" data-natural-arrival="'+index+'" data-day="'+key+'" data-child-index="'+i+'">'+(entry.arrival?'هاتن: '+esc(entry.arrival):'هاتن')+'</button>'+(isAdmin?'<button type="button" class="btn danger" data-natural-child-delete="'+index+'" data-day="'+key+'" data-child-index="'+i+'">سڕینەوە</button>':'')+'</div>').join('')+'</div>'+(isAdmin?'<form class="weekly-addline" data-natural-add="'+index+'" data-day="'+key+'"><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required '+(entries.length>=5?'disabled':'')+'><button class="btn primary" type="submit" '+(entries.length>=5?'disabled':'')+'>زیادکردن</button></form>':'')+'</section>';
   }).join('');
+  return '<div class="natural-trainer-card"><button type="button" class="natural-trainer-toggle" data-natural-toggle="'+index+'"><span>'+(esc(name)||'ناوی ڕاهێنەر')+'</span><span>'+(expanded?'−':'＋')+'</span></button>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+(expanded?'<div class="natural-days">'+days+'</div>':'')+'</div>';
+ }).join('');
   return '<div class="natural-trainer-card"><label for="naturalTrainer'+index+'">پەنجەرەی '+(index+1)+' — ڕاهێنەر</label>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر">':'<div class="natural-name">'+(esc(name)||'—')+'</div>')+(isAdmin?'<button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+'<div class="weekly-detail">'+days+'</div></div>';
  }).join('');
  $('totalKids').textContent=children.length;
@@ -414,9 +421,20 @@ $('naturalTrainerGrid').addEventListener('submit',e=>{
  const index=Number(form.dataset.naturalAdd),day=form.dataset.day,input=form.elements.childName,name=input.value.trim();
  if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day)||!name)return;
  const list=naturalSchedule[index][day]||[];if(list.length>=5){alert('لە هەر ڕۆژێکدا تەنها ٥ منداڵ زیاد دەکرێت.');return}
- list.push(name);naturalSchedule[index][day]=list;save();
+ if(list.some(item=>item.name===name)){alert('ئەم ناوە لەم ڕۆژەدا هەیە.');return}
+ list.push({name,arrival:''});naturalSchedule[index][day]=list;save();
 });
 $('naturalTrainerGrid').addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-natural-toggle]');
+ if(toggle){const index=Number(toggle.dataset.naturalToggle);if(index>=0&&index<3){naturalOpen[index]=!naturalOpen[index];render()}return}
+ const arrival=e.target.closest('[data-natural-arrival]');
+ if(arrival){
+  const index=Number(arrival.dataset.naturalArrival),day=arrival.dataset.day,childIndex=Number(arrival.dataset.childIndex);
+  if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day))return;
+  const entry=naturalSchedule[index][day]?.[childIndex];if(!entry)return;
+  if(!entry.arrival){entry.arrival=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});save();}
+  return;
+ }
  const button=e.target.closest('[data-natural-child-delete]');if(!button||!isAdmin)return;
  const index=Number(button.dataset.naturalChildDelete),day=button.dataset.day,childIndex=Number(button.dataset.childIndex);
  if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day))return;
