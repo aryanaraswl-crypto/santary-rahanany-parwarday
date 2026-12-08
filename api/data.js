@@ -6,7 +6,7 @@ const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
 const emptyNaturalTrainers = () => ['', '', ''];
 const naturalDayKeys = ['sun','mon','tue','wed','thu'];
 const emptyNaturalSchedule = () => Array.from({length:3},()=>Object.fromEntries(naturalDayKeys.map(key=>[key,[]])));
-const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\\d|2[0-3]):[0-5]\\d$/.test(item.arrival))))));
+const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(item.arrival))))));
 const naturalEntries = (value) => value.map(window => Object.fromEntries(naturalDayKeys.map(key => [key,(window[key]||[]).map(item => typeof item === 'string' ? {name:item,arrival:''} : item)])));
 const validNaturalTrainers = (value) => Array.isArray(value) && value.length === 3 &&
   value.every((name) => typeof name === 'string' && name.length <= 100);
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
       let acceptedRecords=0;
       for(const r of body.records) {
         // Ignore stale local-only records so they cannot block valid attendance updates.
-        if(!r||!allowed.has(String(r.childId))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.date))||
+        if(!r||!allowed.has(String(r.childId))||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||
           !['string','undefined'].includes(typeof r.arrival)||
           !['string','undefined'].includes(typeof r.departure)) {
           skippedRecords++;
@@ -115,7 +115,7 @@ export default async function handler(req, res) {
             return res.status(403).json({error:'Only the administrator can change natural therapy child lists.'});
           for(let j=0;j<existing[i][key].length;j++) {
             const before=existing[i][key][j], after=submitted[i][key][j];
-            if(after.name!==before.name || (before.arrival && after.arrival!==before.arrival) || (after.arrival!=='' && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(after.arrival)))
+            if(after.name!==before.name || (before.arrival && after.arrival!==before.arrival) || (after.arrival!=='' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(after.arrival)))
               return res.status(403).json({error:'Staff can only record natural therapy arrival times.'});
           }
         }
