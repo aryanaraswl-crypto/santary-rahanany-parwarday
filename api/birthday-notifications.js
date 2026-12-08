@@ -5,10 +5,10 @@ function baghdadToday() {
   const value=Object.fromEntries(parts.map(p=>[p.type,p.value]));
   return new Date(Date.UTC(Number(value.year),Number(value.month)-1,Number(value.day)));
 }
-function birthdayIn15thYear(birthDate) {
+function birthdayIn14thYear(birthDate) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(birthDate||'')))return null;
   const [y,m,d]=birthDate.split('-').map(Number);
-  const date=new Date(Date.UTC(y+15,m-1,d));
+  const date=new Date(Date.UTC(y+14,m-1,d));
   if(date.getUTCMonth()!==m-1 && m===2 && d===29) return new Date(Date.UTC(y+15,1,28));
   return date;
 }
@@ -38,7 +38,7 @@ export default async function handler(req,res) {
     const today=baghdadToday();
     let sent=0,eligible=0;
     for(const child of children){
-      const birthday=birthdayIn15thYear(child.birthDate);
+      const birthday=birthdayIn14thYear(child.birthDate);
       if(!birthday)continue;
       const days=Math.round((birthday.getTime()-today.getTime())/86400000);
       if(days!==2)continue;
@@ -47,7 +47,7 @@ export default async function handler(req,res) {
       const noticeUrl=base+'/rest/v1/center_birthday_notices?child_id=eq.'+encodeURIComponent(String(child.id))+'&birthday_year=eq.'+birthdayYear+'&select=child_id';
       const prior=await dbFetch(noticeUrl,headers);
       if((await prior.json()).length)continue;
-      const payload=JSON.stringify({title:'ئاگاداری تەمەنی منداڵ',body:'٢ ڕۆژی ماوە تا '+String(child.name||'منداڵ')+' تەمەنی ١٥ ساڵی تەواو بکات.',tag:'age15-'+child.id+'-'+birthdayYear,url:'/'});
+      const payload=JSON.stringify({title:'ئاگاداری تەمەنی منداڵ',body:'٢ ڕۆژی ماوە تا '+String(child.name||'منداڵ')+' تەمەنی ١٤ ساڵی تەواو بکات.',tag:'age14-'+child.id+'-'+birthdayYear,url:'/'});
       await Promise.all(subscriptions.map(async row=>{
         try { await webpush.sendNotification(row.subscription,payload); sent++; }
         catch(error) {
