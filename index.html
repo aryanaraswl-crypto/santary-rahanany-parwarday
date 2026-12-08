@@ -294,7 +294,6 @@ let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
  const root=$('weeklyRoomGrid');if(!root)return;
  root.innerHTML=weeklyGroups.map((group,index)=>`<div class="weekly-card">
-  <h3>پەنجەرەی ${index+1}</h3>
   <div class="weekly-teacher"><strong>مامۆستا:</strong><br>${esc(group.teacher||'دیاری نەکراوە')}</div>
   <button type="button" class="btn primary weekly-open" data-weekly-open="${index}">کردنەوەی لیست</button>
  </div>`).join('');
