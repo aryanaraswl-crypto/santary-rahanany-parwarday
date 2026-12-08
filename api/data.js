@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     const read=await fetch(endpoint+'?id=eq.main&select=data',{headers});
     if(!read.ok) throw new Error('Database read failed');
     const rows=await read.json();
-    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups()};
+    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers()};
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
     let next;
 
