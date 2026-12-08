@@ -592,7 +592,7 @@ async function initializeAuth(){
  if(token){authSession={access_token:token};isAdmin=true;$('logoutBtn').style.display='inline-block';render();}
  await connectSharedData();
 }
-$('logoutBtn').onclick=async()=>{sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';render();await connectSharedData();};
+$('logoutBtn').onclick=async()=>{if(syncBusy){alert('تکایە چاوەڕێ بکە؛ هاوبەشکردنی زانیارییەکان هێشتا لە کاردایە.');return;}const synced=await syncToServer();if(!synced){alert('چوونەدەرەوە ڕاگیرا؛ زانیارییەکان هێشتا لە مۆبایلەکەت پارێزراون. سەرەتا کێشەی هاوبەشکردن چارەسەر دەکەین.');return;}sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';render();await connectSharedData();};
 $('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
 initializeAuth();
 </script>
