@@ -244,10 +244,14 @@ async function syncToServer(){
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
   const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule}:{records,weeklyGroups,naturalSchedule};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
-  if(!response.ok) throw new Error('sync');
+  if(!response.ok){
+   let detail='';
+   try{const problem=await response.json();detail=problem.error||'';}catch(e){}
+   throw new Error(detail||('HTTP '+response.status));
+  }
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
   return true;
- }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.';return false}
+ }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: سەیڤ نەبوو؛ '+(e.message||'هەڵەی پەیوەندی')+'. زانیاری لە مۆبایلەکە پارێزراوە.';return false}
  finally{syncBusy=false;if(syncPending){syncPending=false;syncToServer();}}
 }
 async function connectSharedData(){
