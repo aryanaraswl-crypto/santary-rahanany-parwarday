@@ -134,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <p class="small">ناوەکە لە لیستی منداڵاندا هەڵدەگیرێت و وێنەکە بە فایلێکی JPG لە مۆبایلەکەت دادەبەزێت. وێنە لە سێرڤەر هەڵناگیرێت و ناسینەوەی خۆکاری ڕووخسار ناکرێت.</p>
 </div>
 </section>
-<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
+<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div><div class="panel"><h2>ڕاپۆرتی کۆی ڕاهێنەرەکان</h2><p class="small">ئامادەبوونی هەموو ڕاهێنەرەکان لە یەک ڕاپۆرتدا.</p><label for="allTrainersReportDate">بەروار</label><input id="allTrainersReportDate" type="date"><button class="btn primary" type="button" id="exportAllTrainersReport">داگرتنی ڕاپۆرتی هەموو ڕاهێنەرەکان</button><div id="allTrainersReportTable"></div></div></section>
 </div>
 <section id="weeklyWorkspace" class="group-workspace hidden">
 <div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
@@ -289,6 +289,7 @@ function render(){
 
  renderAttendance();
  renderReports();
+ renderAllTrainersReport();
 }
 let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
@@ -313,25 +314,9 @@ function renderWeeklyGroups(){
    </div>`).join(''):'<p class="small">هیچ منداڵێک زیاد نەکراوە.</p>'}
    <div class="weekly-addline"><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ"><button type="button" class="btn primary" data-weekly-add="${key}">زیادکردن</button></div>
   </div>`;}).join('')}
-  <div class="weekly-day"><h4>ڕاپۆرتی ئەو ڕۆژە</h4><label for="weeklyReportDate">بەروار</label><input id="weeklyReportDate" type="date" value="${today()}"><button type="button" class="btn primary" data-weekly-export>داگرتنی ڕاپۆرتی ئەم ڕۆژە</button><div id="weeklyDailyReport"></div></div>
  </div>`;
  renderWeeklyDailyReport();
 }
-function renderWeeklyDailyReport(){
- const box=$('weeklyDailyReport'),date=$('weeklyReportDate')?.value;
- if(!box||!date||activeWeeklyGroup===null)return;
- const group=weeklyGroups[activeWeeklyGroup],rows=[];
- WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{if(item.presentDate===date)rows.push([label,item.name,item.presentTime||''])}));
- box.innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ هاتنێک بۆ ئەم بەروارە تۆمار نەکراوە.</p>';
-}
-$('weeklyDetail').addEventListener('change',e=>{if(e.target.id==='weeklyReportDate')renderWeeklyDailyReport()});
-$('weeklyDetail').addEventListener('click',e=>{
- if(!e.target.closest('[data-weekly-export]'))return;
- const date=$('weeklyReportDate')?.value||today(),group=weeklyGroups[activeWeeklyGroup],rows=[['ڕۆژ','ناوی منداڵ','کاتی هاتن']];
- WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{if(item.presentDate===date)rows.push([label,item.name,item.presentTime||''])}));
- const csv='\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='weekly-visit-'+date+'.csv';a.click();URL.revokeObjectURL(url);
-});
 $('weeklyRoomGrid').addEventListener('click',e=>{
  const open=e.target.closest('[data-weekly-open]');if(!open)return;
  activeWeeklyGroup=Number(open.dataset.weeklyOpen);renderWeeklyGroups();
@@ -415,6 +400,22 @@ $('attDate').addEventListener('change',renderAttendance);$('reportDate').addEven
 function sortChildrenByRoom(list){return [...list].sort((a,b)=>{const ra=ROOMS.indexOf(a.room),rb=ROOMS.indexOf(b.room);return (ra<0?ROOMS.length:ra)-(rb<0?ROOMS.length:rb)})}
 function sortRecordsByRoom(list){return [...list].sort((a,b)=>{const ca=children.find(c=>c.id===a.childId),cb=children.find(c=>c.id===b.childId);const ra=ROOMS.indexOf(a.room||(ca&&ca.room)||''),rb=ROOMS.indexOf(b.room||(cb&&cb.room)||'');const roomA=ra<0?ROOMS.length:ra,roomB=rb<0?ROOMS.length:rb;return roomA-roomB||String(a.arrival||'').localeCompare(String(b.arrival||''))})}
 function renderAttendance(){const date=$('attDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${childAgeLabel(c)}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':'ئامادەیە'}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
+function renderAllTrainersReport(){
+ const date=$('allTrainersReportDate')?.value||today(),rows=[];
+ weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{
+  if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||'']);
+ })));
+ const box=$('allTrainersReportTable');if(!box)return;
+ box.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>ڕاهێنەر</th><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p>';
+}
+$('allTrainersReportDate').value=today();
+$('allTrainersReportDate').addEventListener('change',renderAllTrainersReport);
+$('exportAllTrainersReport').addEventListener('click',()=>{
+ const date=$('allTrainersReportDate').value||today(),rows=[['ڕاهێنەر','ڕۆژ','ناوی منداڵ','کاتی هاتن']];
+ weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||''])})));
+ const csv='\\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='all-trainers-'+date+'.csv';a.click();URL.revokeObjectURL(url);
+});
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 async function loadChildPhotos(){
