@@ -17,18 +17,18 @@ export default async function handler(req, res) {
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
       if(!response.ok)throw new Error('Database read failed');
       const rows=await response.json();
-      return res.status(200).json({data:rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{}}});
+      return res.status(200).json({data:rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:Array.from({length:10},(_,i)=>({id:i+1,teacher:'',children:[]}))}});
     }
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
     const read=await fetch(endpoint+'?id=eq.main&select=data',{headers});
     if(!read.ok)throw new Error('Database read failed');
     const rows=await read.json();
-    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{}};
+    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:Array.from({length:10},(_,i)=>({id:i+1,teacher:'',children:[]}))};
     let next;
     if(isAdmin){
       if(!body||!Array.isArray(body.children)||!Array.isArray(body.records)||(body.deletedChildIds!==undefined&&!Array.isArray(body.deletedChildIds)))return res.status(400).json({error:'Invalid data format.'});
       if(body.children.length>100||body.records.length>20000)return res.status(413).json({error:'Data limit exceeded.'});
-      next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],teachersByRoom:body.teachersByRoom||current.teachersByRoom||{}};
+      const weeklyGroups=Array.isArray(body.weeklyGroups)&&body.weeklyGroups.length===10?body.weeklyGroups:(current.weeklyGroups||Array.from({length:10},(_,i)=>({id:i+1,teacher:'',children:[]})));\n      if(weeklyGroups.some(g=>!g||typeof g.teacher!=='string'||!Array.isArray(g.children)||g.children.length>200||g.children.some(n=>typeof n!=='string'||n.length>100)))return res.status(400).json({error:'Invalid weekly group data.'});\n      next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups};
     }else{
       if(!body||!Array.isArray(body.records)||Object.keys(body).some(k=>k!=='records'))return res.status(403).json({error:'Staff can only record attendance.'});
       const allowed=new Set((current.children||[]).map(c=>String(c.id)));
