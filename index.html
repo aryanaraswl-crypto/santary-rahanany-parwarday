@@ -44,6 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .group-workspace{min-height:180px}
 #weeklyRoomGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .weekly-card{border:1px solid var(--line);border-radius:13px;background:#fff;padding:10px;box-shadow:0 3px 12px #18324b0a;min-width:0}
+.weekly-card.active{background:#e8f5e9;border:2px solid #a5d6a7;color:#245b2a}.weekly-card.active .weekly-teacher{background:#dff0e1;color:#245b2a}.weekly-card.active .weekly-teacher-name{color:#2e7d32}
 .weekly-card h3{font-size:14px;margin:0 0 7px;color:var(--blue)}
 .weekly-card .weekly-teacher{background:#f2f7fc;border-radius:9px;padding:7px;margin-bottom:0;font-size:12px;line-height:1.6;min-height:43px}.weekly-card .weekly-teacher-name{font-size:16px;font-weight:700;line-height:1.5;display:inline-block}
 .weekly-card .weekly-open{width:100%;margin-top:7px;font-size:11px;padding:7px 3px}
@@ -301,7 +302,7 @@ function render(){
 let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
  const root=$('weeklyRoomGrid');if(!root)return;
- root.innerHTML=weeklyGroups.map((group,index)=>`<div class="weekly-card">
+ root.innerHTML=weeklyGroups.map((group,index)=>`<div class="weekly-card ${activeWeeklyGroup===index?'active':''}">
   <div class="weekly-teacher"><strong>ڕاهێنەر:</strong><br><span class="weekly-teacher-name">${esc(group.teacher||'دیاری نەکراوە')}</span></div>
   <button type="button" class="btn primary weekly-open" data-weekly-open="${index}">کردنەوەی لیست</button>
  </div>`).join('');
