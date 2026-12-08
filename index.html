@@ -156,7 +156,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>ڕاپۆرتی کۆی ڕاهێنەرەکان</h2><p class="small">ئامادەبوونی هەموو ڕاهێنەرەکان لە یەک ڕاپۆرتدا.</p><label for="allTrainersReportDate">بەروار</label><input id="allTrainersReportDate" type="date"><button class="btn primary" type="button" id="exportAllTrainersReport">داگرتنی ڕاپۆرتی هەموو ڕاهێنەرەکان</button><div id="allTrainersReportTable"></div></div>
 </section>
 <section id="naturalWorkspace" class="group-workspace hidden tab">
-<div class="panel"><h2>گروپی چارەسەری سروشتی</h2><div id="naturalTrainerGrid" class="natural-trainer-grid"></div></div>
+<div class="panel"><h2>گروپی چارەسەری سروشتی</h2><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
 </section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی<br><span style="display:inline-block;margin-top:6px;font-weight:bold;font-size:15px;color:#1769aa">دروستکەری سیستەم ( ئاریان علی ڕسوڵ )</span></footer>
@@ -215,7 +215,7 @@ function normalizeNaturalSchedule(value){
  }).filter(item=>item&&item.name)])));
 }
 let naturalSchedule=normalizeNaturalSchedule(get('center_natural_schedule',emptyNaturalSchedule()));
-let naturalOpen=[false,false,false];
+let naturalSelected=-1;
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -312,13 +312,19 @@ function daysUntil14thBirthday(birthDate){if(!birthDate)return null;const p=Stri
 function render(){
  const naturalGrid=$('naturalTrainerGrid');
  if(naturalGrid)naturalGrid.innerHTML=naturalTrainers.map((name,index)=>{
-  const expanded=naturalOpen[index];
-  const days=NATURAL_DAYS.map(([key,label])=>{
-   const entries=naturalSchedule[index][key]||[];
-   return '<section class="natural-day"><h4>'+label+'</h4><div class="natural-child-row">'+entries.map((entry,i)=>'<div class="natural-child-slot"><div class="natural-child-name">'+esc(entry.name)+'</div><button type="button" class="btn '+(entry.arrival?'success':'primary')+'" data-natural-arrival="'+index+'" data-day="'+key+'" data-child-index="'+i+'">'+(entry.arrival?'هاتن: '+esc(entry.arrival):'هاتن')+'</button>'+(isAdmin?'<button type="button" class="btn danger" data-natural-child-delete="'+index+'" data-day="'+key+'" data-child-index="'+i+'">سڕینەوە</button>':'')+'</div>').join('')+'</div>'+(isAdmin?'<form class="weekly-addline" data-natural-add="'+index+'" data-day="'+key+'"><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required '+(entries.length>=5?'disabled':'')+'><button class="btn primary" type="submit" '+(entries.length>=5?'disabled':'')+'>زیادکردن</button></form>':'')+'</section>';
-  }).join('');
-  return '<div class="natural-trainer-card"><button type="button" class="natural-trainer-toggle" data-natural-toggle="'+index+'"><span>'+(esc(name)||'ناوی ڕاهێنەر')+'</span><span>'+(expanded?'−':'＋')+'</span></button>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+(expanded?'<div class="natural-days">'+days+'</div>':'')+'</div>';
+  const selected=naturalSelected===index;
+  return '<div class="natural-trainer-card"><button type="button" class="natural-trainer-toggle '+(selected?'active':'')+'" data-natural-toggle="'+index+'"><span>'+(esc(name)||'ناوی ڕاهێنەر')+'</span><span>'+(selected?'−':'＋')+'</span></button>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+'</div>';
  }).join('');
+ const detail=$('naturalTrainerDetail');
+ if(detail){
+  if(naturalSelected>=0&&naturalSelected<3){
+   const index=naturalSelected,days=NATURAL_DAYS.map(([key,label])=>{
+    const entries=naturalSchedule[index][key]||[];
+    return '<section class="natural-day"><h4>'+label+'</h4><div class="natural-child-row">'+entries.map((entry,i)=>'<div class="natural-child-slot"><div class="natural-child-name">'+esc(entry.name)+'</div><button type="button" class="btn '+(entry.arrival?'success':'primary')+'" data-natural-arrival="'+index+'" data-day="'+key+'" data-child-index="'+i+'">'+(entry.arrival?'هاتن: '+esc(entry.arrival):'هاتن')+'</button>'+(isAdmin?'<button type="button" class="btn danger" data-natural-child-delete="'+index+'" data-day="'+key+'" data-child-index="'+i+'">سڕینەوە</button>':'')+'</div>').join('')+'</div>'+(isAdmin?'<form class="weekly-addline" data-natural-add="'+index+'" data-day="'+key+'"><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required '+(entries.length>=5?'disabled':'')+'><button class="btn primary" type="submit" '+(entries.length>=5?'disabled':'')+'>زیادکردن</button></form>':'')+'</section>';
+   }).join('');
+   detail.innerHTML='<h3 class="natural-detail-title">'+esc(naturalTrainers[index]||'ڕاهێنەر')+'</h3><div class="natural-days">'+days+'</div>';
+  }else detail.innerHTML='';
+ }
  $('totalKids').textContent=children.length;
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
@@ -424,7 +430,7 @@ $('naturalTrainerGrid').addEventListener('submit',e=>{
 });
 $('naturalTrainerGrid').addEventListener('click',e=>{
  const toggle=e.target.closest('[data-natural-toggle]');
- if(toggle){const index=Number(toggle.dataset.naturalToggle);if(index>=0&&index<3){naturalOpen[index]=!naturalOpen[index];render()}return}
+ if(toggle){const index=Number(toggle.dataset.naturalToggle);if(index>=0&&index<3){naturalSelected=naturalSelected===index?-1:index;render()}return}
  const arrival=e.target.closest('[data-natural-arrival]');
  if(arrival){
   const index=Number(arrival.dataset.naturalArrival),day=arrival.dataset.day,childIndex=Number(arrival.dataset.childIndex);
