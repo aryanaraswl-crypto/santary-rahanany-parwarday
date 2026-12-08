@@ -60,6 +60,7 @@ export default async function handler(req, res) {
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
     if(!validNaturalSchedule(current.naturalSchedule)) current.naturalSchedule=emptyNaturalSchedule();
     let next;
+    let skippedRecords=0;
 
     if(isAdmin) {
       if(!body||!Array.isArray(body.children)||!Array.isArray(body.records)||
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
 
       const allowed=new Set((current.children||[]).map(c=>String(c.id)));
       const merged=[...(current.records||[])];
-      let skippedRecords=0, acceptedRecords=0;
+      let acceptedRecords=0;
       for(const r of body.records) {
         // Ignore stale local-only records so they cannot block valid attendance updates.
         if(!r||!allowed.has(String(r.childId))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.date))||
