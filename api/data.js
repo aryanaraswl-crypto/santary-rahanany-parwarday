@@ -4,6 +4,9 @@ const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
   id:i+1, teacher:'', days:{sun:[],mon:[],tue:[],wed:[],thu:[]}
 }));
 const emptyNaturalTrainers = () => ['', '', ''];
+const naturalDayKeys = ['sun','mon','tue','wed','thu'];
+const emptyNaturalSchedule = () => Array.from({length:3},()=>Object.fromEntries(naturalDayKeys.map(key=>[key,[]])));
+const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(name => typeof name === 'string' && name.trim().length > 0 && name.length <= 100)));
 const validNaturalTrainers = (value) => Array.isArray(value) && value.length === 3 &&
   value.every((name) => typeof name === 'string' && name.length <= 100);
 const validWeeklyGroups = (groups) => {
@@ -41,9 +44,10 @@ export default async function handler(req, res) {
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
-      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers()};
+      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule()};
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
       if(!Array.isArray(data.naturalTrainers) || data.naturalTrainers.length !== 3) data.naturalTrainers=emptyNaturalTrainers();
+      if(!validNaturalSchedule(data.naturalSchedule)) data.naturalSchedule=emptyNaturalSchedule();
       return res.status(200).json({data});
     }
 
@@ -53,6 +57,7 @@ export default async function handler(req, res) {
     const rows=await read.json();
     const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers()};
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
+    if(!validNaturalSchedule(current.naturalSchedule)) current.naturalSchedule=emptyNaturalSchedule();
     let next;
 
     if(isAdmin) {
@@ -67,8 +72,11 @@ export default async function handler(req, res) {
         return res.status(400).json({error:'Invalid weekly group data.'});
       if(!validNaturalTrainers(naturalTrainers))
         return res.status(400).json({error:'Invalid natural trainer data.'});
+      const naturalSchedule=body.naturalSchedule===undefined?current.naturalSchedule:body.naturalSchedule;
+      if(!validNaturalSchedule(naturalSchedule))
+        return res.status(400).json({error:'Invalid natural therapy schedule.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],
-        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers};
+        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule};
     } else {
       if(!body||!Array.isArray(body.records)||
         Object.keys(body).some(k=>k!=='records'&&k!=='weeklyGroups'))
