@@ -85,15 +85,22 @@ export default async function handler(req, res) {
 
       const allowed=new Set((current.children||[]).map(c=>String(c.id)));
       const merged=[...(current.records||[])];
+      let skippedRecords=0, acceptedRecords=0;
       for(const r of body.records) {
-        if(!r||!allowed.has(String(r.childId))||!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))||
+        // Ignore stale local-only records so they cannot block valid attendance updates.
+        if(!r||!allowed.has(String(r.childId))||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(r.date))||
           !['string','undefined'].includes(typeof r.arrival)||
-          !['string','undefined'].includes(typeof r.departure))
-          return res.status(400).json({error:'Invalid attendance record.'});
-        const i=merged.findIndex(x=>x.childId===r.childId&&x.date===r.date);
-        if(i<0) merged.push({childId:r.childId,date:r.date,arrival:r.arrival||'',departure:r.departure||''});
+          !['string','undefined'].includes(typeof r.departure)) {
+          skippedRecords++;
+          continue;
+        }
+        acceptedRecords++;
+        const i=merged.findIndex(x=>String(x.childId)===String(r.childId)&&x.date===r.date);
+        if(i<0) merged.push({childId:String(r.childId),date:r.date,arrival:r.arrival||'',departure:r.departure||''});
         else merged[i]={...merged[i],arrival:r.arrival||merged[i].arrival||'',departure:r.departure||merged[i].departure||''};
       }
+      if(acceptedRecords===0 && body.records.length>0)
+        return res.status(400).json({error:'No attendance records match the shared child list. Sign in as administrator to sync the child list first.'});
       if(merged.length>20000) return res.status(413).json({error:'Data limit exceeded.'});
 
       let naturalSchedule=current.naturalSchedule;
@@ -132,7 +139,7 @@ export default async function handler(req, res) {
       body:JSON.stringify({id:'main',data:next,updated_at:new Date().toISOString()})
     });
     if(!saved.ok) throw new Error('Database write failed');
-    return res.status(200).json({ok:true});
+    return res.status(200).json({ok:true,skippedRecords:typeof skippedRecords==='number'?skippedRecords:0});
   } catch(error) {
     console.error(error);
     return res.status(500).json({error:'Database operation failed.'});
