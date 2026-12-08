@@ -303,8 +303,8 @@ function renderWeeklyGroups(){
  const index=activeWeeklyGroup,group=weeklyGroups[index];
  detail.classList.remove('hidden');
  detail.innerHTML=`<div class="panel">
-  <button type="button" class="btn weekly-back" data-weekly-back>← گەڕانەوە بۆ ١٠ پەنجەرەکە</button>
-  <h3>پەنجەرەی ${index+1} — ${esc(group.teacher||'مامۆستا دیاری نەکراوە')}</h3>
+  <button type="button" class="btn weekly-back" data-weekly-back>← گەڕانەوە</button>
+  <h3>${esc(group.teacher||'مامۆستا دیاری نەکراوە')}</h3>
   ${isAdmin?`<label>گۆڕینی ناوی مامۆستا</label><input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher)}" placeholder="ناوی مامۆستا">`:''}
   ${WEEK_DAYS.map(([key,label])=>{const list=group.days[key]||[];return `<div class="weekly-day">
    <h4>${label} <span class="weekly-status">(${list.filter(x=>x.present).length} / ${list.length} هاتوو)</span></h4>
