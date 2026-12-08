@@ -52,7 +52,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .weekly-day h4{margin:0 0 8px;color:var(--blue);font-size:14px}
 .weekly-day .weekly-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #edf1f5;font-size:13px}
 .weekly-day .weekly-entry label{display:flex;align-items:center;gap:7px;margin:0}
-.weekly-day input[type=checkbox]{width:19px;height:19px;margin:0}
+.weekly-child-name{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0}
+.weekly-child-name span{overflow-wrap:anywhere}
+.weekly-day .weekly-arrival{white-space:nowrap;min-width:58px}
+.weekly-report-table{overflow-x:auto}
+.weekly-report-table table{width:100%;min-width:0;table-layout:fixed;font-size:11px;border-collapse:collapse}
+.weekly-report-table th,.weekly-report-table td{padding:5px 3px;overflow-wrap:anywhere;text-align:center}
+.weekly-report-table th{font-size:10px}
 .weekly-day .weekly-addline{display:flex;gap:7px;align-items:center;margin-top:8px}
 .weekly-day .weekly-addline input{min-width:0;flex:1}
 .weekly-day .btn{font-size:12px;padding:8px 10px}
@@ -310,10 +316,10 @@ function renderWeeklyGroups(){
   ${WEEK_DAYS.map(([key,label])=>{const list=group.days[key]||[];return `<div class="weekly-day">
    <h4>${label} <span class="weekly-status">(${list.filter(x=>x.present).length} / ${list.length} هاتوو)</span></h4>
    ${list.length?list.map((item,j)=>`<div class="weekly-entry">
-    <label><input type="checkbox" data-weekly-present="${key}" data-weekly-index="${j}" ${item.present?'checked':''}><span>${esc(item.name)}</span></label>
+    <div class="weekly-child-name"><span>${esc(item.name)}</span><button type="button" class="btn primary weekly-arrival" data-weekly-arrival="${key}" data-weekly-index="${j}" ${item.present?'disabled':''}>${item.present?'هاتنی تۆمارکراوە':'هاتن'}</button></div>
     ${isAdmin?`<button type="button" class="btn danger" data-weekly-remove="${key}" data-weekly-index="${j}">سڕینەوە</button>`:''}
    </div>`).join(''):'<p class="small">هیچ منداڵێک زیاد نەکراوە.</p>'}
-   <div class="weekly-addline"><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ"><button type="button" class="btn primary" data-weekly-add="${key}">زیادکردن</button></div>
+   ${isAdmin?`<div class="weekly-addline"><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ"><button type="button" class="btn primary" data-weekly-add="${key}">زیادکردن</button></div>`:''}
   </div>`;}).join('')}
  </div>`;
 
@@ -325,15 +331,15 @@ $('weeklyRoomGrid').addEventListener('click',e=>{
 $('weeklyDetail').addEventListener('click',e=>{
  const back=e.target.closest('[data-weekly-back]');if(back){activeWeeklyGroup=null;renderWeeklyGroups();return;}
  const add=e.target.closest('[data-weekly-add]');
- if(add){const key=add.dataset.weeklyAdd,input=$('weeklyDetail').querySelector('[data-weekly-child-input="'+key+'"]'),name=input?.value.trim();if(!name)return;const list=weeklyGroups[activeWeeklyGroup].days[key];if(list.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە پێشتر لەم ڕۆژەدا هەیە.');return;}list.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),name,present:false});save();return;}
+ if(add){if(!isAdmin){alert('تەنها بەڕێوەبەری سیستەم دەتوانێت منداڵ زیاد بکات.');return;}const key=add.dataset.weeklyAdd,input=$('weeklyDetail').querySelector('[data-weekly-child-input="'+key+'"]'),name=input?.value.trim();if(!name)return;const list=weeklyGroups[activeWeeklyGroup].days[key];if(list.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە پێشتر لەم ڕۆژەدا هەیە.');return;}list.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),name,present:false});save();return;}
+ const arrival=e.target.closest('[data-weekly-arrival]');
+ if(arrival){const key=arrival.dataset.weeklyArrival,j=Number(arrival.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup]?.days[key]?.[j];if(!item||item.present)return;item.present=true;item.presentDate=today();item.presentTime=clock();save();return;}
  const remove=e.target.closest('[data-weekly-remove]');
  if(remove){if(!isAdmin)return;const key=remove.dataset.weeklyRemove,j=Number(remove.dataset.weeklyIndex);weeklyGroups[activeWeeklyGroup].days[key].splice(j,1);save();}
 });
 $('weeklyDetail').addEventListener('change',e=>{
  const teacher=e.target.closest('[data-weekly-teacher]');
- if(teacher&&isAdmin){weeklyGroups[activeWeeklyGroup].teacher=teacher.value.trim();save();return;}
- const check=e.target.closest('[data-weekly-present]');
- if(check){const key=check.dataset.weeklyPresent,j=Number(check.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup].days[key][j];if(!item)return;item.present=check.checked;item.presentDate=check.checked?today():'';item.presentTime=check.checked?clock():'';save();}
+ if(teacher&&isAdmin){weeklyGroups[activeWeeklyGroup].teacher=teacher.value.trim();save();}
 });
 
 async function deleteChildRecord(id){
@@ -407,7 +413,7 @@ function renderAllTrainersReport(){
   if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||'']);
  })));
  const box=$('allTrainersReportTable');if(!box)return;
- box.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>ڕاهێنەر</th><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p>';
+ box.innerHTML=rows.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ڕاهێنەر</th><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p>';
 }
 $('allTrainersReportDate').value=today();
 $('allTrainersReportDate').addEventListener('change',renderAllTrainersReport);
