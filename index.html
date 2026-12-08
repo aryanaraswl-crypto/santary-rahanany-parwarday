@@ -190,7 +190,7 @@ const WEEK_DAYS=[['sun','یەکشەممە'],['mon','دووشەممە'],['tue','�
 const defaultWeeklyGroups=()=>Array.from({length:10},(_,i)=>({id:i+1,teacher:'',days:Object.fromEntries(WEEK_DAYS.map(([key])=>[key,[]]))}));
 function normalizeWeeklyGroups(value){
  const base=defaultWeeklyGroups();if(!Array.isArray(value)||value.length!==10)return base;
- return value.map((g,i)=>{const days={};for(const [key] of WEEK_DAYS){const arr=Array.isArray(g?.days?.[key])?g.days[key]:[];days[key]=arr.map((item,j)=>typeof item==='string'?{id:String(Date.now())+'-'+i+'-'+key+'-'+j,name:item,present:false}:{id:String(item.id||Date.now()+'-'+i+'-'+key+'-'+j),name:String(item.name||''),present:!!item.present}).filter(x=>x.name.trim());}
+ return value.map((g,i)=>{const days={};for(const [key] of WEEK_DAYS){const arr=Array.isArray(g?.days?.[key])?g.days[key]:[];days[key]=arr.map((item,j)=>typeof item==='string'?{id:String(Date.now())+'-'+i+'-'+key+'-'+j,name:item,present:false}:{...item,id:String(item.id||Date.now()+'-'+i+'-'+key+'-'+j),name:String(item.name||''),present:!!item.present}).filter(x=>x.name.trim());}
  if(!g?.days&&Array.isArray(g?.children))days.sun=g.children.map((name,j)=>({id:'legacy-'+i+'-'+j,name:String(name),present:false}));
  return {id:i+1,teacher:String(g?.teacher||''),days};});
 }
@@ -204,7 +204,7 @@ let authSession=null;
 let isAdmin=false;
 
 const OWNER_EMAIL='aryan.a.raswl@gmail.com';
-let syncBusy = false;
+let syncBusy = false, syncPending = false;
 function save(){
  localStorage.setItem('center_children',JSON.stringify(children));
  localStorage.setItem('center_records',JSON.stringify(records));
@@ -215,7 +215,7 @@ function save(){
  syncToServer();
 }
 async function syncToServer(){
- if(syncBusy) return;
+ if(syncBusy){syncPending=true;return false;}
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
@@ -225,7 +225,7 @@ async function syncToServer(){
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
   return true;
  }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: کێشە لە پەیوەندیدا؛ زانیاری لە مۆبایلەکە پارێزراوە.';return false}
- finally{syncBusy=false}
+ finally{syncBusy=false;if(syncPending){syncPending=false;syncToServer();}}
 }
 async function connectSharedData(){
  try{
@@ -419,10 +419,11 @@ function renderAllTrainersReport(){
 $('allTrainersReportDate').value=today();
 $('allTrainersReportDate').addEventListener('change',renderAllTrainersReport);
 $('exportAllTrainersReport').addEventListener('click',()=>{
- const date=$('allTrainersReportDate').value||today(),rows=[['ڕاهێنەر','ڕۆژ','ناوی منداڵ','کاتی هاتن']];
+ const date=$('allTrainersReportDate').value||today(),rows=[['ناوی ڕاهێنەر','ڕۆژی هەفتە','ناوی منداڵ','کاتی هاتن']];
  weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||''])})));
- const csv='\\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='all-trainers-'+date+'.csv';a.click();URL.revokeObjectURL(url);
+ if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:18},{wch:28},{wch:16}];ws['!rtl']=true;
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی هەفتانە');XLSX.writeFile(wb,`ڕاپۆرتی-هەفتانە-${date}.xlsx`);
 });
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td>${r.departure||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
