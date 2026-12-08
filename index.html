@@ -249,7 +249,10 @@ async function syncToServer(){
    try{const problem=await response.json();detail=problem.error||'';}catch(e){}
    throw new Error(detail||('HTTP '+response.status));
   }
-  $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
+  const syncResult=await response.json().catch(()=>({}));
+  $('syncStatus').textContent=syncResult.skippedRecords>0
+   ? 'هاوبەشی ئۆنلاین: تۆمارە نوێیە دروستەکان سەیڤ بوون؛ '+syncResult.skippedRecords+' تۆماری کۆن لەسەر ئەم مۆبایلە ماوەتەوە و هاوبەش نەکرا.'
+   : 'هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
   return true;
  }catch(e){$('syncStatus').textContent='هاوبەشی ئۆنلاین: سەیڤ نەبوو؛ '+(e.message||'هەڵەی پەیوەندی')+'. زانیاری لە مۆبایلەکە پارێزراوە.';return false}
  finally{syncBusy=false;if(syncPending){syncPending=false;syncToServer();}}
