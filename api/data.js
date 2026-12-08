@@ -3,6 +3,9 @@ import { isAdminRequest } from '../lib/admin-auth.js';
 const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
   id:i+1, teacher:'', days:{sun:[],mon:[],tue:[],wed:[],thu:[]}
 }));
+const emptyNaturalTrainers = () => ['', '', ''];
+const validNaturalTrainers = (value) => Array.isArray(value) && value.length === 3 &&
+  value.every((name) => typeof name === 'string' && name.length <= 100);
 const validWeeklyGroups = (groups) => {
   if (!Array.isArray(groups) || groups.length !== 10) return false;
   const keys = ['sun','mon','tue','wed','thu'];
@@ -38,8 +41,9 @@ export default async function handler(req, res) {
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
-      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups()};
+      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers()};
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
+      if(!Array.isArray(data.naturalTrainers) || data.naturalTrainers.length !== 3) data.naturalTrainers=emptyNaturalTrainers();
       return res.status(200).json({data});
     }
 
@@ -58,10 +62,13 @@ export default async function handler(req, res) {
       if(body.children.length>100||body.records.length>20000)
         return res.status(413).json({error:'Data limit exceeded.'});
       const weeklyGroups=body.weeklyGroups===undefined?current.weeklyGroups:body.weeklyGroups;
+      const naturalTrainers=body.naturalTrainers===undefined?(current.naturalTrainers||emptyNaturalTrainers()):body.naturalTrainers;
       if(!validWeeklyGroups(weeklyGroups))
         return res.status(400).json({error:'Invalid weekly group data.'});
+      if(!validNaturalTrainers(naturalTrainers))
+        return res.status(400).json({error:'Invalid natural trainer data.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],
-        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups};
+        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers};
     } else {
       if(!body||!Array.isArray(body.records)||
         Object.keys(body).some(k=>k!=='records'&&k!=='weeklyGroups'))
