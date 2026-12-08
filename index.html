@@ -65,6 +65,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .weekly-day .btn{font-size:12px;padding:8px 10px}
 .weekly-back{margin-bottom:10px}
 .weekly-status{font-size:12px;color:var(--green);font-weight:bold}
+.natural-trainer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.natural-trainer-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.natural-trainer-card label{font-size:14px;color:var(--blue);margin-bottom:8px}
+.natural-trainer-card input{font-size:14px;min-width:0}
+.natural-trainer-card .natural-name{font-weight:700;text-align:center;overflow-wrap:anywhere;min-height:42px;padding:10px 2px}
+@media(max-width:500px){.natural-trainer-grid{gap:5px}.natural-trainer-card{padding:7px}.natural-trainer-card label{font-size:12px}.natural-trainer-card input{padding:8px 4px;font-size:11px}.natural-trainer-card .btn{font-size:10px;padding:6px 3px;margin-top:6px}}
 @media(max-width:600px){#weeklyRoomGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.weekly-card{padding:6px;border-radius:9px}.weekly-card h3{font-size:11px}.weekly-card .weekly-teacher{font-size:12px;min-height:42px;padding:5px}.weekly-card .weekly-teacher-name{font-size:16px}.weekly-card .weekly-open{font-size:9px;padding:6px 1px}.weekly-day{padding:8px}.weekly-day .weekly-entry{font-size:12px}}
 
 @media(max-width:500px){.group-switcher{gap:5px}.group-tab{font-size:11px;padding:10px 4px}}
@@ -149,7 +155,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="panel"><h2>ڕاپۆرتی کۆی ڕاهێنەرەکان</h2><p class="small">ئامادەبوونی هەموو ڕاهێنەرەکان لە یەک ڕاپۆرتدا.</p><label for="allTrainersReportDate">بەروار</label><input id="allTrainersReportDate" type="date"><button class="btn primary" type="button" id="exportAllTrainersReport">داگرتنی ڕاپۆرتی هەموو ڕاهێنەرەکان</button><div id="allTrainersReportTable"></div></div>
 </section>
 <section id="naturalWorkspace" class="group-workspace hidden">
-<div class="panel"><h2>گروپی چارەسەری سروشتی</h2><p class="small">ئەم گروپە ئامادەیە بۆ ڕێکخستنی سیستەمی تایبەت بە چارەسەری سروشتی. زانیارییەکانی گروپی ڕۆژانە لێرە تێکەڵ ناکرێن.</p></div>
+<div class="panel"><h2>گروپی چارەسەری سروشتی</h2><div id="naturalTrainerGrid" class="natural-trainer-grid"></div></div>
 </section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی<br><span style="display:inline-block;margin-top:6px;font-weight:bold;font-size:15px;color:#1769aa">دروستکەری سیستەم ( ئاریان علی ڕسوڵ )</span></footer>
@@ -195,6 +201,8 @@ function normalizeWeeklyGroups(value){
  return {id:i+1,teacher:String(g?.teacher||''),days};});
 }
 let weeklyGroups=normalizeWeeklyGroups(get('center_weekly_groups',defaultWeeklyGroups()));
+let naturalTrainers=get('center_natural_trainers',['','','']);
+if(!Array.isArray(naturalTrainers)||naturalTrainers.length!==3)naturalTrainers=['','',''];
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -211,6 +219,7 @@ function save(){
  localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
  localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));
  localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));
+ localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));
  render();
  syncToServer();
 }
@@ -219,7 +228,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups}:{records,weeklyGroups};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers}:{records,weeklyGroups};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
@@ -239,10 +248,13 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
+   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);naturalTrainers=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
    const remoteTeachers=result.data.teachersByRoom||{};
    const remoteWeekly=normalizeWeeklyGroups(result.data.weeklyGroups);
+   const remoteNatural=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];
+   const localNaturalChanged=naturalTrainers.some(x=>String(x||'').trim());
+   naturalTrainers=localNaturalChanged?naturalTrainers:remoteNatural;
    const localWeeklyChanged=JSON.stringify(weeklyGroups)!==JSON.stringify(defaultWeeklyGroups());
    weeklyGroups=localWeeklyChanged?weeklyGroups:remoteWeekly;
    teachersByRoom={...remoteTeachers,...teachersByRoom};
@@ -260,12 +272,13 @@ async function connectSharedData(){
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
    }
-   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]) || JSON.stringify(teachersByRoom)!==JSON.stringify(remoteTeachers) || JSON.stringify(weeklyGroups)!==JSON.stringify(remoteWeekly);
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]) || JSON.stringify(teachersByRoom)!==JSON.stringify(remoteTeachers) || JSON.stringify(weeklyGroups)!==JSON.stringify(remoteWeekly) || JSON.stringify(naturalTrainers)!==JSON.stringify(remoteNatural);
    children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
    localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
    localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));
+   localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));
    render();
    if(localDataWasAdded) await syncToServer();
   }else if(children.length || records.length){
@@ -280,6 +293,8 @@ function ageInYears(birthDate){if(!birthDate)return null;const parts=String(birt
 function childAgeLabel(child){const age=ageInYears(child.birthDate);return age===null?(child.age?String(child.age)+' ساڵ':'—'):String(age)+' ساڵ'}
 function daysUntil14thBirthday(birthDate){if(!birthDate)return null;const p=String(birthDate).split('-').map(Number);if(p.length!==3||p.some(n=>!Number.isInteger(n)))return null;const [y,m,d]=p;const target=Date.UTC(y+14,m-1,d);const now=new Date();const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());return Math.ceil((target-todayUtc)/86400000)}
 function render(){
+ const naturalGrid=$('naturalTrainerGrid');
+ if(naturalGrid)naturalGrid.innerHTML=naturalTrainers.map((name,index)=>'<div class="natural-trainer-card"><label for="naturalTrainer'+index+'">ڕاهێنەر :</label>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر">':'<div class="natural-name">'+(esc(name)||'—')+'</div>')+(isAdmin?'<button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوە</button>':'')+'</div>').join('');
  $('totalKids').textContent=children.length;
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
@@ -373,6 +388,8 @@ async function deleteChildRecord(id){
   alert('ناو و تۆمارەکانی منداڵەکە لەم مۆبایلە سڕانەوە. بۆ ئەوەی لە مۆبایلەکانی تر و لە سێرڤەرەوەش بسڕدرێنەوە، کاتێک هاوبەشی ئۆنلاین پەیوەست بوو زانیارییەکان هاوکات دەبنەوە.');
  }
 }
+$('naturalTrainerGrid').addEventListener('change',e=>{const input=e.target.closest('[data-natural-trainer]');if(!input||!isAdmin)return;const index=Number(input.dataset.naturalTrainer);if(index<0||index>2)return;naturalTrainers[index]=input.value.trim();save();});
+$('naturalTrainerGrid').addEventListener('click',e=>{const button=e.target.closest('[data-natural-delete]');if(!button||!isAdmin)return;const index=Number(button.dataset.naturalDelete);if(index<0||index>2)return;naturalTrainers[index]='';save();});
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button&&isAdmin)deleteChildRecord(button.dataset.deleteChild);});
 $('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;const previousRoom=child.room;records.filter(r=>r.childId===child.id&&!r.room).forEach(r=>r.room=previousRoom);child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
 
