@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule};
     } else {
       if(!body||!Array.isArray(body.records)||
-        Object.keys(body).some(k=>k!=='records'&&k!=='weeklyGroups'))
+        Object.keys(body).some(k=>!['records','weeklyGroups','naturalSchedule'].includes(k)))
         return res.status(403).json({error:'Staff can only record attendance.'});
 
       const allowed=new Set((current.children||[]).map(c=>String(c.id)));
