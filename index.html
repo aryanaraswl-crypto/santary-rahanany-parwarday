@@ -319,8 +319,6 @@ function render(){
   }).join('');
   return '<div class="natural-trainer-card"><button type="button" class="natural-trainer-toggle" data-natural-toggle="'+index+'"><span>'+(esc(name)||'ناوی ڕاهێنەر')+'</span><span>'+(expanded?'−':'＋')+'</span></button>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+(expanded?'<div class="natural-days">'+days+'</div>':'')+'</div>';
  }).join('');
-  return '<div class="natural-trainer-card"><label for="naturalTrainer'+index+'">پەنجەرەی '+(index+1)+' — ڕاهێنەر</label>'+(isAdmin?'<input id="naturalTrainer'+index+'" data-natural-trainer="'+index+'" value="'+esc(name||'')+'" placeholder="ناوی ڕاهێنەر">':'<div class="natural-name">'+(esc(name)||'—')+'</div>')+(isAdmin?'<button type="button" class="btn danger" data-natural-delete="'+index+'">سڕینەوەی ناوی ڕاهێنەر</button>':'')+'<div class="weekly-detail">'+days+'</div></div>';
- }).join('');
  $('totalKids').textContent=children.length;
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
