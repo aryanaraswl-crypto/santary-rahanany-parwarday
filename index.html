@@ -134,11 +134,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <p class="small">ناوەکە لە لیستی منداڵاندا هەڵدەگیرێت و وێنەکە بە فایلێکی JPG لە مۆبایلەکەت دادەبەزێت. وێنە لە سێرڤەر هەڵناگیرێت و ناسینەوەی خۆکاری ڕووخسار ناکرێت.</p>
 </div>
 </section>
-<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div><div class="panel"><h2>ڕاپۆرتی کۆی ڕاهێنەرەکان</h2><p class="small">ئامادەبوونی هەموو ڕاهێنەرەکان لە یەک ڕاپۆرتدا.</p><label for="allTrainersReportDate">بەروار</label><input id="allTrainersReportDate" type="date"><button class="btn primary" type="button" id="exportAllTrainersReport">داگرتنی ڕاپۆرتی هەموو ڕاهێنەرەکان</button><div id="allTrainersReportTable"></div></div></section>
+<section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </div>
 <section id="weeklyWorkspace" class="group-workspace hidden">
 <div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
+<div class="panel"><h2>ڕاپۆرتی کۆی ڕاهێنەرەکان</h2><p class="small">ئامادەبوونی هەموو ڕاهێنەرەکان لە یەک ڕاپۆرتدا.</p><label for="allTrainersReportDate">بەروار</label><input id="allTrainersReportDate" type="date"><button class="btn primary" type="button" id="exportAllTrainersReport">داگرتنی ڕاپۆرتی هەموو ڕاهێنەرەکان</button><div id="allTrainersReportTable"></div></div>
 </section>
 <section id="naturalWorkspace" class="group-workspace hidden">
 <div class="panel"><h2>گروپی چارەسەری سروشتی</h2><p class="small">ئەم گروپە ئامادەیە بۆ ڕێکخستنی سیستەمی تایبەت بە چارەسەری سروشتی. زانیارییەکانی گروپی ڕۆژانە لێرە تێکەڵ ناکرێن.</p></div>
@@ -315,7 +316,7 @@ function renderWeeklyGroups(){
    <div class="weekly-addline"><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ"><button type="button" class="btn primary" data-weekly-add="${key}">زیادکردن</button></div>
   </div>`;}).join('')}
  </div>`;
- renderWeeklyDailyReport();
+
 }
 $('weeklyRoomGrid').addEventListener('click',e=>{
  const open=e.target.closest('[data-weekly-open]');if(!open)return;
