@@ -42,13 +42,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .group-tab{border:1px solid var(--line);border-radius:11px;padding:12px 8px;background:#e8eef5;color:#244b6b;font-weight:bold;cursor:pointer;font-family:inherit;line-height:1.5}
 .group-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .group-workspace{min-height:180px}
-.weekly-card{border:1px solid var(--line);border-radius:13px;background:#fff;padding:14px;box-shadow:0 3px 12px #18324b0a}
-.weekly-card h3{font-size:16px;margin:0 0 12px;color:var(--blue)}
-.weekly-card .weekly-teacher{background:#f2f7fc;border-radius:9px;padding:9px;margin-bottom:10px;font-size:13px;line-height:1.7}
-.weekly-card ul{padding:0 20px 0 0;margin:8px 0}
-.weekly-card li{padding:5px 0;border-bottom:1px solid #edf1f5;font-size:13px}
-.weekly-card input{margin:5px 0}
-.weekly-card .btn{font-size:12px;padding:8px 10px;margin:4px 3px 0 0}
+#weeklyRoomGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.weekly-card{border:1px solid var(--line);border-radius:13px;background:#fff;padding:10px;box-shadow:0 3px 12px #18324b0a;min-width:0}
+.weekly-card h3{font-size:14px;margin:0 0 7px;color:var(--blue)}
+.weekly-card .weekly-teacher{background:#f2f7fc;border-radius:9px;padding:7px;margin-bottom:0;font-size:12px;line-height:1.6;min-height:43px}
+.weekly-card .weekly-open{width:100%;margin-top:7px;font-size:11px;padding:7px 3px}
+.weekly-detail{margin-top:12px}
+.weekly-day{border:1px solid var(--line);border-radius:10px;padding:10px;margin:9px 0;background:#fff}
+.weekly-day h4{margin:0 0 8px;color:var(--blue);font-size:14px}
+.weekly-day .weekly-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #edf1f5;font-size:13px}
+.weekly-day .weekly-entry label{display:flex;align-items:center;gap:7px;margin:0}
+.weekly-day input[type=checkbox]{width:19px;height:19px;margin:0}
+.weekly-day .weekly-addline{display:flex;gap:7px;align-items:center;margin-top:8px}
+.weekly-day .weekly-addline input{min-width:0;flex:1}
+.weekly-day .btn{font-size:12px;padding:8px 10px}
+.weekly-back{margin-bottom:10px}
+.weekly-status{font-size:12px;color:var(--green);font-weight:bold}
+@media(max-width:600px){#weeklyRoomGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.weekly-card{padding:6px;border-radius:9px}.weekly-card h3{font-size:11px}.weekly-card .weekly-teacher{font-size:9px;min-height:42px;padding:5px}.weekly-card .weekly-open{font-size:9px;padding:6px 1px}.weekly-day{padding:8px}.weekly-day .weekly-entry{font-size:12px}}
 
 @media(max-width:500px){.group-switcher{gap:5px}.group-tab{font-size:11px;padding:10px 4px}}
 
@@ -127,8 +137,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرت</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </div>
 <section id="weeklyWorkspace" class="group-workspace hidden">
-<div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">١٠ پەنجەرەی جیاواز بۆ تۆمارکردنی منداڵان. تەنها بەڕێوەبەر دەتوانێت ناو و زانیارییەکان زیاد یان بگۆڕێت.</p></div>
-<div id="weeklyRoomGrid" class="grid"></div>
+<div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">پەنجەرەی مامۆستاکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
+<div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
 </section>
 <section id="naturalWorkspace" class="group-workspace hidden">
 <div class="panel"><h2>گروپی چارەسەری سروشتی</h2><p class="small">ئەم گروپە ئامادەیە بۆ ڕێکخستنی سیستەمی تایبەت بە چارەسەری سروشتی. زانیارییەکانی گروپی ڕۆژانە لێرە تێکەڵ ناکرێن.</p></div>
@@ -168,9 +178,15 @@ const ROOM_MAP=Object.fromEntries(Array.from({length:10},(_,i)=>[[`ژووری ${
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let deletedChildIds=get('center_deleted_children',[]);
 let teachersByRoom=get('center_teachers_by_room',{});
-const defaultWeeklyGroups=()=>Array.from({length:10},(_,i)=>({id:i+1,teacher:'',children:[]}));
-let weeklyGroups=get('center_weekly_groups',defaultWeeklyGroups());
-if(!Array.isArray(weeklyGroups)||weeklyGroups.length!==10) weeklyGroups=defaultWeeklyGroups();
+const WEEK_DAYS=[['sun','یەکشەممە'],['mon','دووشەممە'],['tue','سێشەممە'],['wed','چوارشەممە'],['thu','پێنجشەممە']];
+const defaultWeeklyGroups=()=>Array.from({length:10},(_,i)=>({id:i+1,teacher:'',days:Object.fromEntries(WEEK_DAYS.map(([key])=>[key,[]]))}));
+function normalizeWeeklyGroups(value){
+ const base=defaultWeeklyGroups();if(!Array.isArray(value)||value.length!==10)return base;
+ return value.map((g,i)=>{const days={};for(const [key] of WEEK_DAYS){const arr=Array.isArray(g?.days?.[key])?g.days[key]:[];days[key]=arr.map((item,j)=>typeof item==='string'?{id:String(Date.now())+'-'+i+'-'+key+'-'+j,name:item,present:false}:{id:String(item.id||Date.now()+'-'+i+'-'+key+'-'+j),name:String(item.name||''),present:!!item.present}).filter(x=>x.name.trim());}
+ if(!g?.days&&Array.isArray(g?.children))days.sun=g.children.map((name,j)=>({id:'legacy-'+i+'-'+j,name:String(name),present:false}));
+ return {id:i+1,teacher:String(g?.teacher||''),days};});
+}
+let weeklyGroups=normalizeWeeklyGroups(get('center_weekly_groups',defaultWeeklyGroups()));
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -195,7 +211,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups}:{records};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups}:{records,weeklyGroups};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok) throw new Error('sync');
   $('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە و زانیارییەکان هاوبەشن.';
@@ -215,10 +231,10 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=Array.isArray(result.data.weeklyGroups)&&result.data.weeklyGroups.length===10?result.data.weeklyGroups:defaultWeeklyGroups();localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
+   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
    const remoteTeachers=result.data.teachersByRoom||{};
-   const remoteWeekly=Array.isArray(result.data.weeklyGroups)&&result.data.weeklyGroups.length===10?result.data.weeklyGroups:defaultWeeklyGroups();
+   const remoteWeekly=normalizeWeeklyGroups(result.data.weeklyGroups);
    const localWeeklyChanged=JSON.stringify(weeklyGroups)!==JSON.stringify(defaultWeeklyGroups());
    weeklyGroups=localWeeklyChanged?weeklyGroups:remoteWeekly;
    teachersByRoom={...remoteTeachers,...teachersByRoom};
@@ -274,30 +290,48 @@ function render(){
  renderAttendance();
  renderReports();
 }
+let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
  const root=$('weeklyRoomGrid');if(!root)return;
- root.innerHTML=weeklyGroups.map((group,index)=>{
-  const childrenList=Array.isArray(group.children)?group.children:[];
-  return `<div class="weekly-card">
-   <h3>پەنجەرەی ${index+1}</h3>
-   <div class="weekly-teacher"><strong>مامۆستا:</strong> ${esc(group.teacher||'مامۆستا دیاری نەکراوە')}</div>
-   ${isAdmin?`<label>ناوی مامۆستا</label><input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher||'')}" placeholder="ناوی مامۆستا"><label>زیادکردنی ناوی منداڵ</label><div style="display:flex;gap:6px;align-items:center"><input type="text" data-weekly-child-input="${index}" maxlength="100" placeholder="ناوی منداڵ" style="min-width:0"><button type="button" class="btn primary" data-weekly-add="${index}">زیادکردن</button></div>`:''}
-   <strong style="font-size:13px">لیستی منداڵان (${childrenList.length})</strong>
-   ${childrenList.length?`<ul>${childrenList.map((name,childIndex)=>`<li>${esc(name)} ${isAdmin?`<button type="button" class="btn danger" data-weekly-remove="${index}" data-weekly-child-index="${childIndex}">سڕینەوە</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">هێشتا ناوی منداڵ زیاد نەکراوە.</p>'}
-  </div>`;
- }).join('');
+ root.innerHTML=weeklyGroups.map((group,index)=>`<div class="weekly-card">
+  <h3>پەنجەرەی ${index+1}</h3>
+  <div class="weekly-teacher"><strong>مامۆستا:</strong><br>${esc(group.teacher||'دیاری نەکراوە')}</div>
+  <button type="button" class="btn primary weekly-open" data-weekly-open="${index}">کردنەوەی لیست</button>
+ </div>`).join('');
+ const detail=$('weeklyDetail');
+ if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';return;}
+ const index=activeWeeklyGroup,group=weeklyGroups[index];
+ detail.classList.remove('hidden');
+ detail.innerHTML=`<div class="panel">
+  <button type="button" class="btn weekly-back" data-weekly-back>← گەڕانەوە بۆ ١٠ پەنجەرەکە</button>
+  <h3>پەنجەرەی ${index+1} — ${esc(group.teacher||'مامۆستا دیاری نەکراوە')}</h3>
+  ${isAdmin?`<label>گۆڕینی ناوی مامۆستا</label><input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher)}" placeholder="ناوی مامۆستا">`:''}
+  ${WEEK_DAYS.map(([key,label])=>{const list=group.days[key]||[];return `<div class="weekly-day">
+   <h4>${label} <span class="weekly-status">(${list.filter(x=>x.present).length} / ${list.length} هاتوو)</span></h4>
+   ${list.length?list.map((item,j)=>`<div class="weekly-entry">
+    <label><input type="checkbox" data-weekly-present="${key}" data-weekly-index="${j}" ${item.present?'checked':''}><span>${esc(item.name)}</span></label>
+    ${isAdmin?`<button type="button" class="btn danger" data-weekly-remove="${key}" data-weekly-index="${j}">سڕینەوە</button>`:''}
+   </div>`).join(''):'<p class="small">هیچ منداڵێک زیاد نەکراوە.</p>'}
+   <div class="weekly-addline"><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ"><button type="button" class="btn primary" data-weekly-add="${key}">زیادکردن</button></div>
+  </div>`;}).join('')}
+ </div>`;
 }
-$('weeklyRoomGrid').addEventListener('change',e=>{
- const input=e.target.closest('[data-weekly-teacher]');if(!input||!isAdmin)return;
- const index=Number(input.dataset.weeklyTeacher);if(!weeklyGroups[index])return;
- weeklyGroups[index].teacher=input.value.trim();save();
-});
 $('weeklyRoomGrid').addEventListener('click',e=>{
- if(!isAdmin)return;
+ const open=e.target.closest('[data-weekly-open]');if(!open)return;
+ activeWeeklyGroup=Number(open.dataset.weeklyOpen);renderWeeklyGroups();
+});
+$('weeklyDetail').addEventListener('click',e=>{
+ const back=e.target.closest('[data-weekly-back]');if(back){activeWeeklyGroup=null;renderWeeklyGroups();return;}
  const add=e.target.closest('[data-weekly-add]');
- if(add){const index=Number(add.dataset.weeklyAdd),input=$('weeklyRoomGrid').querySelector('[data-weekly-child-input="'+index+'"]');const name=input?.value.trim();if(!name)return;if(weeklyGroups[index].children.some(x=>x.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە پێشتر لەم پەنجەرەیەدا هەیە.');return}weeklyGroups[index].children.push(name);save();return}
+ if(add){const key=add.dataset.weeklyAdd,input=$('weeklyDetail').querySelector('[data-weekly-child-input="'+key+'"]'),name=input?.value.trim();if(!name)return;const list=weeklyGroups[activeWeeklyGroup].days[key];if(list.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە پێشتر لەم ڕۆژەدا هەیە.');return;}list.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),name,present:false});save();return;}
  const remove=e.target.closest('[data-weekly-remove]');
- if(remove){const index=Number(remove.dataset.weeklyRemove),childIndex=Number(remove.dataset.weeklyChildIndex);if(!confirm('دڵنیایت لە سڕینەوەی ناوی ئەم منداڵە؟'))return;weeklyGroups[index].children.splice(childIndex,1);save();}
+ if(remove){if(!isAdmin)return;const key=remove.dataset.weeklyRemove,j=Number(remove.dataset.weeklyIndex);weeklyGroups[activeWeeklyGroup].days[key].splice(j,1);save();}
+});
+$('weeklyDetail').addEventListener('change',e=>{
+ const teacher=e.target.closest('[data-weekly-teacher]');
+ if(teacher&&isAdmin){weeklyGroups[activeWeeklyGroup].teacher=teacher.value.trim();save();return;}
+ const check=e.target.closest('[data-weekly-present]');
+ if(check){const key=check.dataset.weeklyPresent,j=Number(check.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup].days[key][j];if(!item)return;item.present=check.checked;save();}
 });
 
 async function deleteChildRecord(id){
