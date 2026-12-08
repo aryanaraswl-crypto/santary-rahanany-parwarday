@@ -6,7 +6,8 @@ const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
 const emptyNaturalTrainers = () => ['', '', ''];
 const naturalDayKeys = ['sun','mon','tue','wed','thu'];
 const emptyNaturalSchedule = () => Array.from({length:3},()=>Object.fromEntries(naturalDayKeys.map(key=>[key,[]])));
-const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(name => typeof name === 'string' && name.trim().length > 0 && name.length <= 100)));
+const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\\d|2[0-3]):[0-5]\\d$/.test(item.arrival))))));
+const naturalEntries = (value) => value.map(window => Object.fromEntries(naturalDayKeys.map(key => [key,(window[key]||[]).map(item => typeof item === 'string' ? {name:item,arrival:''} : item)])));
 const validNaturalTrainers = (value) => Array.isArray(value) && value.length === 3 &&
   value.every((name) => typeof name === 'string' && name.length <= 100);
 const validWeeklyGroups = (groups) => {
@@ -95,6 +96,23 @@ export default async function handler(req, res) {
       }
       if(merged.length>20000) return res.status(413).json({error:'Data limit exceeded.'});
 
+      let naturalSchedule=current.naturalSchedule;
+      if(body.naturalSchedule!==undefined) {
+        if(!validNaturalSchedule(body.naturalSchedule))
+          return res.status(400).json({error:'Invalid natural therapy attendance data.'});
+        const submitted=naturalEntries(body.naturalSchedule);
+        const existing=naturalEntries(current.naturalSchedule);
+        for(let i=0;i<3;i++) for(const key of naturalDayKeys) {
+          if(submitted[i][key].length!==existing[i][key].length)
+            return res.status(403).json({error:'Only the administrator can change natural therapy child lists.'});
+          for(let j=0;j<existing[i][key].length;j++) {
+            const before=existing[i][key][j], after=submitted[i][key][j];
+            if(after.name!==before.name || (before.arrival && after.arrival!==before.arrival) || (after.arrival!=='' && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(after.arrival)))
+              return res.status(403).json({error:'Staff can only record natural therapy arrival times.'});
+          }
+        }
+        naturalSchedule=submitted;
+      }
       let weeklyGroups=current.weeklyGroups;
       if(body.weeklyGroups!==undefined) {
         if(!validWeeklyGroups(body.weeklyGroups))
@@ -105,7 +123,7 @@ export default async function handler(req, res) {
           return res.status(403).json({error:'Only the administrator can change teacher names.'});
         weeklyGroups=submitted.map((g,i)=>({...g,teacher:String(existing[i]?.teacher||'')}));
       }
-      next={...current,records:merged,weeklyGroups};
+      next={...current,records:merged,weeklyGroups,naturalSchedule};
     }
 
     const saved=await fetch(endpoint+'?on_conflict=id',{
