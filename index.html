@@ -197,7 +197,7 @@ const WEEK_DAYS=[['sun','یەکشەممە'],['mon','دووشەممە'],['tue','�
 const defaultWeeklyGroups=()=>Array.from({length:10},(_,i)=>({id:i+1,teacher:'',days:Object.fromEntries(WEEK_DAYS.map(([key])=>[key,[]]))}));
 function normalizeWeeklyGroups(value){
  const base=defaultWeeklyGroups();if(!Array.isArray(value)||value.length!==10)return base;
- return value.map((g,i)=>{const days={};for(const [key] of WEEK_DAYS){const arr=Array.isArray(g?.days?.[key])?g.days[key]:[];days[key]=arr.map((item,j)=>typeof item==='string'?{id:String(Date.now())+'-'+i+'-'+key+'-'+j,name:item,present:false}:{...item,id:String(item.id||Date.now()+'-'+i+'-'+key+'-'+j),name:String(item.name||''),present:!!item.present}).filter(x=>x.name.trim());}
+ return value.map((g,i)=>{const days={};for(const [key] of WEEK_DAYS){const arr=Array.isArray(g?.days?.[key])?g.days[key]:[];days[key]=arr.map((item,j)=>typeof item==='string'?{id:String(Date.now())+'-'+i+'-'+key+'-'+j,name:item,present:false,attendanceHistory:[]}:{...item,id:String(item.id||Date.now()+'-'+i+'-'+key+'-'+j),name:String(item.name||''),present:!!item.present,attendanceHistory:Array.isArray(item.attendanceHistory)?item.attendanceHistory:[]}).filter(x=>x.name.trim());}
  if(!g?.days&&Array.isArray(g?.children))days.sun=g.children.map((name,j)=>({id:'legacy-'+i+'-'+j,name:String(name),present:false}));
  return {id:i+1,teacher:String(g?.teacher||''),days};});
 }
@@ -211,7 +211,7 @@ function normalizeNaturalSchedule(value){
  if(!Array.isArray(value)||value.length!==3)return base;
  return value.map(window=>Object.fromEntries(NATURAL_DAYS.map(([key])=>[key,(Array.isArray(window?.[key])?window[key]:[]).slice(0,5).map(item=>{
   if(typeof item==='string')return {name:item.trim(),arrival:''};
-  return item&&typeof item.name==='string'?{name:item.name.trim(),arrival:typeof item.arrival==='string'?item.arrival:''}:null;
+  return item&&typeof item.name==='string'?{...item,name:item.name.trim(),arrival:typeof item.arrival==='string'?item.arrival:'',attendanceHistory:Array.isArray(item.attendanceHistory)?item.attendanceHistory:[]}:null;
  }).filter(item=>item&&item.name)])));
 }
 let naturalSchedule=normalizeNaturalSchedule(get('center_natural_schedule',emptyNaturalSchedule()));
@@ -219,6 +219,7 @@ let naturalSelected=-1;
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function resetWeeklyAttendanceOnFriday(){const d=new Date();if(d.getDay()!==5)return;const key='center_weekly_reset_friday',stamp=today();if(localStorage.getItem(key)===stamp)return;weeklyGroups.forEach(g=>Object.values(g.days||{}).forEach(list=>(list||[]).forEach(item=>{if(item.presentDate&&item.presentTime){item.attendanceHistory=Array.isArray(item.attendanceHistory)?item.attendanceHistory:[];if(!item.attendanceHistory.some(x=>x.date===item.presentDate&&x.time===item.presentTime))item.attendanceHistory.push({date:item.presentDate,time:item.presentTime});}item.present=false;delete item.presentDate;delete item.presentTime;})));naturalSchedule.forEach(group=>Object.values(group||{}).forEach(list=>(list||[]).forEach(item=>{if(item.arrivalDate&&item.arrival){item.attendanceHistory=Array.isArray(item.attendanceHistory)?item.attendanceHistory:[];if(!item.attendanceHistory.some(x=>x.date===item.arrivalDate&&x.time===item.arrival))item.attendanceHistory.push({date:item.arrivalDate,time:item.arrival});}item.arrival='';delete item.arrivalDate;})));localStorage.setItem(key,stamp);localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));}
 $('attDate').value=today();$('reportDate').value=today();
 let supabaseClient=null;
 let authSession=null;
@@ -384,9 +385,9 @@ $('weeklyDetail').addEventListener('click',e=>{
  const add=e.target.closest('[data-weekly-add]');
  if(add){if(!isAdmin){alert('تەنها بەڕێوەبەری سیستەم دەتوانێت منداڵ زیاد بکات.');return;}const key=add.dataset.weeklyAdd,list=weeklyGroups[activeWeeklyGroup].days[key];if(list.length>=2){alert('بۆ هەر ڕۆژێک تەنها دوو منداڵ ڕێگەپێدراوە.');return;}const input=add.closest('form')?.querySelector('[data-weekly-child-input]')||$('weeklyDetail').querySelector('[data-weekly-child-input="'+key+'"]'),name=input?.value.trim();if(!name)return;if(list.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە پێشتر لەم ڕۆژەدا هەیە.');return;}list.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),name,present:false});save();return;}
  const clearArrival=e.target.closest('[data-weekly-clear-arrival]');
- if(clearArrival&&isAdmin){const key=clearArrival.dataset.weeklyClearArrival,j=Number(clearArrival.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup]?.days[key]?.[j];if(item){item.present=false;delete item.presentDate;delete item.presentTime;save();alert('تۆماری هاتن لابرا.');}return;}
+ if(clearArrival&&isAdmin){const key=clearArrival.dataset.weeklyClearArrival,j=Number(clearArrival.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup]?.days[key]?.[j];if(item){item.present=false;item.attendanceHistory=(item.attendanceHistory||[]).filter(x=>x.date!==today());delete item.presentDate;delete item.presentTime;save();alert('تۆماری هاتنی ئەمڕۆ لابرا.');}return;}
  const arrival=e.target.closest('[data-weekly-arrival]');
- if(arrival){const key=arrival.dataset.weeklyArrival,j=Number(arrival.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup]?.days[key]?.[j];if(!item||item.present)return;item.present=true;item.presentDate=today();item.presentTime=clock();save();return;}
+ if(arrival){const key=arrival.dataset.weeklyArrival,j=Number(arrival.dataset.weeklyIndex),item=weeklyGroups[activeWeeklyGroup]?.days[key]?.[j];if(!item||item.present)return;item.present=true;item.presentDate=today();item.presentTime=clock();item.attendanceHistory=Array.isArray(item.attendanceHistory)?item.attendanceHistory:[];item.attendanceHistory.push({date:item.presentDate,time:item.presentTime});save();return;}
  const remove=e.target.closest('[data-weekly-remove]');
  if(remove){if(!isAdmin)return;const key=remove.dataset.weeklyRemove,j=Number(remove.dataset.weeklyIndex);weeklyGroups[activeWeeklyGroup].days[key].splice(j,1);save();}
 });
@@ -447,10 +448,10 @@ $('naturalTrainerDetail').addEventListener('click',e=>{
   const index=Number(arrival.dataset.naturalArrival),day=arrival.dataset.day,childIndex=Number(arrival.dataset.childIndex);
   if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day))return;
   const entry=naturalSchedule[index][day]?.[childIndex];if(!entry)return;
-  if(!entry.arrival){entry.arrival=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});save();}
+  if(!entry.arrival){entry.arrival=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});entry.arrivalDate=today();entry.attendanceHistory=Array.isArray(entry.attendanceHistory)?entry.attendanceHistory:[];entry.attendanceHistory.push({date:entry.arrivalDate,time:entry.arrival});save();}
   return;
  }
- const clear=e.target.closest('[data-natural-clear-arrival]');if(clear&&isAdmin){const index=Number(clear.dataset.naturalClearArrival),day=clear.dataset.day,childIndex=Number(clear.dataset.childIndex);if(index>=0&&index<3&&NATURAL_DAYS.some(([key])=>key===day)){const entry=naturalSchedule[index][day]?.[childIndex];if(entry){entry.arrival='';save();alert('تۆماری هاتن لابرا.');}}return;}
+ const clear=e.target.closest('[data-natural-clear-arrival]');if(clear&&isAdmin){const index=Number(clear.dataset.naturalClearArrival),day=clear.dataset.day,childIndex=Number(clear.dataset.childIndex);if(index>=0&&index<3&&NATURAL_DAYS.some(([key])=>key===day)){const entry=naturalSchedule[index][day]?.[childIndex];if(entry){entry.attendanceHistory=(entry.attendanceHistory||[]).filter(x=>x.date!==today());entry.arrival='';delete entry.arrivalDate;save();alert('تۆماری هاتنی ئەمڕۆ لابرا.');}}return;}
  const button=e.target.closest('[data-natural-child-delete]');if(!button||!isAdmin)return;
  const index=Number(button.dataset.naturalChildDelete),day=button.dataset.day,childIndex=Number(button.dataset.childIndex);
  if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day))return;
@@ -492,19 +493,12 @@ function sortChildrenByRoom(list){return [...list].sort((a,b)=>{const ra=ROOMS.i
 function sortRecordsByRoom(list){return [...list].sort((a,b)=>{const ca=children.find(c=>c.id===a.childId),cb=children.find(c=>c.id===b.childId);const ra=ROOMS.indexOf(a.room||(ca&&ca.room)||''),rb=ROOMS.indexOf(b.room||(cb&&cb.room)||'');const roomA=ra<0?ROOMS.length:ra,roomB=rb<0?ROOMS.length:rb;return roomA-roomB||String(a.arrival||'').localeCompare(String(b.arrival||''))})}
 function renderAttendance(){const date=$('attDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));$('attRows').innerHTML=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${childAgeLabel(c)}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td class="good">ئامادەیە</td><td>${isAdmin?`<button type="button" class="btn danger" data-delete-attendance="${esc(r.childId)}" data-attendance-date="${esc(r.date)}">سڕینەوەی هاتن</button>`:''}</td></tr>`:''}).join('');$('attEmpty').classList.toggle('hidden',!list.some(r=>children.some(c=>c.id===r.childId)))}
 $('attRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-attendance]');if(!button||!isAdmin)return;const childId=button.dataset.deleteAttendance,date=button.dataset.attendanceDate;if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتنی ئەم منداڵە بۆ ئەم ڕۆژە؟'))return;records=records.filter(r=>!(String(r.childId)===String(childId)&&r.date===date));save();alert('تۆماری هاتن سڕایەوە.');});
-function renderAllTrainersReport(){
- const date=$('allTrainersReportDate')?.value||today(),rows=[];
- weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{
-  if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||'']);
- })));
- const box=$('allTrainersReportTable');if(!box)return;
- box.innerHTML=rows.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ڕاهێنەر</th><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p>';
-}
+function collectWeeklyAndNaturalReportRows(date){const rows=[];weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{const history=item.attendanceHistory||[];history.filter(x=>x.date===date).forEach(x=>rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە','سەردانی هەفتانە',label,item.name,x.time||'']));if(item.presentDate===date&&!history.some(x=>x.date===date&&x.time===item.presentTime))rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە','سەردانی هەفتانە',label,item.name,item.presentTime||'']);})));naturalSchedule.forEach((group,index)=>NATURAL_DAYS.forEach(([key,label])=>(group[key]||[]).forEach(item=>{const history=item.attendanceHistory||[];history.filter(x=>x.date===date).forEach(x=>rows.push([naturalTrainers[index]||'ڕاهێنەر دیاری نەکراوە','چارەسەری سروشتی',label,item.name,x.time||'']));if(item.arrivalDate===date&&item.arrival&&!history.some(x=>x.date===date&&x.time===item.arrival))rows.push([naturalTrainers[index]||'ڕاهێنەر دیاری نەکراوە','چارەسەری سروشتی',label,item.name,item.arrival]);})));return rows;}
+function renderAllTrainersReport(){const date=$('allTrainersReportDate')?.value||today(),rows=collectWeeklyAndNaturalReportRows(date),box=$('allTrainersReportTable');if(!box)return;box.innerHTML=rows.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ڕاهێنەر</th><th>بەش</th><th>ڕۆژ</th><th>ناوی منداڵ</th><th>کاتی هاتن</th></tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p>';}
 $('allTrainersReportDate').value=today();
 $('allTrainersReportDate').addEventListener('change',renderAllTrainersReport);
 $('exportAllTrainersReport').addEventListener('click',()=>{
- const date=$('allTrainersReportDate').value||today(),rows=[['ناوی ڕاهێنەر','ڕۆژی هەفتە','ناوی منداڵ','کاتی هاتن']];
- weeklyGroups.forEach(group=>WEEK_DAYS.forEach(([key,label])=>(group.days[key]||[]).forEach(item=>{if(item.presentDate===date)rows.push([group.teacher||'ڕاهێنەر دیاری نەکراوە',label,item.name,item.presentTime||''])})));
+ const date=$('allTrainersReportDate').value||today(),rows=[['ناوی ڕاهێنەر','بەش','ڕۆژی هەفتە','ناوی منداڵ','کاتی هاتن'],...collectWeeklyAndNaturalReportRows(date)];
  if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}
  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:18},{wch:28},{wch:16}];ws['!rtl']=true;
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی هەفتانە');XLSX.writeFile(wb,`ڕاپۆرتی-هەفتانە-${date}.xlsx`);
@@ -583,7 +577,7 @@ async function restorePushNotificationStatus(){
 }
 restorePushNotificationStatus();
 
-fillRooms();render();
+resetWeeklyAttendanceOnFriday();fillRooms();render();
 async function initializeAuth(){
  const token=sessionStorage.getItem('center_admin_token');
  if(token){authSession={access_token:token};isAdmin=true;$('logoutBtn').style.display='inline-block';render();}
