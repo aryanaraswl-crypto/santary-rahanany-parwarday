@@ -31,7 +31,7 @@ button{font:inherit}.btn{margin-top:10px}.stats{display:grid;grid-template-colum
 table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f4f7fb}
 #children .panel{width:100%;max-width:100%;min-width:0;padding:8px}#children .tablewrap{width:100%;max-width:100%;overflow:hidden}#children table{width:100%;min-width:0;table-layout:fixed}#children th,#children td{padding:4px 2px;font-size:10px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:break-word}#children th:nth-child(1),#children td:nth-child(1){width:10%}#children th:nth-child(2),#children td:nth-child(2){width:34%}#children th:nth-child(3),#children td:nth-child(3){width:16%}#children th:nth-child(4),#children td:nth-child(4){width:22%}#children th:nth-child(5),#children td:nth-child(5){width:18%}#children .child-name-actions{display:flex;align-items:center;justify-content:flex-start;gap:3px;flex-wrap:nowrap;min-width:0}#children .child-name-actions>span{min-width:0;overflow-wrap:anywhere}#children .child-name-actions .btn{flex:0 0 auto;white-space:nowrap;font-size:9px;padding:4px 5px;margin:0;border-radius:6px}#children td select{width:100%;min-width:0;padding:3px 1px;font-size:9px}#children td .btn{font-size:9px;padding:4px 3px;margin:2px 0}#children .child-photo{width:26px;height:26px}#reports .table-wrap{width:100%;max-width:100%;overflow:hidden}#reports table{width:100%;min-width:0;table-layout:fixed}#reports th,#reports td{padding:6px 3px;font-size:11px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}#reports th:nth-child(1),#reports td:nth-child(1){width:25%}#reports th:nth-child(2),#reports td:nth-child(2){width:17%}#reports th:nth-child(3),#reports td:nth-child(3),#reports th:nth-child(4),#reports td:nth-child(4){width:18%}#reports th:nth-child(5),#reports td:nth-child(5){width:22%}
 .tablewrap{overflow:auto}.empty{color:var(--muted);padding:16px;text-align:center}
-.hidden{display:none!important}.small{font-size:12px;color:var(--muted);line-height:1.8}
+.hidden{display:none!important}.group-back{display:block;margin:0 0 12px;background:#e3edf7;color:#174d79}.group-landing footer{display:none}.small{font-size:12px;color:var(--muted);line-height:1.8}
 video{width:100%;max-height:300px;background:#111;border-radius:10px;margin-top:10px}
 .danger{background:#fff0f0;color:var(--red)}.good{color:var(--green);font-weight:bold}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
@@ -78,7 +78,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 .natural-trainer-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--border,#ddd);border-radius:10px;background:var(--card,#f7f7f7);font-weight:700;font-size:1.05rem;color:inherit;cursor:pointer}.natural-trainer-toggle.active{background:#dff0e1;border:2px solid #a5d6a7;color:#245b2a}.natural-trainer-toggle.active span{color:#2e7d32}.natural-days{margin-top:12px;min-width:0;width:100%}.natural-day{margin:12px 0;padding:8px;border:1px solid var(--border,#ddd);border-radius:10px;min-width:0;width:100%;overflow:hidden}.natural-day h4{margin:0 0 8px}.natural-child-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;min-width:0;overflow:hidden}.natural-child-slot{min-width:0;width:100%;text-align:center;padding:5px 2px;border-radius:8px;background:var(--card,#f7f7f7);display:flex;flex-direction:column;gap:5px;overflow:hidden}.natural-child-name{font-weight:700;overflow-wrap:anywhere;font-size:11px}.natural-child-slot .btn{white-space:normal;overflow-wrap:anywhere;padding:5px 2px;font-size:10px;min-width:0}.natural-add-slot{align-items:stretch}.natural-add-slot label{font-size:9px;margin:0}.natural-add-slot input{min-width:0;width:100%;max-width:100%;padding:6px 1px;font-size:10px}.natural-add-slot .btn{margin-top:0}@media(max-width:700px){.natural-child-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.natural-child-slot{padding:4px 1px}.natural-add-slot input{font-size:9px}.natural-child-slot .btn{font-size:9px;padding:5px 1px}}.weekly-day .weekly-child-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}.weekly-child-slot{min-width:0;width:100%;text-align:center;padding:9px 6px;border-radius:10px;background:#f5f9fd;border:1px solid #e4ebf2;display:flex;flex-direction:column;gap:7px;overflow:hidden}.weekly-child-slot .weekly-child-name{justify-content:center;font-weight:700;min-height:34px;overflow-wrap:anywhere}.weekly-child-slot .btn{margin:0;white-space:normal;overflow-wrap:anywhere;padding:7px 3px;font-size:11px;min-width:0}.weekly-child-slot label{font-size:10px;margin:0}.weekly-child-slot input{min-width:0;width:100%;padding:7px 4px;font-size:11px}.weekly-add-slot{align-items:stretch}.weekly-day .weekly-status{font-size:11px;color:var(--green)}@media(max-width:500px){.weekly-day .weekly-child-row{gap:5px}.weekly-child-slot{padding:7px 3px}.weekly-child-slot .btn{font-size:10px;padding:6px 2px}.weekly-child-slot input{font-size:10px;padding:6px 2px}}</style>
 </head>
-<body><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
@@ -86,7 +86,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <button type="button" class="group-tab" data-group="weekly">گروپی سەردانی هەفتانە</button>
 <button type="button" class="group-tab" data-group="natural">گروپی چارەسەری سروشتی</button>
 </div>
-<div id="dailyWorkspace">
+<div id="dailyWorkspace" class="hidden"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
 <button data-tab="children">منداڵان</button>
@@ -151,12 +151,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 <section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </div>
-<section id="weeklyWorkspace" class="group-workspace hidden">
+<section id="weeklyWorkspace" class="group-workspace hidden"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button>
 <div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
 </section>
-<section id="naturalWorkspace" class="group-workspace hidden tab">
+<section id="naturalWorkspace" class="group-workspace hidden tab"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button>
 <div class="panel"><h2>گروپی چارەسەری سروشتی</h2><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی چارەسەری سروشتی</h2><label for="naturalReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="naturalReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportNaturalReport">داگرتنی ڕاپۆرتی چارەسەری سروشتی</button><div id="naturalReportTable"></div></div>
 </section>
@@ -528,12 +528,22 @@ $('savePhotoChild').onclick=async()=>{if(!isAdmin){alert('تەنها بەڕێو�
 $('exportBtn').onclick=()=>{const date=$('reportDate').value;const rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c){const parts=String(r.date||'').split('-');const displayDate=parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:r.date;rows.push([c.name,r.room||c.room,displayDate,r.arrival||'',r.departure||''])}});if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:22},{wch:16},{wch:16},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی ڕۆژانە');XLSX.writeFile(wb,`attendance-${date}.xlsx`)};
 
 
-document.querySelectorAll('.group-tab').forEach(button=>button.addEventListener('click',()=>{
- document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item===button));
- $('dailyWorkspace').classList.toggle('hidden',button.dataset.group!=='daily');
- $('weeklyWorkspace').classList.toggle('hidden',button.dataset.group!=='weekly');
- $('naturalWorkspace').classList.toggle('hidden',button.dataset.group!=='natural');
-}));
+function showGroupMenu(){
+ document.body.classList.add('group-landing');
+ $('dailyWorkspace').classList.add('hidden');
+ $('weeklyWorkspace').classList.add('hidden');
+ $('naturalWorkspace').classList.add('hidden');
+ document.querySelectorAll('.group-tab').forEach(item=>item.classList.remove('active'));
+}
+function openGroup(group){
+ document.body.classList.remove('group-landing');
+ $('dailyWorkspace').classList.toggle('hidden',group!=='daily');
+ $('weeklyWorkspace').classList.toggle('hidden',group!=='weekly');
+ $('naturalWorkspace').classList.toggle('hidden',group!=='natural');
+ document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
+}
+document.querySelectorAll('.group-tab').forEach(button=>button.addEventListener('click',()=>openGroup(button.dataset.group)));
+document.querySelectorAll('[data-back-groups]').forEach(button=>button.addEventListener('click',showGroupMenu));
 
 function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 async function enablePushNotifications(){
