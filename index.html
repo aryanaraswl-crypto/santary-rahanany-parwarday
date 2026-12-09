@@ -155,13 +155,13 @@ body:not(.group-landing) .group-switcher{display:none!important}
 </section>
 <section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="table-wrap"><table><thead><tr><th>ناوی منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>کاتی چوون</th><th>دۆخ</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </div>
-<section id="weeklyWorkspace" class="group-workspace hidden"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button>
-<div class="panel"><h2>گروپی سەردانی هەفتانە</h2><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
+<section id="weeklyWorkspace" class="group-workspace hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی سەردانی هەفتانە</span></div>
+<div class="panel"><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
 </section>
-<section id="naturalWorkspace" class="group-workspace hidden tab"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button>
-<div class="panel"><h2>گروپی چارەسەری سروشتی</h2><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
+<section id="naturalWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی چارەسەری سروشتی</span></div>
+<div class="panel"><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی چارەسەری سروشتی</h2><label for="naturalReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="naturalReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportNaturalReport">داگرتنی ڕاپۆرتی چارەسەری سروشتی</button><div id="naturalReportTable"></div></div>
 </section>
 </main>
