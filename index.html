@@ -616,7 +616,7 @@ function renderMonthlyReport(){
  })));
  const list=[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'ckb'));
  document.querySelectorAll('[data-monthly-count]').forEach(el=>el.textContent=list.length);
- $('monthlyReportRange').textContent='ماوە: '+start+' تا '+end+' — کۆی منداڵانی جیاواز: '+list.length;
+ $('monthlyReportRange').textContent='ماوە: '+start+' تا '+end;
  $('monthlyReportTable').innerHTML=list.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ژمارە</th><th>ناوی منداڵ</th><th>حاڵەت</th></tr></thead><tbody>'+list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc([...x.statuses].join('، ')||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ منداڵێک لەم مانگەدا هاتنی تۆمارکراو نییە.</p>';
  return list;
 }
