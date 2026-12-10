@@ -116,7 +116,26 @@ body:not(.group-landing) .group-switcher{display:none!important}
   overflow-wrap:normal!important;
 }
 #children td:nth-child(3),#children td:nth-child(4){font-size:9px!important}
-#children td:nth-child(3) select{white-space:nowrap!important}
+#children td:nth-child(3) select{white-space:nowrap!important}#children td:nth-child(3) select{white-space:nowrap!important}
+
+/* ڕێکخستنی یەکپارچەی خشتەی منداڵان بۆ مۆبایل */
+#children .tablewrap{width:100%;overflow-x:hidden!important}
+#children table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate!important}
+#children th,#children td{box-sizing:border-box!important;padding:5px 1px!important;vertical-align:middle!important}
+#children th:nth-child(1),#children td:nth-child(1){width:9%!important}
+#children th:nth-child(2),#children td:nth-child(2){width:20%!important}
+#children th:nth-child(3),#children td:nth-child(3){width:18%!important}
+#children th:nth-child(4),#children td:nth-child(4){width:23%!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:8px!important;letter-spacing:-.25px}
+#children th:nth-child(5),#children td:nth-child(5){width:9%!important;text-align:left!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:8px!important;padding-left:1px!important;padding-right:1px!important}
+#children th:nth-child(6),#children td:nth-child(6){width:21%!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#children td:nth-child(3) select{width:100%!important;min-width:0!important;padding:3px 0!important;font-size:8px!important;white-space:nowrap!important}
+#children td:nth-child(2),#children td:nth-child(6){overflow-wrap:anywhere!important;word-break:normal!important}
+@media(max-width:500px){
+ #children th,#children td{font-size:9px!important;padding:5px 1px!important}
+ #children td:nth-child(3),#children td:nth-child(4){font-size:8px!important}
+ #children td:nth-child(3) select{font-size:8px!important}
+ #children td:nth-child(5){font-size:8px!important}
+}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
