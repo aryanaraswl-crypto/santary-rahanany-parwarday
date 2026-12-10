@@ -368,7 +368,7 @@ function render(){
  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!isAdmin));
  $('adminLoginBtn').style.display=isAdmin?'none':'inline-block';
  renderAttendanceRoomPicker();
- $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
+ $('cameraAttChild').innerHTML=children.length?children.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.room})${c.status?' — '+esc(c.status):''}</option>`).join(''):'<option value="">سەرەتا منداڵ زیاد بکە</option>';
  $('roomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card" data-room-open="${esc(room)}"><span>${esc(room)}</span></button>`).join('');
  $('roomTeachers').innerHTML='';
  renderWeeklyGroups();
@@ -481,7 +481,7 @@ $('naturalTrainerDetail').addEventListener('click',e=>{
 $('childrenRows').addEventListener('click',e=>{const button=e.target.closest('[data-delete-child]');if(button&&isAdmin)deleteChildRecord(button.dataset.deleteChild);});
 $('childrenRows').addEventListener('change',e=>{const sel=e.target.closest('[data-move-child]');if(!sel||!isAdmin)return;const child=children.find(c=>c.id===sel.dataset.moveChild);if(!child)return;const previousRoom=child.room;records.filter(r=>r.childId===child.id&&!r.room).forEach(r=>r.room=previousRoom);child.room=sel.value;save();alert('منداڵەکە گوازرایەوە؛ مێژووی هاتن و چوونی پارێزرا.');});
 
-function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModal').dataset.room=room;$('roomModalTitle').textContent='منداڵانی '+room;const teachers=teachersByRoom[room]||[];$('roomModalTeacher').textContent='ڕاهێنەر: '+(teachers.join('، ')||'ڕاهێنەر دیاری نەکراوە');$('editRoomTeacher').classList.toggle('hidden',!isAdmin);$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
+function openRoomModal(room){const list=children.filter(c=>c.room===room);$('roomModal').dataset.room=room;$('roomModalTitle').textContent='منداڵانی '+room;const teachers=teachersByRoom[room]||[];$('roomModalTeacher').textContent='ڕاهێنەر: '+(teachers.join('، ')||'ڕاهێنەر دیاری نەکراوە');$('editRoomTeacher').classList.toggle('hidden',!isAdmin);$('roomModalCount').textContent=`ژمارەی منداڵان: ${list.length}`;$('roomModalChildren').innerHTML=list.length?list.map((c,i)=>`<li>${i+1}. ${esc(c.name)}${c.status?' — حاڵەت: '+esc(c.status):''}</li>`).join(''):'<li class="empty">هێشتا هیچ منداڵێک لەم ژوورە تۆمار نەکراوە.</li>';$('roomModal').classList.remove('hidden')}
 $('roomList').addEventListener('click',e=>{const card=e.target.closest('[data-room-open]');if(card)openRoomModal(card.dataset.roomOpen)});
 $('closeRoomModal').onclick=()=>$('roomModal').classList.add('hidden');
 $('editRoomTeacher').onclick=()=>{if(!isAdmin)return;const room=$('roomModal').dataset.room;if(!room)return;const value=prompt('ناوی ڕاهێنەریان بنووسە. ئەگەر زیاتر لە یەک ڕاهێنەر هەیە بە کۆما یان ، لێکیان جیا بکەرەوە.',(teachersByRoom[room]||[]).join('، '));if(value===null)return;teachersByRoom[room]=value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);save();openRoomModal(room);};
