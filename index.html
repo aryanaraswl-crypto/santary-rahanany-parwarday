@@ -101,6 +101,9 @@ body:not(.group-landing) .group-switcher{display:none!important}
 #children th:nth-child(4),#children td:nth-child(4){padding-right:18px!important}
 /* تەمەن کەمێک باریکترە بۆ نزیکبوونەوەی بە حاڵەت */
 #children th:nth-child(5),#children td:nth-child(5){padding-left:3px!important;padding-right:3px!important}
+/* تەمەن لە لای چەپەوە ڕێک بخە بۆ نزیکبوونەوەی ڕاستەوخۆ بە حاڵەت */
+#children th:nth-child(5),#children td:nth-child(5){text-align:left!important;padding-left:1px!important;padding-right:3px!important}
+#children th:nth-child(6),#children td:nth-child(6){padding-right:1px!important}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
