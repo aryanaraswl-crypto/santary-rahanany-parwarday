@@ -173,6 +173,55 @@ body:not(.group-landing) .group-switcher{display:none!important}
 .weekly-report-table td:nth-child(2) .report-day-date{display:block!important;text-align:center!important;white-space:normal!important;line-height:1.35!important}
 .weekly-report-table td:nth-child(2) .report-day-date strong,.weekly-report-table td:nth-child(2) .report-day-date small{display:block!important;white-space:nowrap!important}
 .weekly-report-table td:nth-child(2) .report-day-date small{margin-top:2px!important}
+
+/* ڕێکخستنی یەکسان و گەورەی هەموو نووسینەکانی ڕاپۆڕتی مانگانە */
+#monthlyWorkspace .panel h2,
+#monthlyWorkspace .group-current-title,
+#monthlyWorkspace label,
+#monthlyWorkspace #monthlyReportRange,
+#monthlyWorkspace #monthlyReportTable table th,
+#monthlyWorkspace #monthlyReportTable table td,
+#monthlyWorkspace #monthlyStatusFilter,
+#monthlyWorkspace #exportMonthlyReport{
+  font-family:Tahoma,Arial,sans-serif!important;
+}
+#monthlyWorkspace .panel h2{font-size:20px!important;line-height:1.6!important}
+#monthlyWorkspace label{font-size:17px!important}
+#monthlyWorkspace #monthlyReportMonth{font-size:16px!important;padding:12px!important}
+#monthlyWorkspace #monthlyReportRange{font-size:16px!important;line-height:1.8!important;font-weight:600}
+#monthlyWorkspace #monthlyReportTable .weekly-report-table{overflow-x:auto!important;border-radius:10px}
+#monthlyWorkspace #monthlyReportTable table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+#monthlyWorkspace #monthlyReportTable table th,
+#monthlyWorkspace #monthlyReportTable table td{
+  font-size:15px!important;
+  line-height:1.65!important;
+  font-weight:600!important;
+  padding:11px 6px!important;
+  vertical-align:middle!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#monthlyWorkspace #monthlyReportTable table th{font-weight:800!important;background:#eaf2fa!important}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(1),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(1){width:12%}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(2),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(2){width:31%}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(3),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(3){width:17%}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(4),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(4){width:40%}
+#monthlyWorkspace #monthlyStatusFilter{font-size:14px!important;font-weight:600!important;padding:7px 4px!important;margin-top:7px!important}
+#monthlyWorkspace #exportMonthlyReport{font-size:16px!important;padding:12px 16px!important}
+#monthlyWorkspace #monthlyReportTable .small{font-size:15px!important;line-height:1.8!important}
+@media(max-width:600px){
+ #monthlyWorkspace #monthlyReportTable table th,
+ #monthlyWorkspace #monthlyReportTable table td{font-size:14px!important;padding:10px 4px!important;line-height:1.6!important}
+ #monthlyWorkspace #monthlyStatusFilter{font-size:13px!important;padding:6px 2px!important}
+ #monthlyWorkspace #monthlyReportRange{font-size:14px!important}
+ #monthlyWorkspace #exportMonthlyReport{font-size:15px!important}
+}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
