@@ -1,4 +1,4 @@
-const CACHE_NAME = "center-attendance-shell-v2";
+const CACHE_NAME = "center-attendance-shell-v3";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/app-icon.svg"];
 
 self.addEventListener("install", event => {
