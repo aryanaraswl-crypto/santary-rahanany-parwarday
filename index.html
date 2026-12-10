@@ -242,12 +242,20 @@ body:not(.group-landing) .group-switcher{display:none!important}
   text-align:center!important;
   padding-top:11px!important;
 }
+#monthlyWorkspace #monthlyReportTable .monthly-status-stack{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  gap:4px!important;
+}
 #monthlyWorkspace #monthlyReportTable .monthly-status-head{
   display:block!important;
   width:100%!important;
   text-align:center!important;
   line-height:1.5!important;
-  margin:0 0 3px!important;
+  margin:0!important;
 }
 #monthlyWorkspace #monthlyReportTable #monthlyStatusFilter{
   display:block!important;
@@ -735,7 +743,7 @@ function renderMonthlyReport(){
  const filtered=list.filter(x=>(selectedStatus==='all'||x.statuses.has(selectedStatus))&&(selectedGender==='all'||String(x.gender||'').trim()===selectedGender));
  document.querySelectorAll('[data-monthly-count]').forEach(el=>el.textContent=filtered.length);
  $('monthlyReportRange').textContent='ماوە: '+start+' تا '+end+' — ژمارەی منداڵان: '+filtered.length;
- $('monthlyReportTable').innerHTML=list.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ژمارە</th><th>ناوی منداڵ</th><th>ڕەگەز<br><select id="monthlyGenderFilter" aria-label="فلتەری ڕەگەز" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin:6px auto 0;padding:6px 3px;font-size:10px;text-align:center"><option value="all">هەموو ڕەگەزەکان</option>'+genderValues.map(gender=>'<option value="'+esc(gender)+'" '+(gender===selectedGender?'selected':'')+'>'+esc(gender)+'</option>').join('')+'</select></th><th class="monthly-status-column"><div class="monthly-status-head">حاڵەت</div><select id="monthlyStatusFilter" aria-label="فلتەری حاڵەت" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 3px;font-size:10px;text-align:center"><option value="all">هەموو حاڵەتەکان</option>'+statusValues.map(status=>'<option value="'+esc(status)+'" '+(status===selectedStatus?'selected':'')+'>'+esc(status)+'</option>').join('')+'</select></th></tr></thead><tbody>'+filtered.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.gender||'—')+'</td><td>'+esc([...x.statuses].join('، ')||'—')+'</td></tr>').join('')+'</tbody></table>'+(filtered.length?'':'<p class="small">هیچ منداڵێک بەم حاڵەتە لەم مانگەدا نییە.</p>')+'</div>':'<p class="small">هیچ منداڵێک لەم مانگەدا هاتنی تۆمارکراو نییە.</p>';
+ $('monthlyReportTable').innerHTML=list.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ژمارە</th><th>ناوی منداڵ</th><th>ڕەگەز<br><select id="monthlyGenderFilter" aria-label="فلتەری ڕەگەز" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin:6px auto 0;padding:6px 3px;font-size:10px;text-align:center"><option value="all">هەموو ڕەگەزەکان</option>'+genderValues.map(gender=>'<option value="'+esc(gender)+'" '+(gender===selectedGender?'selected':'')+'>'+esc(gender)+'</option>').join('')+'</select></th><th class="monthly-status-column"><div class="monthly-status-stack"><div class="monthly-status-head">حاڵەت</div><select id="monthlyStatusFilter" aria-label="فلتەری حاڵەت" style="display:block;width:100%;max-width:100%;box-sizing:border-box;margin:6px 0 0;padding:6px 3px;font-size:10px;text-align:center"><option value="all">هەموو حاڵەتەکان</option>'+statusValues.map(status=>'<option value="'+esc(status)+'" '+(status===selectedStatus?'selected':'')+'>'+esc(status)+'</option>').join('')+'</select></div></th></tr></thead><tbody>'+filtered.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.gender||'—')+'</td><td>'+esc([...x.statuses].join('، ')||'—')+'</td></tr>').join('')+'</tbody></table>'+(filtered.length?'':'<p class="small">هیچ منداڵێک بەم حاڵەتە لەم مانگەدا نییە.</p>')+'</div>':'<p class="small">هیچ منداڵێک لەم مانگەدا هاتنی تۆمارکراو نییە.</p>';
  return filtered;
 }function renderSpecialReports(){const w=reportWeekRange($('weeklyReportDate')?.value||today()),n=reportWeekRange($('naturalReportDate')?.value||today());$('weeklyReportTable').previousElementSibling.textContent='ماوەی ڕاپۆرت: '+w.start+' تا '+w.end;$('naturalReportTable').previousElementSibling.textContent='ماوەی ڕاپۆرت: '+n.start+' تا '+n.end;renderSpecialReport('weeklyReportTable',collectWeeklyReportRows($('weeklyReportDate')?.value||today()));renderSpecialReport('naturalReportTable',collectNaturalReportRows($('naturalReportDate')?.value||today()));}
 $('weeklyReportDate').value=today();$('naturalReportDate').value=today();
