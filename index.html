@@ -234,7 +234,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
 </section>
-<section id="monthlyWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">ڕاپۆڕتی مانگانە</span></div>
+<section id="monthlyWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">ڕاپۆڕتی مانگانە <span class="group-count" data-monthly-count>0</span></span></div>
 <div class="panel"><h2>لیستی یەکتای منداڵانی هەموو بەشەکان</h2><label for="monthlyReportMonth">مانگ</label><input id="monthlyReportMonth" type="month"><p class="small" id="monthlyReportRange"></p><div id="monthlyReportTable"></div><button class="btn primary" type="button" id="exportMonthlyReport">داگرتنی ڕاپۆڕتی مانگانە</button></div></section>
 <section id="naturalWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی چارەسەری سروشتی <span class="group-count" data-group-count="natural">0</span></span></div>
 <div class="panel"><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
@@ -615,6 +615,7 @@ function renderMonthlyReport(){
   if(item.arrivalDate&&item.arrival)add(item.name,item.arrivalDate,'چارەسەری سروشتی',item.status);
  })));
  const list=[...unique.values()].sort((a,b)=>a.name.localeCompare(b.name,'ckb'));
+ document.querySelectorAll('[data-monthly-count]').forEach(el=>el.textContent=list.length);
  $('monthlyReportRange').textContent='ماوە: '+start+' تا '+end+' — کۆی منداڵانی جیاواز: '+list.length;
  $('monthlyReportTable').innerHTML=list.length?'<div class="table-wrap weekly-report-table"><table><thead><tr><th>ژمارە</th><th>ناوی منداڵ</th><th>حاڵەت</th></tr></thead><tbody>'+list.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+esc([...x.statuses].join('، ')||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">هیچ منداڵێک لەم مانگەدا هاتنی تۆمارکراو نییە.</p>';
  return list;
