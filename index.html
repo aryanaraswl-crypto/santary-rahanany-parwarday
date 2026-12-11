@@ -747,12 +747,25 @@ function renderMonthlyReport(){
   const clean=String(name).trim();
   if(!clean)return;
   const key=clean.toLocaleLowerCase();
-  if(!unique.has(key))unique.set(key,{name:clean,sections:new Set(),statuses:new Set(),gender:gender||children.find(c=>c.name.trim().toLocaleLowerCase()===key)?.gender||''});
+  const priority={'سەردانی ڕۆژانە':3,'سەردانی هەفتانە':2,'چارەسەری سروشتی':1};
+  const sectionPriority=priority[section]||0;
+  const childGender=gender||children.find(c=>c.name.trim().toLocaleLowerCase()===key)?.gender||'';
+  if(!unique.has(key))unique.set(key,{name:clean,sections:new Set([section]),sectionPriority,statuses:new Set(),gender:childGender});
   const entry=unique.get(key);
-  if(!entry.gender)entry.gender=gender||children.find(c=>c.name.trim().toLocaleLowerCase()===key)?.gender||'';
-  entry.sections.add(section);
-  const cleanStatus=String(status||'').trim();
-  if(cleanStatus)entry.statuses.add(cleanStatus);
+  if(sectionPriority>entry.sectionPriority){
+   entry.sectionPriority=sectionPriority;
+   entry.sections.clear();
+   entry.sections.add(section);
+   entry.statuses.clear();
+   entry.gender=childGender;
+  }else if(sectionPriority===entry.sectionPriority){
+   entry.sections.add(section);
+   if(!entry.gender)entry.gender=childGender;
+  }
+  if(sectionPriority>=entry.sectionPriority){
+   const cleanStatus=String(status||'').trim();
+   if(cleanStatus)entry.statuses.add(cleanStatus);
+  }
  };
  records.filter(r=>r.date>=start&&r.date<=end&&r.arrival).forEach(r=>{
   const child=children.find(c=>String(c.id)===String(r.childId));
