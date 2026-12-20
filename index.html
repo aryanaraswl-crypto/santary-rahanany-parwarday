@@ -404,6 +404,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 <div class="grid"><div><label for="attChild">٢) ناوی منداڵ هەڵبژێرە</label><select id="attChild"></select></div>
 <div><label for="attDate">بەروار</label><input id="attDate" type="date"></div></div>
 <button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button>
+ <button class="btn danger admin-only hidden" id="clearArrivalBtn" type="button">سڕینەوەی هات</button>
 </div></div>
 <div class="panel daily-room-attendance-panel"><h2>لیستی منداڵانی هەموو ژوورەکان</h2><p class="small">ناوی منداڵان بەپێی بەرواری هەڵبژێردراو ڕەنگیان دەگۆڕێت؛ سوور واتە هێشتا هاتنی تۆمار نەکراوە و سەوز واتە هاتنی تۆمار کراوە.</p><div id="dailyRoomAttendanceList" class="daily-room-attendance-grid"></div></div>
 </section>
@@ -775,12 +776,15 @@ $('attendanceRoomList').addEventListener('click',e=>{
  $('attendanceRoomList').dataset.selectedRoom=card.dataset.attendanceRoom;
  renderAttendanceRoomPicker();
 });
-function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
+function updateClearArrivalButton(){const button=$('clearArrivalBtn');if(!button)return;const record=currentRecord($('attChild').value,$('attDate').value);button.classList.toggle('hidden',!isAdmin||!record||!record.arrival);}
+ function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
-$('arriveBtn').onclick=()=>mark('arrival');
+$('arriveBtn').onclick=()=>{mark('arrival');updateClearArrivalButton();};
+ $('clearArrivalBtn').onclick=()=>{if(!isAdmin)return;const id=$('attChild').value,date=$('attDate').value,record=currentRecord(id,date);if(!record||!record.arrival)return;const child=children.find(c=>c.id===id);if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتنی '+(child?.name||'منداڵ')+' لە '+date+'؟ ئەگەر کاتی چوونیش هەبێت ئەویش لەگەڵی دەسڕدرێتەوە.'))return;record.arrival='';record.departure='';if(!record.arrival&&!record.departure)records=records.filter(x=>x!==record);save();updateClearArrivalButton();alert('تۆماری هاتن سڕایەوە.');};
+ $('attChild').addEventListener('change',updateClearArrivalButton);
 $('cameraCheckIn').onclick=()=>{if(!capturedPhoto){alert('سەرەتا وێنە بگرە بۆ پشتڕاستکردنەوە.');return}const id=$('cameraAttChild').value;if(!id){alert('تکایە منداڵێک هەڵبژێرە.');return}const date=today();let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(r.arrival){alert('هاتنی ئەم منداڵە ئەمڕۆ پێشتر تۆمار کراوە.');return}r.arrival=clock();save();capturedPhoto='';$('cameraStatus').textContent='ئامادەبوون بە سەرکەوتوویی تۆمار کرا؛ وێنەکە لە سێرڤەر هەڵنەگیرا.';alert('ئامادەبوونی منداڵ تۆمار کرا. وێنەکە تەنها بۆ پشتڕاستکردنەوە بوو.');};
-$('attDate').addEventListener('change',renderAttendance);$('reportDate').addEventListener('change',renderReports);
+$('attDate').addEventListener('change',()=>{renderAttendance();updateClearArrivalButton();});$('reportDate').addEventListener('change',renderReports);
 function sortChildrenByRoom(list){return [...list].sort((a,b)=>{const ra=ROOMS.indexOf(a.room),rb=ROOMS.indexOf(b.room);return (ra<0?ROOMS.length:ra)-(rb<0?ROOMS.length:rb)})}
 function sortRecordsByRoom(list){return [...list].sort((a,b)=>{const ca=children.find(c=>c.id===a.childId),cb=children.find(c=>c.id===b.childId);const ra=ROOMS.indexOf(a.room||(ca&&ca.room)||''),rb=ROOMS.indexOf(b.room||(cb&&cb.room)||'');const roomA=ra<0?ROOMS.length:ra,roomB=rb<0?ROOMS.length:rb;return roomA-roomB||String(a.arrival||'').localeCompare(String(b.arrival||''))})}
 function renderAttendance(){
