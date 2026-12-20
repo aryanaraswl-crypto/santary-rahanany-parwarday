@@ -653,10 +653,10 @@ function render(){
 let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
  const root=$('weeklyRoomGrid');if(!root)return;
- root.innerHTML=weeklyGroups.map((group,index)=>`<div class="weekly-card ${activeWeeklyGroup===index?'active':''}">
-  <div class="weekly-teacher"><strong>ڕاهێنەر:</strong><br><span class="weekly-teacher-name">${esc(group.teacher||'دیاری نەکراوە')}</span></div>
-  <button type="button" class="btn primary weekly-open" data-weekly-open="${index}">کردنەوەی لیست</button>
- </div>`).join('');
+ root.innerHTML=weeklyGroups.map((group,index)=>{const selected=activeWeeklyGroup===index;return `<div class="weekly-card ${selected?'active':''}">
+  <button type="button" class="natural-trainer-toggle ${selected?'active':''}" data-weekly-open="${index}"><span>${esc(group.teacher)||'ناوی ڕاهێنەر'}</span><span>${selected?'−':'＋'}</span></button>
+  ${isAdmin?`<input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher||'')}" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-weekly-teacher-delete="${index}">سڕینەوەی ناوی ڕاهێنەر</button>`:''}
+ </div>`}).join('');
  const detail=$('weeklyDetail');
  if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';return;}
  const index=activeWeeklyGroup,group=weeklyGroups[index];
@@ -670,8 +670,12 @@ function renderWeeklyGroups(){
 
 }
 $('weeklyRoomGrid').addEventListener('click',e=>{
+ const removeTeacher=e.target.closest('[data-weekly-teacher-delete]');
+ if(removeTeacher&&isAdmin){const index=Number(removeTeacher.dataset.weeklyTeacherDelete);if(weeklyGroups[index]){weeklyGroups[index].teacher='';save();}return;}
  const open=e.target.closest('[data-weekly-open]');if(!open)return;
- activeWeeklyGroup=Number(open.dataset.weeklyOpen);renderWeeklyGroups();
+ const index=Number(open.dataset.weeklyOpen);
+ activeWeeklyGroup=activeWeeklyGroup===index?null:index;
+ renderWeeklyGroups();
 });
 $('weeklyDetail').addEventListener('click',e=>{
  const back=e.target.closest('[data-weekly-back]');if(back){activeWeeklyGroup=null;renderWeeklyGroups();return;}
