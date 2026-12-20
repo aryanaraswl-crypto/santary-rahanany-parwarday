@@ -300,7 +300,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
   outline-offset:3px;
 }
 
-</style>
+.total-kids-shortcut{cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s}.total-kids-shortcut:hover,.total-kids-shortcut:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 2px #1769aa55;outline:none}.total-kids-shortcut small{display:block;margin-top:5px;font-size:11px;color:#1769aa}</style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
@@ -314,7 +314,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
-<button data-tab="children">منداڵان</button>
+<button data-tab="children" class="hidden">منداڵان</button>
 <button data-tab="attendance">هاتن و چوون</button>
 <button data-tab="rooms">ژوورەکان</button>
 <button data-tab="camera" class="admin-only">کامێرا و وێنە</button>
@@ -323,7 +323,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 </nav>
 <section id="home" class="tab">
 <div class="panel"><h2>پوختەی ئەمڕۆ</h2><div class="stats">
-<div class="stat"><b id="totalKids">0</b><span>کۆی منداڵان</span></div>
+<div class="stat total-kids-shortcut" id="totalKidsShortcut" role="button" tabindex="0" aria-label="بینینی لیستی هەموو منداڵان"><b id="totalKids">0</b><span>کۆی منداڵان</span><small>بۆ بینینی لیست پەنجە بنێ</small></div>
 <div class="stat"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div>
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
 <div class="stat"><b id="roomCount">10</b><span>ژوور</span></div>
@@ -799,6 +799,9 @@ $('exportWeeklyReport').addEventListener('click',()=>{const date=$('weeklyReport
 $('exportNaturalReport').addEventListener('click',()=>{const date=$('naturalReportDate').value||today(),range=reportWeekRange(date),rows=[['ناوی ڕاهێنەر','ڕۆژ و بەروار','ناوی منداڵ','کاتی هاتن','حاڵەت'],...collectNaturalReportRows(date)];if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:18},{wch:28},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'چارەسەری سروشتی');XLSX.writeFile(wb,'ڕاپۆرتی-چارەسەری-سروشتی-'+range.start+'-'+range.end+'.xlsx');});
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);return c?`<tr><td>${esc(c.name)}</td><td>${esc(c.status||'—')}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'نەهاتووە'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
+function openChildrenList(){const button=document.querySelector('nav button[data-tab="children"]');if(button)button.click();}
+$('totalKidsShortcut').addEventListener('click',openChildrenList);
+$('totalKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChildrenList();}});
 async function loadChildPhotos(){
  for(const child of children.filter(c=>c.photoPath)){
   const img=document.getElementById('child-photo-'+child.id); if(!img) continue;
