@@ -305,13 +305,16 @@ body:not(.group-landing) .group-switcher{display:none!important}
 #dailyWorkspace #home > .panel:first-child .stat span{color:#263f91!important}
 
 /* لیستی ڕۆژانەی منداڵان بەپێی ژوور */
-.daily-room-attendance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.daily-room-attendance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .daily-room-attendance-room{background:rgba(190,222,248,.24);border:1.5px solid #263f91;border-radius:12px;padding:10px;min-width:0}
 .daily-room-attendance-room h3{font-size:14px;color:#263f91;margin:0 0 8px}
 .daily-room-attendance-names{display:flex;flex-wrap:wrap;gap:6px}
 .daily-room-child-name{font-size:13px;font-weight:bold;border-radius:8px;padding:5px 8px;background:#fff1f1;color:#c62828;border:1px solid #e7a4a4}
 .daily-room-child-name.present{background:#e7f6ec;color:#168044;border-color:#8bc9a0}
-@media(max-width:520px){.daily-room-attendance-grid{grid-template-columns:1fr}}
+/* هەموو ١٠ ژوورەکە: ٥ ستوونی ئاسۆی × ٢ ڕیزی ستونی */
+#attendanceRoomList,#roomList{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px}
+#attendanceRoomList .room-card,#roomList .room-card{min-width:0;padding:10px 4px}
+@media(max-width:520px){.daily-room-attendance-grid{grid-template-columns:repeat(5,minmax(0,1fr))}#attendanceRoomList,#roomList{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px}}
 /* هەمان ڕەنگی شوشەیی بۆ پەنجەرەکانی هاتن و چوون و ژوورەکان */
 #attendance>.panel,#rooms>.panel{
  background:rgba(190,222,248,.24)!important;
