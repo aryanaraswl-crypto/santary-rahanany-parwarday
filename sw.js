@@ -1,5 +1,5 @@
-const CACHE_NAME = "center-attendance-shell-v6";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/app-icon.svg"];
+const CACHE_NAME = "center-attendance-shell-v7";
+const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/app-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -17,8 +17,8 @@ self.addEventListener("push", event => {
   const title = data.title || "ئاگاداری سەنتەر";
   const options = {
     body: data.body || "ئاگادارکردنەوەیەکی نوێ هەیە.",
-    icon: "/icons/app-icon.svg",
-    badge: "/icons/app-icon.svg",
+    icon: "/icons/app-icon.png",
+    badge: "/icons/app-icon.png",
     tag: data.tag || "center-attendance-notice",
     data: { url: data.url || "/" },
     renotify: false
