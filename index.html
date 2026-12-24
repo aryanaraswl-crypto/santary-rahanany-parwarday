@@ -803,7 +803,7 @@ function renderAttendance(){
   const names=roomChildren.length?roomChildren.map(c=>{
    const record=currentRecord(c.id,date);
    const present=!!(record&&record.arrival);
-   return '<span class="daily-room-child-name'+(present?' present':'')+'">'+esc(c.name)+'</span>';
+   const shortName=String(c.name||'').trim().split(/\s+/).slice(0,2).join(' ');return '<span class="daily-room-child-name'+(present?' present':'')+'">'+esc(shortName)+'</span>';
   }).join(''):'<span class="small">هیچ منداڵێک تۆمار نەکراوە</span>';
   return '<div class="daily-room-attendance-room"><h3>'+esc(room)+'</h3><div class="daily-room-attendance-names">'+names+'</div></div>';
  }).join('');
