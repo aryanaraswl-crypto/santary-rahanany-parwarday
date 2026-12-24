@@ -300,7 +300,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
   outline-offset:3px;
 }
 
-.total-kids-shortcut{cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s}.total-kids-shortcut:hover,.total-kids-shortcut:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 2px #1769aa55;outline:none}.total-kids-shortcut small{display:block;margin-top:5px;font-size:11px;color:#1769aa}/* ڕەنگی شوشەیی بۆ چوار پەنجەرەی پوختەی سەردانی ڕۆژانە */
+.total-kids-shortcut{cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s}.total-kids-shortcut:hover,.total-kids-shortcut:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 2px #1769aa55;outline:none}.total-kids-shortcut small{display:block;margin-top:5px;font-size:11px;color:#1769aa}/* ڕەنگی شوشەیی بۆ پەنجەرەکانی پوختەی سەردانی ڕۆژانە */
 #dailyWorkspace #home > .panel:first-child .stat{background:rgba(190,222,248,.42)!important;border:1.5px solid #263f91!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #dailyWorkspace #home > .panel:first-child .stat span{color:#263f91!important}
 
@@ -370,7 +370,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 <button class="active" data-tab="home">پوختە</button>
 <button data-tab="children" class="admin-only">منداڵان</button>
 <button data-tab="attendance">هاتن و چوون</button>
-<button data-tab="rooms">ژوورەکان</button>
+
 <button data-tab="camera" class="admin-only">کامێرا و وێنە</button>
 <button data-tab="reports">ڕاپۆرت</button>
 
@@ -380,7 +380,7 @@ body:not(.group-landing) .group-switcher{display:none!important}
 <div class="stat total-kids-shortcut" id="totalKidsShortcut" role="button" tabindex="0" aria-label="بینینی لیستی هەموو منداڵان"><b id="totalKids">0</b><span>کۆی منداڵان</span><small>بۆ بینینی لیست پەنجە بنێ</small></div>
 <div class="stat"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div>
 <div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
-<div class="stat"><b id="roomCount">10</b><span>ژوور</span></div>
+<div class="stat total-kids-shortcut room-summary-shortcut" id="roomShortcut" role="button" tabindex="0" aria-label="بینینی ناوی هەموو ژوورەکان"><span>ژوورەکان</span><b id="roomCount">11</b><small>بۆ بینینی ناوی ژوورەکان پەنجە بنێ</small></div>
 </div></div>
 <div class="panel notification-panel"><h2>ئاگادارکردنەوەی تەمەنی ١٤ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
@@ -874,6 +874,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 function openChildrenList(){const button=document.querySelector('nav button[data-tab="children"]');if(button)button.click();}
 $('totalKidsShortcut').addEventListener('click',openChildrenList);
 $('totalKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChildrenList();}});
+ function openRoomsList(){const button=document.querySelector('nav button[data-tab="attendance"]');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(button)button.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('rooms').classList.remove('hidden');}
+ $('roomShortcut').addEventListener('click',openRoomsList);
+ $('roomShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoomsList();}});
 async function loadChildPhotos(){
  for(const child of children.filter(c=>c.photoPath)){
   const img=document.getElementById('child-photo-'+child.id); if(!img) continue;
@@ -988,3 +991,9 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body></html>
+<style>
+#roomShortcut{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#roomShortcut span{order:0;font-weight:700}
+#roomShortcut b{order:1}
+#roomShortcut small{order:2}
+</style>
