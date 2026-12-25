@@ -537,7 +537,7 @@ function normalizeNaturalSchedule(value){
   if(item==null)return null;
   if(typeof item==='string')return {name:item.trim(),arrival:''};
   return item&&typeof item.name==='string'?{...item,name:item.name.trim(),arrival:typeof item.arrival==='string'?item.arrival:'',attendanceHistory:Array.isArray(item.attendanceHistory)?item.attendanceHistory:[]}:null;
- })));
+ })])));
 }
 let naturalSchedule=normalizeNaturalSchedule(get('center_natural_schedule',emptyNaturalSchedule()));
 let naturalSelected=-1;
