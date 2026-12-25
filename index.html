@@ -383,7 +383,7 @@ body.dark-theme #authGate{background:#111827!important}
 #themeToggle{position:absolute;top:10px;right:10px;margin:0;padding:5px 8px;min-width:34px;height:32px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 header{position:relative;padding-top:48px}
 @media(max-width:500px){#themeToggle{top:8px;right:8px;min-width:32px;height:30px;padding:4px 7px}header{padding-top:43px}}
-</style>
+\n.home-partner-logo{display:none;text-align:center;padding:12px 8px 24px;margin:4px auto 0;max-width:560px}\n.home-partner-logo img{display:block;width:min(100%,420px);height:auto;max-height:190px;object-fit:contain;margin:0 auto}\nbody.group-landing .home-partner-logo{display:block}\n@media(max-width:500px){.home-partner-logo{padding:8px 4px 18px}.home-partner-logo img{max-height:150px}}\n</style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
@@ -394,6 +394,7 @@ header{position:relative;padding-top:48px}
 <button type="button" class="group-tab" data-group="natural">گروپی چارەسەری سروشتی</button>
 <button type="button" class="group-tab" data-group="monthly">ڕاپۆڕتی مانگانە</button>
 </div>
+<div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.webp" alt="Kurdistan Save the Children Children’s Fund"></div>
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
