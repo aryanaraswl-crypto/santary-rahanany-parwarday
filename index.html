@@ -354,10 +354,35 @@ body:not(.group-landing) .group-switcher{display:none!important}
  border:1px solid #263f91;
  color:#263f91;
 }
+
+/* ETS manual light/dark theme */
+body.dark-theme{--bg:#111827;--ink:#e5e7eb;--muted:#aab6c5;--line:#374151;--blue:#60a5fa;color-scheme:dark}
+body.dark-theme,body.dark-theme main{background:var(--bg);color:var(--ink)}
+body.dark-theme .panel,body.dark-theme .weekly-card,body.dark-theme .weekly-day,body.dark-theme .natural-trainer-card,body.dark-theme .room-modal-card,body.dark-theme .weekly-child-slot{background:#1f2937;color:var(--ink);border-color:#374151}
+body.dark-theme input,body.dark-theme select,body.dark-theme textarea{background:#111827;color:var(--ink);border-color:#4b5563}
+body.dark-theme th{background:#263449;color:#e5e7eb}
+body.dark-theme td{color:#e5e7eb;border-color:#374151}
+body.dark-theme .stat,body.dark-theme .room-modal-teacher,body.dark-theme .weekly-child-slot,body.dark-theme .natural-child-slot{background:#263449;color:var(--ink);border-color:#3b4b60}
+body.dark-theme .group-tab,body.dark-theme nav button,body.dark-theme .btn{background:#29384d;color:#e5e7eb;border-color:#52647a}
+body.dark-theme .group-tab.active,body.dark-theme nav button.active,body.dark-theme .btn.primary{background:#2563a6;color:#fff}
+body.dark-theme .group-current-title{background:#183b2a;color:#a7f3c0;border-color:#34734d}
+body.dark-theme .group-back{background:#29384d;color:#e5e7eb}
+body.dark-theme .room-card{background:#263449;color:#e5e7eb;border:1px solid #52647a}
+body.dark-theme .room-card.active,body.dark-theme .weekly-card.active,body.dark-theme .natural-trainer-toggle.active{background:#19452f;color:#c7f9d7;border-color:#4ade80}
+body.dark-theme .weekly-day .weekly-entry{border-color:#374151}
+body.dark-theme .natural-trainer-toggle{background:#263449;border-color:#52647a;color:#e5e7eb}
+body.dark-theme .room-close{background:#374151;color:#e5e7eb}
+body.dark-theme #children tbody tr td{background:#263449}
+body.dark-theme .incomplete-child-badge{background:#493d20;color:#ffe5a3;border-color:#806b32}
+body.dark-theme .danger{background:#4b2025;color:#fecaca}
+body.dark-theme #authGate{background:#111827!important}
+#themeToggle{position:absolute;top:10px;right:10px;margin:0;padding:5px 8px;min-width:34px;height:32px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer}
+header{position:relative;padding-top:48px}
+@media(max-width:500px){#themeToggle{top:8px;right:8px;min-width:32px;height:30px;padding:4px 7px}header{padding-top:43px}}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
-<header><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
+<header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 <div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
 <button type="button" class="group-tab active" data-group="daily">گروپی سەردانی ڕۆژانە</button>
@@ -995,6 +1020,26 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+</script>
+
+<script>
+(function(){
+ const key='ets_theme_preference';
+ const button=document.getElementById('themeToggle');
+ function applyTheme(theme){
+  const dark=theme==='dark';
+  document.body.classList.toggle('dark-theme',dark);
+  if(button){button.textContent=dark?'☀️':'🌙';button.title=dark?'گۆڕین بۆ دۆخی ڕووناک':'گۆڕین بۆ دۆخی تاریک';button.setAttribute('aria-label',button.title);}
+ }
+ let saved='light';
+ try{saved=localStorage.getItem(key)||'light';}catch(e){}
+ applyTheme(saved);
+ if(button)button.addEventListener('click',function(){
+  const next=document.body.classList.contains('dark-theme')?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem(key,next);}catch(e){}
+ });
+})();
 </script>
 </body></html>
 <style>
