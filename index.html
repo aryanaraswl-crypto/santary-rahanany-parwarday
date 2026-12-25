@@ -669,7 +669,7 @@ function render(){
     const slots=Array.from({length:5},(_,i)=>{
      const entry=entries[i];
      if(entry){const status=scheduleAttendance(entry,key,true),cls=status.state==='present'?'success':status.state==='absent'?'danger':'primary',text=status.state==='present'?'هاتن: '+esc(status.time):status.state==='absent'?'نەهات':status.state==='future'?'هێشتا نەگەیشتووە':'هاتن';return '<div class="natural-child-slot"><div class="natural-child-name">'+esc(entry.name)+'</div>'+(isAdmin?'<button type="button" class="btn" data-natural-edit-name="'+index+'" data-day="'+key+'" data-child-index="'+i+'">دەستکاری ناو</button>':'')+'<button type="button" class="btn '+cls+'" data-natural-arrival="'+index+'" data-day="'+key+'" data-child-index="'+i+'" '+(status.state!=='waiting'?'disabled':'')+'>'+text+'</button>'+(isAdmin?'<button type="button" class="btn" data-natural-clear-arrival="'+index+'" data-day="'+key+'" data-child-index="'+i+'">لابردنی هاتن</button><button type="button" class="btn danger" data-natural-child-delete="'+index+'" data-day="'+key+'" data-child-index="'+i+'">سڕینەوە</button>':'')+'</div>';}
-     return isAdmin?'<form class="natural-child-slot natural-add-slot" data-natural-add="'+index+'" data-day="'+key+'"><label>منداڵ '+(i+1)+'</label><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required><select name="childGender" required><option value="">ڕەگەز</option><option value="کوڕ">کوڕ</option><option value="کچ">کچ</option></select><input name="childStatus" maxlength="300" placeholder="حاڵەت (ئارەزوومەندانە)"><button class="btn primary" type="submit">زیادکردن</button></form>':'<div class="natural-child-slot"><span class="small">خانەی بەتاڵ</span></div>';
+     return isAdmin?'<form class="natural-child-slot natural-add-slot" data-natural-add="'+index+'" data-day="'+key+'" data-slot="'+i+'"><label>منداڵ '+(i+1)+'</label><input name="childName" maxlength="100" placeholder="ناوی منداڵ" required><select name="childGender" required><option value="">ڕەگەز</option><option value="کوڕ">کوڕ</option><option value="کچ">کچ</option></select><input name="childStatus" maxlength="300" placeholder="حاڵەت (ئارەزوومەندانە)"><button class="btn primary" type="submit">زیادکردن</button></form>':'<div class="natural-child-slot"><span class="small">خانەی بەتاڵ</span></div>';
     }).join('');
     return '<section class="natural-day"><h4>'+scheduleDayLabel(key,label)+'</h4><div class="natural-child-row">'+slots+'</div></section>';
    }).join('');
@@ -778,12 +778,14 @@ $('naturalTrainerGrid').addEventListener('click',e=>{
 });
 $('naturalTrainerDetail').addEventListener('submit',e=>{
  const form=e.target.closest('[data-natural-add]');if(!form)return;e.preventDefault();if(!isAdmin)return;
- const index=Number(form.dataset.naturalAdd),day=form.dataset.day,input=form.elements.childName,name=input.value.trim(),gender=form.elements.childGender?.value||'',status=form.elements.childStatus?.value.trim()||'';
- if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day)||!name||!gender){alert('تکایە ناو و ڕەگەزی منداڵ دیاری بکە.');return;}
+ const index=Number(form.dataset.naturalAdd),day=form.dataset.day,slot=Number(form.dataset.slot),input=form.elements.childName,name=input.value.trim(),gender=form.elements.childGender?.value||'',status=form.elements.childStatus?.value.trim()||'';
+ if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day)||!Number.isInteger(slot)||slot<0||slot>=5||!name||!gender){alert('تکایە ناو و ڕەگەزی منداڵ دیاری بکە.');return;}
  const list=naturalSchedule[index][day]||[];
- if(list.filter(Boolean).length>=5){alert('لە هەر ڕۆژێکدا تەنها ٥ منداڵ زیاد دەکرێت.');return}while(list.length<5)list.push(null);
+ while(list.length<5)list.push(null);
+ if(list.filter(Boolean).length>=5){alert('لە هەر ڕۆژێکدا تەنها ٥ منداڵ زیاد دەکرێت.');return}
  if(list.some(item=>item&&item.name.trim().toLocaleLowerCase()===name.toLocaleLowerCase())){alert('ئەم ناوە لەم ڕۆژەدا هەیە.');return}
- const slot=list.findIndex(item=>!item);if(slot<0){alert('هیچ شوێنێکی بەتاڵ نییە.');return}list[slot]={name,gender,status,arrival:''};naturalSchedule[index][day]=list;save();
+ if(list[slot]){alert('ئەم خانەیە پڕە؛ خانەیەکی بەتاڵ هەڵبژێرە.');return}
+ list[slot]={name,gender,status,arrival:''};naturalSchedule[index][day]=list;save();
 });
 $('naturalTrainerDetail').addEventListener('click',e=>{
  const arrival=e.target.closest('[data-natural-arrival]');
