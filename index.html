@@ -578,13 +578,13 @@ async function connectSharedData(){
    localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));
    deletedChildIds=[...new Set([...deletedChildIds,...remoteDeleted])];
    const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room})).filter(c=>!deletedChildIds.includes(c.id));
-   const remoteRecords=result.data.records.filter(r=>!deletedChildIds.includes(r.childId));
+   const remoteRecords=result.data.records;
    const mergedChildren=[...remoteChildren];
    for(const child of children){
     if(!deletedChildIds.includes(child.id) && !mergedChildren.some(x=>x.id===child.id || (x.name===child.name && x.room===child.room))) mergedChildren.push(child);
    }
    const mergedRecords=[...remoteRecords];
-   for(const record of records.filter(r=>!deletedChildIds.includes(r.childId))){
+   for(const record of records){
     const index=mergedRecords.findIndex(x=>x.childId===record.childId && x.date===record.date);
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
@@ -695,14 +695,13 @@ $('weeklyDetail').addEventListener('change',e=>{
 });
 
 async function deleteChildRecord(id){
- if(!confirm('دڵنیایت لە سڕینەوەی ئەم منداڵە و وێنە و هەموو تۆمارەکانی؟')) return;
+ if(!confirm('دڵنیایت لە لابردنی ئەم منداڵە لە لیستی چالاک؟ هەموو ڕاپۆرت و تۆمارەکانی پێشوو دەمێننەوە.')) return;
  const child=children.find(c=>c.id===id); if(!child) return;
 
- // Always remove the child locally first. A failed photo request must never
- // prevent the name and attendance records from being deleted.
+ // Snapshot identity in historical records, then remove only the active list entry.
+ records=records.map(r=>r.childId===id?{...r,childName:r.childName||child.name,childStatus:r.childStatus??child.status??'',childGender:r.childGender??child.gender??'',childRoom:r.childRoom||r.room||child.room||''}:r);
  deletedChildIds=[...new Set([...deletedChildIds,id])];
  children=children.filter(c=>c.id!==id);
- records=records.filter(r=>r.childId!==id);
  localStorage.setItem('center_children',JSON.stringify(children));
  localStorage.setItem('center_records',JSON.stringify(records));
  localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));
@@ -718,10 +717,10 @@ async function deleteChildRecord(id){
  const synced=authSession ? await syncToServer() : false;
  if(synced){
   alert(photoRemoved
-   ? 'ناو، وێنە و هەموو تۆمارەکانی منداڵەکە لە هەموو مۆبایلەکان سڕانەوە.'
-   : 'ناو و تۆمارەکان لە هەموو مۆبایلەکان سڕانەوە؛ بەڵام سڕینەوەی فایلەکەی وێنە لە سێرڤەر سەرکەوتوو نەبوو.');
+   ? 'منداڵەکە لە لیستی چالاک لابرا؛ هەموو ڕاپۆرت و تۆمارەکانی پێشوو پارێزراون.'
+   : 'منداڵەکە لە لیستی چالاک لابرا و ڕاپۆرتەکان پارێزراون؛ بەڵام وێنەکە لە سێرڤەر نەسڕدرایەوە.');
  }else{
-  alert('ناو و تۆمارەکانی منداڵەکە لەم مۆبایلە سڕانەوە. بۆ ئەوەی لە مۆبایلەکانی تر و لە سێرڤەرەوەش بسڕدرێنەوە، کاتێک هاوبەشی ئۆنلاین پەیوەست بوو زانیارییەکان هاوکات دەبنەوە.');
+  alert('منداڵەکە لەم مۆبایلە لە لیستی چالاک لابرا؛ ڕاپۆرتەکانی پێشوو پارێزراون. بۆ هاوکاتکردنەوەی مۆبایلەکانی تر پەیوەندی ئۆنلاین پێویستە.');
  }
 }
 $('naturalTrainerGrid').addEventListener('change',e=>{const input=e.target.closest('[data-natural-trainer]');if(!input||!isAdmin)return;const index=Number(input.dataset.naturalTrainer);if(index<0||index>2)return;naturalTrainers[index]=input.value.trim();save();});
@@ -788,7 +787,7 @@ $('attendanceRoomList').addEventListener('click',e=>{
 function updateClearArrivalButton(){const button=$('clearArrivalBtn');if(!button)return;const record=currentRecord($('attChild').value,$('attDate').value);button.classList.toggle('hidden',!isAdmin||!record||!record.arrival);}
  function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
-function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
+function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,childName:child?.name||'',childStatus:child?.status||'',childGender:child?.gender||'',childRoom:child?.room||'',date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
 $('arriveBtn').onclick=()=>{mark('arrival');updateClearArrivalButton();};
  $('clearArrivalBtn').onclick=()=>{if(!isAdmin)return;const id=$('attChild').value,date=$('attDate').value,record=currentRecord(id,date);if(!record||!record.arrival)return;const child=children.find(c=>c.id===id);if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتنی '+(child?.name||'منداڵ')+' لە '+date+'؟ ئەگەر کاتی چوونیش هەبێت ئەویش لەگەڵی دەسڕدرێتەوە.'))return;record.arrival='';record.departure='';if(!record.arrival&&!record.departure)records=records.filter(x=>x!==record);save();updateClearArrivalButton();alert('تۆماری هاتن سڕایەوە.');};
  $('attChild').addEventListener('change',updateClearArrivalButton);
@@ -846,7 +845,7 @@ function renderMonthlyReport(){
  };
  records.filter(r=>r.date>=start&&r.date<=end&&r.arrival).forEach(r=>{
   const child=children.find(c=>String(c.id)===String(r.childId));
-  if(child)add(child.name,r.date,'سەردانی ڕۆژانە',child.status,child.gender);
+  if(child||r.childName)add(child?.name||r.childName,r.date,'سەردانی ڕۆژانە',child?.status??r.childStatus,child?.gender??r.childGender);
  });
  weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([key])=>(g.days[key]||[]).forEach(item=>{
   (item.attendanceHistory||[]).forEach(x=>add(item.name,x.date,'سەردانی هەفتانە',item.status,item.gender));
@@ -874,7 +873,7 @@ $('monthlyReportTable').addEventListener('change',e=>{if(e.target&&(e.target.id=
 $('exportMonthlyReport').addEventListener('click',()=>{const month=$('monthlyReportMonth').value||today().slice(0,7),rows=[['ژمارە','ناوی منداڵ','ڕەگەز','حاڵەت'],...renderMonthlyReport().map((x,i)=>[i+1,x.name,x.gender||'—',[...x.statuses].join('، ')||'—'])];if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:10},{wch:32},{wch:14},{wch:36}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆڕتی مانگانە');XLSX.writeFile(wb,'ڕاپۆڕتی-مانگانە-'+month+'.xlsx');});
 $('exportWeeklyReport').addEventListener('click',()=>{const date=$('weeklyReportDate').value||today(),range=reportWeekRange(date),rows=[['ناوی ڕاهێنەر','ڕۆژ و بەروار','ناوی منداڵ','کاتی هاتن','حاڵەت'],...collectWeeklyReportRows(date)];if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:18},{wch:28},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'سەردانی هەفتانە');XLSX.writeFile(wb,'ڕاپۆرتی-سەردانی-هەفتانە-'+range.start+'-'+range.end+'.xlsx');});
 $('exportNaturalReport').addEventListener('click',()=>{const date=$('naturalReportDate').value||today(),range=reportWeekRange(date),rows=[['ناوی ڕاهێنەر','ڕۆژ و بەروار','ناوی منداڵ','کاتی هاتن','حاڵەت'],...collectNaturalReportRows(date)];if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return;}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:26},{wch:18},{wch:28},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'چارەسەری سروشتی');XLSX.writeFile(wb,'ڕاپۆرتی-چارەسەری-سروشتی-'+range.start+'-'+range.end+'.xlsx');});
-function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);const shortName=c?String(c.name||'').trim().split(/\\s+/).slice(0,2).join(' '):'';return c?`<tr><td>${esc(shortName)}</td><td>${esc(r.room||c.room)}</td><td>${r.arrival||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'—'}</td><td>${esc(c.status||'—')}</td><td>${childAgeLabel(c)}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
+function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);const name=c?.name||r.childName||'';const shortName=String(name).trim().split(/\\s+/).slice(0,2).join(' ');return name?`<tr><td>${esc(shortName)}</td><td>${esc(r.room||c?.room||r.childRoom||'—')}</td><td>${r.arrival||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'—'}</td><td>${esc(c?.status||r.childStatus||'—')}</td><td>${c?childAgeLabel(c):'—'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 function openChildrenList(){const button=document.querySelector('nav button[data-tab="children"]');if(button)button.click();}
 $('totalKidsShortcut').addEventListener('click',openChildrenList);
@@ -898,7 +897,7 @@ $('startCamera').onclick=async()=>{try{stream=await navigator.mediaDevices.getUs
 $('stopCamera').onclick=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cameraStatus').textContent='کامێرا داخراوە.'};
 $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بکەرەوە.');return}const v=$('video'),canvas=$('photoCanvas');if(!v.videoWidth){alert('چاوەڕێ بکە تا کامێرا ئامادە دەبێت.');return}canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d').drawImage(v,0,0);capturedPhoto=canvas.toDataURL('image/jpeg',.88);$('photoPreview').src=capturedPhoto;$('photoPreview').classList.remove('hidden');$('cameraStatus').textContent='وێنەکە گیرا.'};
 $('savePhotoChild').onclick=async()=>{if(!isAdmin){alert('تەنها بەڕێوەبەری سیستەم دەتوانێت منداڵ زیاد بکات.');return}if(children.length>=MAX_CHILDREN){alert('ژمارەی منداڵان گەیشتە سنووری ١٠٠ منداڵ.');return}const name=$('photoChildName').value.trim(),birthDate=$('photoChildBirthDate').value,gender=$('photoChildGender').value;if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(birthDate&&ageInYears(birthDate)===null){alert('بەرواری لەدایکبوون دروست نییە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!authSession){alert('سەرەتا بە هەژماری سەنتەر بچۆ ژوورەوە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authSession.access_token},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,birthDate,gender,status:$('photoChildStatus').value.trim(),photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildBirthDate').value='';$('photoChildGender').value='';$('photoChildStatus').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و هەژماری بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
-$('exportBtn').onclick=()=>{const date=$('reportDate').value;const rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);if(c){const parts=String(r.date||'').split('-');const displayDate=parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:r.date;rows.push([c.name,r.room||c.room,displayDate,r.arrival||'',r.departure||''])}});if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:22},{wch:16},{wch:16},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی ڕۆژانە');XLSX.writeFile(wb,`attendance-${date}.xlsx`)};
+$('exportBtn').onclick=()=>{const date=$('reportDate').value;const rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);const name=c?.name||r.childName;if(name){const parts=String(r.date||'').split('-');const displayDate=parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:r.date;rows.push([name,r.room||c?.room||r.childRoom||'',displayDate,r.arrival||'',r.departure||''])}});if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:22},{wch:16},{wch:16},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی ڕۆژانە');XLSX.writeFile(wb,`attendance-${date}.xlsx`)};
 
 
 function showGroupMenu(){
