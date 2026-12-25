@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769aa">
+<meta name="color-scheme" content="light">
 <meta name="application-name" content="سیستەمی تۆمارکردنی هاتن و چوونی منداڵان">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -355,6 +356,9 @@ body:not(.group-landing) .group-switcher{display:none!important}
  color:#263f91;
 }
 
+/* Prevent browser-forced dark mode in light preference */
+:root{color-scheme:only light}
+body:not(.dark-theme){color-scheme:only light!important;forced-color-adjust:none}
 /* ETS manual light/dark theme */
 body.dark-theme{--bg:#111827;--ink:#e5e7eb;--muted:#aab6c5;--line:#374151;--blue:#60a5fa;color-scheme:dark}
 body.dark-theme,body.dark-theme main{background:var(--bg);color:var(--ink)}
