@@ -6,7 +6,7 @@ const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
 const emptyNaturalTrainers = () => ['', '', ''];
 const naturalDayKeys = ['sun','mon','tue','wed','thu'];
 const emptyNaturalSchedule = () => Array.from({length:3},()=>Object.fromEntries(naturalDayKeys.map(key=>[key,[]])));
-const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(item.arrival))))));
+const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => item === null || (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(item.arrival))))));
 const naturalEntries = (value) => value.map(window => Object.fromEntries(naturalDayKeys.map(key => [key,(window[key]||[]).map(item => typeof item === 'string' ? {name:item,arrival:''} : item)])));
 const validNaturalTrainers = (value) => Array.isArray(value) && value.length === 3 &&
   value.every((name) => typeof name === 'string' && name.length <= 100);
@@ -15,9 +15,9 @@ const validWeeklyGroups = (groups) => {
   const keys = ['sun','mon','tue','wed','thu'];
   return groups.every((g) => g && typeof g.teacher === 'string' &&
     keys.every((key) => Array.isArray(g.days?.[key]) && g.days[key].length <= 200 &&
-      g.days[key].every((item) => item && typeof item.id === 'string' &&
+      g.days[key].every((item) => item === null || (item && typeof item.id === 'string' &&
         typeof item.name === 'string' && item.name.trim().length > 0 &&
-        item.name.length <= 100 && typeof item.present === 'boolean')));
+        item.name.length <= 100 && typeof item.present === 'boolean'))));
 };
 
 export default async function handler(req, res) {
