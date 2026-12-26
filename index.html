@@ -97,10 +97,10 @@ body:not(.group-landing) .group-switcher{display:none!important}
 \n.group-back{display:inline-block;vertical-align:middle;margin:0 0 12px}\n.group-current-title{display:inline-block;vertical-align:middle;margin:0 10px 12px 0;padding:8px 13px;border:1px solid #a5d6a7;border-radius:10px;background:#e2f3e5;color:#23733a;font-weight:800;font-size:15px;line-height:1.5}\n@media(max-width:500px){.group-current-title{font-size:13px;padding:7px 9px;margin-right:6px}}\n.group-heading{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:14px}
 .group-count{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;margin-right:7px;padding:2px 9px;border-radius:8px;background:#e3f2fd;border:1px solid #bbdefb;color:#1769aa;font-size:15px;font-weight:800;line-height:1;vertical-align:middle}
 @media(max-width:500px){.group-count{min-width:30px;height:25px;font-size:13px;margin-right:5px}}.group-heading .group-back{display:inline-block!important;flex:0 0 auto;margin:0!important;white-space:nowrap;font-size:15px;padding:10px 15px}.group-heading .group-current-title{display:inline-block;flex:0 1 auto;min-width:0;margin:0;padding:10px 15px;border:1px solid #a5d6a7;border-radius:10px;background:#e2f3e5;color:#23733a;font-weight:800;font-size:16px;line-height:1.5}@media(max-width:500px){.group-heading{gap:7px}.group-heading .group-back{font-size:14px;padding:8px 11px}.group-heading .group-current-title{font-size:14px;padding:8px 11px}}\n
-/* چوار بەشی سەرەکی: ڕیزبەندی ستوونی و نووسینی گەورەتر */
-.group-switcher{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-.group-tab{min-height:88px!important;padding:18px 12px!important;font-size:21px!important;line-height:1.6!important}
-@media(max-width:600px){.group-switcher{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.group-tab{min-height:76px!important;padding:15px 10px!important;font-size:19px!important}}
+/* چوار بەشی سەرەکی: تەنها لە سەرەوە و بە ڕیزبەندی ئاسۆیی */
+.group-switcher{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;width:100%}
+.group-tab{min-width:0;min-height:76px!important;padding:12px 5px!important;font-size:16px!important;line-height:1.4!important}
+@media(max-width:600px){.group-switcher{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}.group-tab{min-height:68px!important;padding:9px 3px!important;font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere}}
 
 
 /* جیاکردنەوەی ڕیزەکانی لیستی منداڵانی سەردانی ڕۆژانە */
@@ -474,12 +474,6 @@ body.group-landing .home-partner-logo{display:block!important}
  </div>
 </section>
 
-<div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
-<button type="button" class="group-tab active" data-group="daily">گروپی سەردانی ڕۆژانە</button>
-<button type="button" class="group-tab" data-group="weekly">گروپی سەردانی هەفتانە</button>
-<button type="button" class="group-tab" data-group="natural">گروپی چارەسەری سروشتی</button>
-<button type="button" class="group-tab" data-group="monthly">ڕاپۆڕتی مانگانە</button>
-</div>
 <div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.svg" alt="Kurdistan Save the Children Children’s Fund"></div>
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
 <nav>
