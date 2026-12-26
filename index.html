@@ -461,6 +461,12 @@ body.group-landing .home-partner-logo{display:block!important}
 @media(max-width:700px){#dailyWorkspace #home .daily-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dailyWorkspace #home .daily-summary-kpi{min-height:76px;padding:10px;gap:8px}#dailyWorkspace #home .daily-stat-icon{width:35px;height:35px;flex-basis:35px;font-size:19px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy b{font-size:22px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy span{font-size:11px}}
 @media(max-width:360px){#dailyWorkspace #home .daily-summary-kpi{gap:6px;padding:8px}#dailyWorkspace #home .daily-stat-icon{width:31px;height:31px;flex-basis:31px;font-size:17px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy b{font-size:20px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy span{font-size:10px}}
 
+
+/* لیستی ئامادەبوونی ڕۆژانە لە پوختەوە بە کلیک پیشان بدرێت */
+#dailyWorkspace #home .daily-present-shortcut{cursor:pointer}
+#dailyWorkspace #home .daily-present-shortcut:focus-visible{outline:3px solid #168653;outline-offset:3px}
+#dailyWorkspace #home #dailyRoomSummaryPanel{margin-top:12px;scroll-margin-top:16px}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -505,10 +511,11 @@ body.group-landing .home-partner-logo{display:block!important}
 <section id="home" class="tab">
 <div class="panel"><h2>پوختەی ئەمڕۆ</h2><div class="stats daily-summary-stats">
 <div class="stat daily-summary-kpi total-kids-shortcut" id="totalKidsShortcut" role="button" tabindex="0" aria-label="بینینی لیستی هەموو منداڵان"><span class="daily-stat-icon" aria-hidden="true">👧👦</span><div class="daily-stat-copy"><b id="totalKids">0</b><span>کۆی منداڵان</span></div></div>
-<div class="stat daily-summary-kpi daily-present"><span class="daily-stat-icon" aria-hidden="true">✅</span><div class="daily-stat-copy"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div></div>
+<div class="stat daily-summary-kpi daily-present daily-present-shortcut" id="presentKidsShortcut" role="button" tabindex="0" aria-expanded="false" aria-controls="dailyRoomSummaryPanel" aria-label="بینینی لیستی ئامادەبوونی ئەمڕۆ"><span class="daily-stat-icon" aria-hidden="true">✅</span><div class="daily-stat-copy"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div></div>
 <div class="stat daily-summary-kpi daily-absent"><span class="daily-stat-icon" aria-hidden="true">❌</span><div class="daily-stat-copy"><b id="absentKids">0</b><span>نەهاتوو</span></div></div>
 <div class="stat daily-summary-kpi room-summary-shortcut total-kids-shortcut" id="roomShortcut" role="button" tabindex="0" aria-label="بینینی ناوی هەموو ژوورەکان"><span class="daily-stat-icon" aria-hidden="true">🏫</span><div class="daily-stat-copy"><b id="roomCount">11</b><span>ژمارەی ژوورەکان</span></div></div>
 </div></div>
+<div id="dailyRoomSummaryPanel" class="panel daily-room-attendance-panel hidden"><h2>لیستی منداڵانی هەموو ژوورەکان</h2><p class="small">ناوی منداڵان بەپێی بەرواری هەڵبژێردراو ڕەنگیان دەگۆڕێت؛ سوور واتە هێشتا هاتنی تۆمار نەکراوە و سەوز واتە هاتنی تۆمار کراوە.</p><div id="dailyRoomAttendanceList" class="daily-room-attendance-grid"></div></div>
 <div class="panel notification-panel"><h2>ئاگادارکردنەوەی تەمەنی ١٤ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
@@ -534,7 +541,7 @@ body.group-landing .home-partner-logo{display:block!important}
 <button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button>
  <button class="btn danger admin-only hidden" id="clearArrivalBtn" type="button">سڕینەوەی هات</button>
 </div></div>
-<div class="panel daily-room-attendance-panel"><h2>لیستی منداڵانی هەموو ژوورەکان</h2><p class="small">ناوی منداڵان بەپێی بەرواری هەڵبژێردراو ڕەنگیان دەگۆڕێت؛ سوور واتە هێشتا هاتنی تۆمار نەکراوە و سەوز واتە هاتنی تۆمار کراوە.</p><div id="dailyRoomAttendanceList" class="daily-room-attendance-grid"></div></div>
+
 </section>
 <section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div><div id="roomTeachers"></div></div></section>
 <div id="roomModal" class="room-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><div class="room-modal-card"><div class="room-modal-head"><h2 id="roomModalTitle">منداڵانی ژوور</h2><button type="button" id="closeRoomModal" class="room-close">داخستن ✕</button></div><p id="roomModalTeacher" class="room-modal-teacher"></p><button type="button" id="editRoomTeacher" class="btn hidden">زیادکردن / گۆڕینی ڕاهێنەر</button><p id="roomModalCount" class="small"></p><ul id="roomModalChildren" class="room-child-list"></ul></div></div>
@@ -1010,6 +1017,9 @@ $('exportNaturalReport').addEventListener('click',()=>{const date=$('naturalRepo
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);const name=c?.name||r.childName||'';const shortName=String(name).trim().split(/\\s+/).slice(0,2).join(' ');return name?`<tr><td>${esc(shortName)}</td><td>${esc(r.room||c?.room||r.childRoom||'—')}</td><td>${r.arrival||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'—'}</td><td>${esc(c?.status||r.childStatus||'—')}</td><td>${c?childAgeLabel(c):'—'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 function openChildrenList(){const button=document.querySelector('nav button[data-tab="children"]');if(button)button.click();}
+function toggleDailyRoomSummary(){const panel=$('dailyRoomSummaryPanel'),button=$('presentKidsShortcut');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));if(opening){renderDailyRoomAttendance();panel.scrollIntoView({behavior:'smooth',block:'start'});}}
+$('presentKidsShortcut').addEventListener('click',toggleDailyRoomSummary);
+$('presentKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDailyRoomSummary();}});
 $('totalKidsShortcut').addEventListener('click',openChildrenList);
 $('totalKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChildrenList();}});
  function openRoomsList(){const button=document.querySelector('nav button[data-tab="attendance"]');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(button)button.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('rooms').classList.remove('hidden');}
