@@ -439,6 +439,11 @@ body.group-landing .home-partner-logo{display:block!important}
 @media(max-width:700px){#mainDashboard .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#mainDashboard .dash-kpi{min-height:78px;padding:10px}#mainDashboard .dash-kpi .dash-icon{width:34px;height:34px;flex-basis:34px;font-size:19px}#mainDashboard .dash-kpi strong{font-size:23px}#mainDashboard .dash-columns{grid-template-columns:1fr;gap:9px}#mainDashboard .dash-bottom{grid-template-columns:1fr;gap:9px}#mainDashboard .dash-card{padding:11px}#mainDashboard .dash-head h2{font-size:18px}}
 @media(max-width:380px){#mainDashboard .dash-kpi{gap:6px;padding:8px}#mainDashboard .dash-kpi strong{font-size:20px}#mainDashboard .dash-kpi span{font-size:11px}}
 
+
+/* ETS 3D page expansion from selected section tile */
+.ets-page-transition{will-change:left,top,width,height,opacity,transform;backface-visibility:hidden}
+.group-workspace{transform-style:preserve-3d;backface-visibility:hidden}
+@media(prefers-reduced-motion:reduce){.ets-page-transition{display:none!important}}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -1078,15 +1083,40 @@ function updateGroupCounts(){
  document.querySelectorAll('[data-group-count="weekly"]').forEach(el=>el.textContent=countUnique(weeklyNames));
  document.querySelectorAll('[data-group-count="natural"]').forEach(el=>el.textContent=countUnique(naturalNames));
 }
-function openGroup(group){
+function openGroup(group,sourceButton){
  document.body.classList.remove('group-landing');
  $('dailyWorkspace').classList.toggle('hidden',group!=='daily');
  $('weeklyWorkspace').classList.toggle('hidden',group!=='weekly');
  $('naturalWorkspace').classList.toggle('hidden',group!=='natural');
  $('monthlyWorkspace').classList.toggle('hidden',group!=='monthly');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
+ const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace'})[group]);
+ if(!workspace||!sourceButton||!sourceButton.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const rect=sourceButton.getBoundingClientRect();
+ const overlay=document.createElement('div');
+ overlay.className='ets-page-transition';
+ overlay.textContent=sourceButton.textContent.trim();
+ Object.assign(overlay.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',zIndex:'99999',display:'flex',alignItems:'center',justifyContent:'center',padding:'12px',boxSizing:'border-box',overflow:'hidden',background:getComputedStyle(sourceButton).backgroundColor,color:getComputedStyle(sourceButton).color,border:'2px solid #5145a8',borderRadius:getComputedStyle(sourceButton).borderRadius||'14px',fontWeight:'800',fontSize:getComputedStyle(sourceButton).fontSize,textAlign:'center',boxShadow:'0 12px 35px rgba(31,48,85,.25)',transformOrigin:'center center',pointerEvents:'none'});
+ document.body.appendChild(overlay);
+ workspace.style.opacity='0';
+ workspace.style.transform='perspective(1000px) translateY(24px) rotateX(-5deg) scale(.97)';
+ workspace.style.transformOrigin='center top';
+ const expand=overlay.animate([
+  {left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:getComputedStyle(sourceButton).borderRadius||'14px',opacity:1,transform:'perspective(1000px) rotateX(0deg)'},
+  {left:'0px',top:'0px',width:window.innerWidth+'px',height:window.innerHeight+'px',borderRadius:'0px',opacity:1,transform:'perspective(1000px) rotateX(0deg)',offset:.78},
+  {left:'0px',top:'0px',width:window.innerWidth+'px',height:window.innerHeight+'px',borderRadius:'0px',opacity:0,transform:'perspective(1000px) rotateX(0deg)'}
+ ],{duration:720,easing:'cubic-bezier(.2,.8,.2,1)'});
+ const reveal=workspace.animate([
+  {opacity:0,transform:'perspective(1000px) translateY(24px) rotateX(-5deg) scale(.97)'},
+  {opacity:1,transform:'perspective(1000px) translateY(0) rotateX(0) scale(1)'}
+ ],{duration:620,delay:180,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});
+ Promise.all([expand.finished,reveal.finished]).catch(()=>{}).finally(()=>{
+  overlay.remove();
+  workspace.style.opacity='';
+  workspace.style.transform='';
+ });
 }
-document.querySelectorAll('.group-tab').forEach(button=>button.addEventListener('click',()=>openGroup(button.dataset.group)));
+document.querySelectorAll('.group-tab').forEach(button=>button.addEventListener('click',()=>openGroup(button.dataset.group,button)));
 document.querySelectorAll('[data-back-groups]').forEach(button=>button.addEventListener('click',showGroupMenu));
 
 function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
