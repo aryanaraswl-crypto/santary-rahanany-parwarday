@@ -547,7 +547,7 @@ body.group-landing .home-partner-logo{display:block!important}
 </div></div>
 
 </section>
-<section id="rooms" class="tab hidden"><div class="panel"><h2>ژوورەکان</h2><div id="roomList" class="stats"></div><div id="roomTeachers"></div></div></section>
+<section id="rooms" class="tab hidden"><div class="panel"><button type="button" id="roomsSummaryBack" class="btn group-back">← گەڕانەوە بۆ پوختە</button><h2>ژوورەکان</h2><div id="roomList" class="stats"></div><div id="roomTeachers"></div></div></section>
 <div id="roomModal" class="room-modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><div class="room-modal-card"><div class="room-modal-head"><h2 id="roomModalTitle">منداڵانی ژوور</h2><button type="button" id="closeRoomModal" class="room-close">داخستن ✕</button></div><p id="roomModalTeacher" class="room-modal-teacher"></p><button type="button" id="editRoomTeacher" class="btn hidden">زیادکردن / گۆڕینی ڕاهێنەر</button><p id="roomModalCount" class="small"></p><ul id="roomModalChildren" class="room-child-list"></ul></div></div>
 <section id="camera" class="tab hidden admin-only">
 <div class="panel"><h2>کامێرای مۆبایل</h2><p class="small">کامێرای پشتەوە بکەرەوە. پەڕەکە دەبێت HTTPS بێت و مۆڵەتی کامێرا بدەیت.</p>
@@ -1030,8 +1030,9 @@ $('presentKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Ente
 $('dailyRoomSummaryBack').addEventListener('click',closeDailyRoomSummary);
 $('totalKidsShortcut').addEventListener('click',openChildrenList);
 $('totalKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChildrenList();}});
- function openRoomsList(){const button=document.querySelector('nav button[data-tab="attendance"]');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(button)button.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('rooms').classList.remove('hidden');}
- $('roomShortcut').addEventListener('click',openRoomsList);
+ function openRoomsList(){document.querySelectorAll("#dailyWorkspace .tab").forEach(x=>x.classList.add("hidden"));$("rooms").classList.remove("hidden");}
+ $("roomsSummaryBack").addEventListener("click",()=>{$("rooms").classList.add("hidden");$("home").classList.remove("hidden");});
+$('roomShortcut').addEventListener('click',openRoomsList);
  $('roomShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoomsList();}});
 async function loadChildPhotos(){
  for(const child of children.filter(c=>c.photoPath)){
