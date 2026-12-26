@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 @media(max-width:500px){#children th,#children td{padding:6px 3px;font-size:10px}#children td select{font-size:10px;padding:4px 1px}#children td .btn{font-size:9px;padding:5px 2px}#children .child-photo{width:27px;height:27px}#reports th,#reports td{padding:5px 2px;font-size:10px}header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}#roomList,#attendanceRoomList{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.room-card{min-height:44px;padding:6px 2px}.room-card span{font-size:10px}}
 
-.group-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 18px;align-items:stretch}
+.group-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 18px;align-items:stretch;position:relative}
 .group-tab{border:1px solid var(--line);border-radius:11px;padding:12px 8px;background:#e8eef5;color:#244b6b;font-weight:bold;cursor:pointer;font-family:inherit;line-height:1.5}
 .group-tab{min-height:76px;padding:12px 6px;font-size:16px;border-radius:13px;box-shadow:0 4px 12px #18324b12;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
 @media(max-width:600px){.group-switcher{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.group-tab{min-height:70px;padding:9px 4px;font-size:14px;border-radius:11px}}
@@ -444,6 +444,12 @@ body.group-landing .home-partner-logo{display:block!important}
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
 
+<div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
+<button type="button" class="group-tab active" data-group="daily">سەردانی ڕۆژانە</button>
+<button type="button" class="group-tab" data-group="weekly">سەردانی هەفتانە</button>
+<button type="button" class="group-tab" data-group="natural">چارەسەری سروشتی</button>
+<button type="button" class="group-tab" data-group="monthly">ڕاپۆڕتی مانگانە</button>
+</div>
 <section id="mainDashboard" aria-label="داشبۆردی سەرەکی">
  <div class="dash-head"><h2>پوختەی دۆخی سەنتەر</h2><span class="dash-date" id="dashToday"></span></div>
  <div class="dash-kpis">
@@ -475,7 +481,7 @@ body.group-landing .home-partner-logo{display:block!important}
 <button type="button" class="group-tab" data-group="monthly">ڕاپۆڕتی مانگانە</button>
 </div>
 <div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.svg" alt="Kurdistan Save the Children Children’s Fund"></div>
-<div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
+<div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
 <nav>
 <button class="active" data-tab="home">پوختە</button>
 <button data-tab="children" class="admin-only">منداڵان</button>
@@ -546,14 +552,14 @@ body.group-landing .home-partner-logo{display:block!important}
 </section>
 <section id="reports" class="tab hidden"><div class="panel"><h2>ڕاپۆرتی هاتن و چوونی ڕۆژانە</h2><label for="reportDate">بەروار</label><input id="reportDate" type="date"><button class="btn primary" id="exportBtn">داگرتنی ڕاپۆرتی Excel</button><div class="tablewrap"><table><thead><tr><th>منداڵ</th><th>ژوور</th><th>کاتی هاتن</th><th>دۆخ</th><th>حاڵەت</th><th>تەمەن</th></tr></thead><tbody id="reportRows"></tbody></table></div><p id="reportEmpty" class="small">هیچ تۆمارێک بۆ ئەم بەروارە نییە.</p></div></section>
 </div>
-<section id="weeklyWorkspace" class="group-workspace hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی سەردانی هەفتانە <span class="group-count" data-group-count="weekly">0</span></span></div>
+<section id="weeklyWorkspace" class="group-workspace hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">سەردانی هەفتانە <span class="group-count" data-group-count="weekly">0</span></span></div>
 <div class="panel"><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
 </section>
 <section id="monthlyWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">ڕاپۆڕتی مانگانە <span class="group-count" data-monthly-count>0</span></span></div>
 <div class="panel"><h2>لیستی یەکتای منداڵانی هەموو بەشەکان</h2><label for="monthlyReportMonth">مانگ</label><input id="monthlyReportMonth" type="month"><p class="small" id="monthlyReportRange"></p><div id="monthlyReportTable"></div><button class="btn primary" type="button" id="exportMonthlyReport">داگرتنی ڕاپۆڕتی مانگانە</button></div></section>
-<section id="naturalWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">گروپی چارەسەری سروشتی <span class="group-count" data-group-count="natural">0</span></span></div>
+<section id="naturalWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ سەرەتا</button><span class="group-current-title">چارەسەری سروشتی <span class="group-count" data-group-count="natural">0</span></span></div>
 <div class="panel"><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
 <div class="panel"><h2>ڕاپۆرتی تایبەتی چارەسەری سروشتی</h2><label for="naturalReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="naturalReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportNaturalReport">داگرتنی ڕاپۆرتی چارەسەری سروشتی</button><div id="naturalReportTable"></div></div>
 </section>
