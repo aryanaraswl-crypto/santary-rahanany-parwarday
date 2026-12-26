@@ -398,11 +398,76 @@ body.group-landing .home-partner-logo{display:block!important}
 /* بچووککردنەوەی دوگمەی سڕینەوەی ناوی ڕاهێنەر لە چارەسەری سروشتی */
 #naturalTrainerGrid .natural-trainer-card button[data-natural-delete]{display:block;width:100%;min-width:0;margin-top:5px;padding:5px 2px;font-size:9px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;border-radius:7px;}
 @media(max-width:600px){#naturalTrainerGrid .natural-trainer-card button[data-natural-delete]{font-size:8px;padding:4px 1px;}}
+
+/* داشبۆردی سەرەکی ETS */
+#mainDashboard{margin:14px 0 20px;direction:rtl}
+#mainDashboard .dash-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#mainDashboard .dash-head h2{margin:0;color:#123d63;font-size:20px}
+#mainDashboard .dash-date{font-size:12px;color:#52677c;background:#edf6ff;border:1px solid #c9def2;border-radius:20px;padding:6px 11px}
+#mainDashboard .dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#mainDashboard .dash-card{min-width:0;background:#fff;border:1px solid #d6e3ef;border-radius:14px;padding:13px;box-shadow:0 3px 12px #18324b0a}
+#mainDashboard .dash-kpi{display:flex;align-items:center;gap:10px;min-height:92px}
+#mainDashboard .dash-kpi .dash-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e5f1ff;font-size:23px}
+#mainDashboard .dash-kpi strong{display:block;font-size:27px;line-height:1.2;color:#123d63}
+#mainDashboard .dash-kpi span{font-size:12px;color:#52677c;font-weight:700}
+#mainDashboard .dash-kpi.present .dash-icon{background:#e4f7eb}#mainDashboard .dash-kpi.present strong{color:#168653}
+#mainDashboard .dash-kpi.absent .dash-icon{background:#fff0f0}#mainDashboard .dash-kpi.absent strong{color:#bd3e3e}
+#mainDashboard .dash-kpi.rate .dash-icon{background:#f0eaff}#mainDashboard .dash-kpi.rate strong{color:#6541a5}
+#mainDashboard .dash-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+#mainDashboard .dash-card h3{font-size:15px;margin:0 0 12px;color:#174a78}
+#mainDashboard .dash-section-row{margin:10px 0}
+#mainDashboard .dash-section-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin-bottom:6px}
+#mainDashboard .dash-track{height:10px;background:#e8eef5;border-radius:20px;overflow:hidden}
+#mainDashboard .dash-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#2489d0,#1769aa)}
+#mainDashboard .dash-fill.green{background:linear-gradient(90deg,#32b76d,#168653)}
+#mainDashboard .dash-fill.purple{background:linear-gradient(90deg,#9871e8,#6541a5)}
+#mainDashboard .dash-trend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;height:142px;padding:8px 2px 0}
+#mainDashboard .dash-day{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+#mainDashboard .dash-bar-wrap{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to top,#f3f7fb 1px,transparent 1px);border-bottom:1px solid #9eb4c8}
+#mainDashboard .dash-bar{width:min(27px,70%);min-height:3px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#4ba4e8,#1769aa)}
+#mainDashboard .dash-day b{font-size:10px;color:#174a78;white-space:nowrap}
+#mainDashboard .dash-day small{font-size:10px;color:#64748b}
+#mainDashboard .dash-bottom{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:12px}
+#mainDashboard .dash-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mainDashboard .dash-action{border:1px solid #9fc5e7;border-radius:10px;background:#eaf4ff;color:#174a78;font-weight:700;padding:10px 7px;cursor:pointer;font-family:inherit;font-size:12px}
+#mainDashboard .dash-alert{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border-radius:9px;margin:7px 0;font-size:12px;line-height:1.6}
+#mainDashboard .dash-alert.warn{background:#fff5df;color:#8b5a00}#mainDashboard .dash-alert.danger{background:#fff0f0;color:#a52d35}#mainDashboard .dash-alert.info{background:#edf6ff;color:#245b86}
+#mainDashboard .dash-insight{font-size:12px;line-height:1.9;padding:7px 0;border-bottom:1px solid #edf1f5}
+#mainDashboard .dash-insight:last-child{border-bottom:0}
+#mainDashboard .dash-insight strong{color:#168653}
+@media(max-width:700px){#mainDashboard .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#mainDashboard .dash-kpi{min-height:78px;padding:10px}#mainDashboard .dash-kpi .dash-icon{width:34px;height:34px;flex-basis:34px;font-size:19px}#mainDashboard .dash-kpi strong{font-size:23px}#mainDashboard .dash-columns{grid-template-columns:1fr;gap:9px}#mainDashboard .dash-bottom{grid-template-columns:1fr;gap:9px}#mainDashboard .dash-card{padding:11px}#mainDashboard .dash-head h2{font-size:18px}}
+@media(max-width:380px){#mainDashboard .dash-kpi{gap:6px;padding:8px}#mainDashboard .dash-kpi strong{font-size:20px}#mainDashboard .dash-kpi span{font-size:11px}}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
 <main>
+
+<section id="mainDashboard" aria-label="داشبۆردی سەرەکی">
+ <div class="dash-head"><h2>پوختەی دۆخی سەنتەر</h2><span class="dash-date" id="dashToday"></span></div>
+ <div class="dash-kpis">
+  <div class="dash-card dash-kpi"><span class="dash-icon">👨‍👩‍👧‍👦</span><div><strong id="dashTotal">0</strong><span>کۆی منداڵانی جیاواز</span></div></div>
+  <div class="dash-card dash-kpi present"><span class="dash-icon">✓</span><div><strong id="dashPresent">0</strong><span>ئامادەبووانی ئەمڕۆ</span></div></div>
+  <div class="dash-card dash-kpi absent"><span class="dash-icon">✕</span><div><strong id="dashAbsent">0</strong><span>نەهاتووانی ئەمڕۆ</span></div></div>
+  <div class="dash-card dash-kpi rate"><span class="dash-icon">◔</span><div><strong id="dashRate">0%</strong><span>ڕێژەی ئامادەبوون</span></div></div>
+ </div>
+ <div class="dash-columns">
+  <div class="dash-card"><h3>ئامادەبوون بەپێی بەشەکان</h3><div id="dashSections"></div></div>
+  <div class="dash-card"><h3>گرافی ئامادەبوونی ئەم هەفتەیە</h3><div id="dashTrend" class="dash-trend"></div></div>
+ </div>
+ <div class="dash-bottom">
+  <div class="dash-card"><h3>دوگمەکانی خێرا</h3><div class="dash-actions">
+   <button class="dash-action" data-dash-target="daily:children">▤ لیستی منداڵان</button>
+   <button class="dash-action" data-dash-target="daily:reports">▦ ڕاپۆرتی ڕۆژانە</button>
+   <button class="dash-action" data-dash-target="weekly:reports">▦ ڕاپۆرتی هەفتانە</button>
+   <button class="dash-action" data-dash-target="monthly:">▥ ڕاپۆڕتی مانگانە</button>
+  </div></div>
+  <div class="dash-card"><h3>ئاگادارکردنەوەکان</h3><div id="dashAlerts"></div></div>
+  <div class="dash-card"><h3>پوختەی بڕیاردان</h3><div id="dashInsights"></div></div>
+ </div>
+</section>
+
 <div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
 <button type="button" class="group-tab active" data-group="daily">گروپی سەردانی ڕۆژانە</button>
 <button type="button" class="group-tab" data-group="weekly">گروپی سەردانی هەفتانە</button>
@@ -677,6 +742,7 @@ function render(){
   }else detail.innerHTML='';
  }
  updateGroupCounts();
+ renderMainDashboard();
  $('totalKids').textContent=children.length;
  $('roomCount').textContent=ROOMS.length;
  const todays=records.filter(r=>r.date===today()&&r.arrival);
@@ -950,6 +1016,54 @@ $('capturePhoto').onclick=()=>{if(!stream){alert('سەرەتا کامێرا بک
 $('savePhotoChild').onclick=async()=>{if(!isAdmin){alert('تەنها بەڕێوەبەری سیستەم دەتوانێت منداڵ زیاد بکات.');return}if(children.length>=MAX_CHILDREN){alert('ژمارەی منداڵان گەیشتە سنووری ١٠٠ منداڵ.');return}const name=$('photoChildName').value.trim(),birthDate=$('photoChildBirthDate').value,gender=$('photoChildGender').value;if(!capturedPhoto){alert('سەرەتا وێنەی منداڵ بگرە.');return}if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(birthDate&&ageInYears(birthDate)===null){alert('بەرواری لەدایکبوون دروست نییە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە؛ لە لیستی منداڵان بپشکنە.');return}if(!authSession){alert('سەرەتا بە هەژماری سەنتەر بچۆ ژوورەوە.');return}const id=Date.now().toString();const image=new Image();image.src=capturedPhoto;await image.decode();const max=640,scale=Math.min(1,max/Math.max(image.width,image.height));const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const compressed=canvas.toDataURL('image/jpeg',.68);try{const response=await fetch('/api/photo',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+authSession.access_token},body:JSON.stringify({childId:id,image:compressed})});if(!response.ok)throw new Error('upload');children.push({id,name,room:$('photoChildRoom').value,birthDate,gender,status:$('photoChildStatus').value.trim(),photoPath:id+'.jpg'});save();$('photoChildName').value='';$('photoChildBirthDate').value='';$('photoChildGender').value='';$('photoChildStatus').value='';capturedPhoto='';$('photoPreview').src='';$('photoPreview').classList.add('hidden');alert('وێنە و ناوی منداڵ بە سەرکەوتوویی لە سێرڤەری هاوبەش هەڵگیران؛ لە هەموو مۆبایلەکاندا دەردەکەون.')}catch(e){alert('وێنەکە نەچووە سێرڤەری هاوبەش. پەیوەندی و هەژماری بپشکنە؛ منداڵەکە زیاد نەکرا.')}}
 $('exportBtn').onclick=()=>{const date=$('reportDate').value;const rows=[['ناوی منداڵ','ژوور','بەروار','کاتی هاتن','کاتی چوون']];records.filter(r=>r.date===date).forEach(r=>{const c=children.find(x=>x.id===r.childId);const name=c?.name||r.childName;if(name){const parts=String(r.date||'').split('-');const displayDate=parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:r.date;rows.push([name,r.room||c?.room||r.childRoom||'',displayDate,r.arrival||'',r.departure||''])}});if(!window.XLSX){alert('کتێبخانەی Excel بار نەبوو؛ ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.');return}const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:28},{wch:22},{wch:16},{wch:16},{wch:16}];ws['!rtl']=true;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ڕاپۆرتی ڕۆژانە');XLSX.writeFile(wb,`attendance-${date}.xlsx`)};
 
+
+
+function renderMainDashboard(){
+ const root=$('mainDashboard');if(!root)return;
+ const uniqueMap=new Map();
+ const addUnique=(name,section)=>{const clean=String(name||'').trim();if(!clean)return;const key=clean.toLocaleLowerCase();if(!uniqueMap.has(key))uniqueMap.set(key,{name:clean,sections:new Set()});uniqueMap.get(key).sections.add(section);};
+ children.forEach(c=>addUnique(c.name,'daily'));
+ weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([key])=>(g.days?.[key]||[]).forEach(item=>{if(item)addUnique(item.name,'weekly')})));
+ naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([key])=>(g[key]||[]).forEach(item=>{if(item)addUnique(item.name,'natural')})));
+ const total=uniqueMap.size;
+ const weekdayKeys=['sun','mon','tue','wed','thu'];
+ const keyToday=weekdayKeys[new Date().getDay()];
+ const sectionData=[
+  {key:'daily',name:'سەردانی ڕۆژانە',total:children.length,present:new Set(records.filter(r=>r.date===today()&&r.arrival).map(r=>String(children.find(c=>String(c.id)===String(r.childId))?.name||r.childName||'').trim().toLocaleLowerCase()).filter(Boolean)).size,cls:'green'},
+  {key:'weekly',name:'سەردانی هەفتانە',total:0,present:0,cls:''},
+  {key:'natural',name:'چارەسەری سروشتی',total:0,present:0,cls:'purple'}
+ ];
+ const namesBySection={weekly:new Set(),natural:new Set()};
+ const presentBySection={weekly:new Set(),natural:new Set()};
+ if(keyToday){
+  weeklyGroups.forEach(g=>(g.days?.[keyToday]||[]).forEach(item=>{if(!item?.name)return;const k=item.name.trim().toLocaleLowerCase();namesBySection.weekly.add(k);if(scheduleAttendance(item,keyToday,false).state==='present')presentBySection.weekly.add(k)}));
+  naturalSchedule.forEach(g=>(g[keyToday]||[]).forEach(item=>{if(!item?.name)return;const k=item.name.trim().toLocaleLowerCase();namesBySection.natural.add(k);if(scheduleAttendance(item,keyToday,true).state==='present')presentBySection.natural.add(k)}));
+ }
+ ['weekly','natural'].forEach(k=>{const row=sectionData.find(x=>x.key===k);row.total=namesBySection[k].size;row.present=presentBySection[k].size;});
+ sectionData[0].present=Math.min(sectionData[0].total,sectionData[0].present);
+ const presentNames=new Set();
+ records.filter(r=>r.date===today()&&r.arrival).forEach(r=>{const c=children.find(x=>String(x.id)===String(r.childId));const n=String(c?.name||r.childName||'').trim();if(n)presentNames.add(n.toLocaleLowerCase())});
+ presentBySection.weekly.forEach(n=>presentNames.add(n));presentBySection.natural.forEach(n=>presentNames.add(n));
+ const present=Math.min(total,presentNames.size),absent=Math.max(0,total-present),rate=total?Math.round(present/total*100):0;
+ $('dashToday').textContent=new Date().toLocaleDateString('ckb-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('dashTotal').textContent=total;$('dashPresent').textContent=present;$('dashAbsent').textContent=absent;$('dashRate').textContent=rate+'%';
+ $('dashSections').innerHTML=sectionData.map(row=>{const pct=row.total?Math.round(row.present/row.total*100):0;return '<div class="dash-section-row"><div class="dash-section-top"><span>'+row.name+'</span><span>'+row.present+' / '+row.total+' ('+pct+'٪)</span></div><div class="dash-track"><div class="dash-fill '+row.cls+'" style="width:'+pct+'%"></div></div></div>'}).join('');
+ const now=new Date(),day=now.getDay(),weekStart=new Date(now);weekStart.setDate(now.getDate()-day);
+ const trendDays=[['sun','یەک'],['mon','دوو'],['tue','سێ'],['wed','چوار'],['thu','پێنج']];
+ $('dashTrend').innerHTML=trendDays.map(([key,label],i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const dayNames=new Set();records.filter(r=>r.date===date&&r.arrival).forEach(r=>{const c=children.find(x=>String(x.id)===String(r.childId));const n=String(c?.name||r.childName||'').trim();if(n)dayNames.add(n.toLocaleLowerCase())});weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([k])=>(g.days?.[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.presentDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([k])=>(g[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.arrivalDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));const count=dayNames.size,pct=total?Math.min(100,Math.round(count/total*100)):0;return '<div class="dash-day"><div class="dash-bar-wrap"><div class="dash-bar" style="height:'+Math.max(3,pct)+'%"></div></div><b>'+pct+'%</b><small>'+label+'</small></div>'}).join('');
+ const approaching=children.filter(c=>{const n=daysUntil14thBirthday(c.birthDate);return n!==null&&n>=0&&n<=10});
+ const incomplete=children.filter(c=>!c.birthDate||!c.gender);
+ const overdueWeekly=keyToday?weeklyGroups.flatMap(g=>(g.days?.[keyToday]||[]).filter(item=>item&&scheduleAttendance(item,keyToday,false).state==='absent')):[];
+ const alertParts=[];
+ if(approaching.length)alertParts.push('<div class="dash-alert danger">🔴 '+approaching.length+' منداڵ لە ماوەی ١٠ ڕۆژدا دەگەنە تەمەنی ١٤ ساڵ.</div>');
+ if(overdueWeekly.length)alertParts.push('<div class="dash-alert warn">⚠️ '+overdueWeekly.length+' تۆماری هەفتانەی ئەمڕۆ وەک نەهات تۆمار کراوە.</div>');
+ if(incomplete.length)alertParts.push('<div class="dash-alert info">ℹ️ '+incomplete.length+' منداڵ زانیاریی تەواویان نییە (بەرواری لەدایکبوون یان ڕەگەز).</div>');
+ $('dashAlerts').innerHTML=alertParts.join('')||'<p class="small">هیچ ئاگادارکردنەوەیەکی گرنگ نییە.</p>';
+ const lowest=[...sectionData].filter(x=>x.total>0).sort((a,b)=>(a.present/a.total)-(b.present/b.total))[0];
+ const highest=[...sectionData].filter(x=>x.total>0).sort((a,b)=>(b.present/b.total)-(a.present/a.total))[0];
+ $('dashInsights').innerHTML='<div class="dash-insight">ڕێژەی گشتی ئامادەبوون: <strong>'+rate+'٪</strong></div>'+(lowest?'<div class="dash-insight">پێویستترین بەش بۆ سەرنج: <strong>'+lowest.name+'</strong></div>':'')+(highest?'<div class="dash-insight">باشترین ئامادەبوون: <strong>'+highest.name+'</strong></div>':'')+'<div class="dash-insight">ژمارەی ئاگادارکردنەوەکان: <strong>'+(approaching.length+incomplete.length+overdueWeekly.length)+'</strong></div>';
+}
+document.querySelectorAll('[data-dash-target]').forEach(button=>button.addEventListener('click',()=>{const [group,tab]=button.dataset.dashTarget.split(':');openGroup(group);if(tab){const target=document.querySelector('#'+(group==='daily'?'dailyWorkspace':group==='weekly'?'weeklyWorkspace':'naturalWorkspace')+' nav button[data-tab="'+tab+'"]');if(target)target.click();}}));
 
 function showGroupMenu(){
  document.body.classList.add('group-landing');
