@@ -465,7 +465,11 @@ body.group-landing .home-partner-logo{display:block!important}
 /* لیستی ئامادەبوونی ڕۆژانە لە پوختەوە بە کلیک پیشان بدرێت */
 #dailyWorkspace #home .daily-present-shortcut{cursor:pointer}
 #dailyWorkspace #home .daily-present-shortcut:focus-visible{outline:3px solid #168653;outline-offset:3px}
-#dailyWorkspace #home #dailyRoomSummaryPanel{margin-top:12px;scroll-margin-top:16px}
+#dailyWorkspace #home #dailyRoomSummaryPanel{position:fixed;inset:0;z-index:1200;margin:0;padding:18px 14px calc(24px + env(safe-area-inset-bottom));background:var(--page-bg,#f4f7fb);overflow-y:auto;overscroll-behavior:contain;border-radius:0;transform:translateX(105%);opacity:.92;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .3s ease;visibility:hidden}
+#dailyWorkspace #home #dailyRoomSummaryPanel.daily-room-page-open{transform:translateX(0);opacity:1;visibility:visible}
+#dailyWorkspace #home #dailyRoomSummaryPanel .daily-room-page-back{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:11px 16px;border:1px solid #5145a8;border-radius:12px;background:#fff;color:#30266f;font-weight:700;cursor:pointer}
+#dailyWorkspace #home #dailyRoomSummaryPanel h2{margin-top:4px}
+@media(prefers-reduced-motion:reduce){#dailyWorkspace #home #dailyRoomSummaryPanel{transition:none}}
 
 </style>
 </head>
@@ -515,7 +519,7 @@ body.group-landing .home-partner-logo{display:block!important}
 <div class="stat daily-summary-kpi daily-absent"><span class="daily-stat-icon" aria-hidden="true">❌</span><div class="daily-stat-copy"><b id="absentKids">0</b><span>نەهاتوو</span></div></div>
 <div class="stat daily-summary-kpi room-summary-shortcut total-kids-shortcut" id="roomShortcut" role="button" tabindex="0" aria-label="بینینی ناوی هەموو ژوورەکان"><span class="daily-stat-icon" aria-hidden="true">🏫</span><div class="daily-stat-copy"><b id="roomCount">11</b><span>ژمارەی ژوورەکان</span></div></div>
 </div></div>
-<div id="dailyRoomSummaryPanel" class="panel daily-room-attendance-panel hidden"><h2>لیستی منداڵانی هەموو ژوورەکان</h2><p class="small">ناوی منداڵان بەپێی بەرواری هەڵبژێردراو ڕەنگیان دەگۆڕێت؛ سوور واتە هێشتا هاتنی تۆمار نەکراوە و سەوز واتە هاتنی تۆمار کراوە.</p><div id="dailyRoomAttendanceList" class="daily-room-attendance-grid"></div></div>
+<div id="dailyRoomSummaryPanel" class="panel daily-room-attendance-panel hidden" aria-hidden="true"><button type="button" class="daily-room-page-back" id="dailyRoomSummaryBack">← گەڕانەوە</button><h2>لیستی منداڵانی هەموو ژوورەکان</h2><p class="small">ناوی منداڵان بەپێی بەرواری هەڵبژێردراو ڕەنگیان دەگۆڕێت؛ سوور واتە هێشتا هاتنی تۆمار نەکراوە و سەوز واتە هاتنی تۆمار کراوە.</p><div id="dailyRoomAttendanceList" class="daily-room-attendance-grid"></div></div>
 <div class="panel notification-panel"><h2>ئاگادارکردنەوەی تەمەنی ١٤ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
 <section id="children" class="tab hidden">
@@ -1017,9 +1021,12 @@ $('exportNaturalReport').addEventListener('click',()=>{const date=$('naturalRepo
 function renderReports(){const date=$('reportDate').value,list=sortRecordsByRoom(records.filter(r=>r.date===date));const rows=list.map(r=>{const c=children.find(x=>x.id===r.childId);const name=c?.name||r.childName||'';const shortName=String(name).trim().split(/\\s+/).slice(0,2).join(' ');return name?`<tr><td>${esc(shortName)}</td><td>${esc(r.room||c?.room||r.childRoom||'—')}</td><td>${r.arrival||'—'}</td><td class="good">${r.departure?'چووەوە':r.arrival?'ئامادەیە':'—'}</td><td>${esc(c?.status||r.childStatus||'—')}</td><td>${c?childAgeLabel(c):'—'}</td></tr>`:''}).filter(Boolean);$('reportRows').innerHTML=rows.join('');$('reportEmpty').classList.toggle('hidden',rows.length>0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
 function openChildrenList(){const button=document.querySelector('nav button[data-tab="children"]');if(button)button.click();}
-function toggleDailyRoomSummary(){const panel=$('dailyRoomSummaryPanel'),button=$('presentKidsShortcut');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));if(opening){renderAttendance();panel.scrollIntoView({behavior:'smooth',block:'start'});}}
+function openDailyRoomSummary(){const panel=$('dailyRoomSummaryPanel'),button=$('presentKidsShortcut');panel.classList.remove('hidden');panel.setAttribute('aria-hidden','false');button.setAttribute('aria-expanded','true');renderAttendance();requestAnimationFrame(()=>panel.classList.add('daily-room-page-open'));document.body.style.overflow='hidden';}
+function closeDailyRoomSummary(){const panel=$('dailyRoomSummaryPanel'),button=$('presentKidsShortcut');panel.classList.remove('daily-room-page-open');panel.setAttribute('aria-hidden','true');button.setAttribute('aria-expanded','false');document.body.style.overflow='';setTimeout(()=>{if(!panel.classList.contains('daily-room-page-open'))panel.classList.add('hidden');},430);}
+function toggleDailyRoomSummary(){const panel=$('dailyRoomSummaryPanel');if(panel.classList.contains('hidden'))openDailyRoomSummary();else closeDailyRoomSummary();}
 $('presentKidsShortcut').addEventListener('click',toggleDailyRoomSummary);
 $('presentKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDailyRoomSummary();}});
+$('dailyRoomSummaryBack').addEventListener('click',closeDailyRoomSummary);
 $('totalKidsShortcut').addEventListener('click',openChildrenList);
 $('totalKidsShortcut').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openChildrenList();}});
  function openRoomsList(){const button=document.querySelector('nav button[data-tab="attendance"]');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(button)button.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('rooms').classList.remove('hidden');}
