@@ -444,6 +444,23 @@ body.group-landing .home-partner-logo{display:block!important}
 .ets-page-transition{will-change:left,top,width,height,opacity,transform;backface-visibility:hidden}
 .group-workspace{transform-style:preserve-3d;backface-visibility:hidden}
 @media(prefers-reduced-motion:reduce){.ets-page-transition{display:none!important}}
+
+/* پوختەی ئەمڕۆی سەردانی ڕۆژانە بە دیزاینی کارتی داشبۆرد و ئیمۆجی */
+#dailyWorkspace #home .daily-summary-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#dailyWorkspace #home .daily-summary-kpi{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-width:0;min-height:82px;padding:12px;background:#fff;border:1px solid #d6e3ef;border-radius:14px;box-shadow:0 3px 12px #18324b0a;text-align:right;transition:transform .18s,box-shadow .18s}
+#dailyWorkspace #home .daily-stat-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#e5f1ff;font-size:22px}
+#dailyWorkspace #home .daily-stat-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy b{display:block;font-size:25px;line-height:1.15;color:#123d63}
+#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy span{font-size:12px;line-height:1.45;color:#52677c;font-weight:700}
+#dailyWorkspace #home .daily-summary-kpi.daily-present .daily-stat-icon{background:#e4f7eb}
+#dailyWorkspace #home .daily-summary-kpi.daily-present .daily-stat-copy b{color:#168653}
+#dailyWorkspace #home .daily-summary-kpi.daily-absent .daily-stat-icon{background:#fff0f0}
+#dailyWorkspace #home .daily-summary-kpi.daily-absent .daily-stat-copy b{color:#bd3e3e}
+#dailyWorkspace #home .daily-summary-kpi.room-summary-shortcut .daily-stat-icon{background:#eeeaff}
+#dailyWorkspace #home .daily-summary-kpi:active{transform:translateY(1px)}
+@media(max-width:700px){#dailyWorkspace #home .daily-summary-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#dailyWorkspace #home .daily-summary-kpi{min-height:76px;padding:10px;gap:8px}#dailyWorkspace #home .daily-stat-icon{width:35px;height:35px;flex-basis:35px;font-size:19px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy b{font-size:22px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy span{font-size:11px}}
+@media(max-width:360px){#dailyWorkspace #home .daily-summary-kpi{gap:6px;padding:8px}#dailyWorkspace #home .daily-stat-icon{width:31px;height:31px;flex-basis:31px;font-size:17px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy b{font-size:20px}#dailyWorkspace #home .daily-summary-kpi .daily-stat-copy span{font-size:10px}}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -486,11 +503,11 @@ body.group-landing .home-partner-logo{display:block!important}
 
 </nav>
 <section id="home" class="tab">
-<div class="panel"><h2>پوختەی ئەمڕۆ</h2><div class="stats">
-<div class="stat total-kids-shortcut" id="totalKidsShortcut" role="button" tabindex="0" aria-label="بینینی لیستی هەموو منداڵان"><b id="totalKids">0</b><span>کۆی منداڵان</span></div>
-<div class="stat"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div>
-<div class="stat"><b id="absentKids">0</b><span>نەهاتوو</span></div>
-<div class="stat total-kids-shortcut room-summary-shortcut" id="roomShortcut" role="button" tabindex="0" aria-label="بینینی ناوی هەموو ژوورەکان"><b id="roomCount">11</b><span>ژمارەی ژوورەکان</span></div>
+<div class="panel"><h2>پوختەی ئەمڕۆ</h2><div class="stats daily-summary-stats">
+<div class="stat daily-summary-kpi total-kids-shortcut" id="totalKidsShortcut" role="button" tabindex="0" aria-label="بینینی لیستی هەموو منداڵان"><span class="daily-stat-icon" aria-hidden="true">👧👦</span><div class="daily-stat-copy"><b id="totalKids">0</b><span>کۆی منداڵان</span></div></div>
+<div class="stat daily-summary-kpi daily-present"><span class="daily-stat-icon" aria-hidden="true">✅</span><div class="daily-stat-copy"><b id="presentKids">0</b><span>ئامادەی ئەمڕۆ</span></div></div>
+<div class="stat daily-summary-kpi daily-absent"><span class="daily-stat-icon" aria-hidden="true">❌</span><div class="daily-stat-copy"><b id="absentKids">0</b><span>نەهاتوو</span></div></div>
+<div class="stat daily-summary-kpi room-summary-shortcut total-kids-shortcut" id="roomShortcut" role="button" tabindex="0" aria-label="بینینی ناوی هەموو ژوورەکان"><span class="daily-stat-icon" aria-hidden="true">🏫</span><div class="daily-stat-copy"><b id="roomCount">11</b><span>ژمارەی ژوورەکان</span></div></div>
 </div></div>
 <div class="panel notification-panel"><h2>ئاگادارکردنەوەی تەمەنی ١٤ ساڵ</h2><p class="small">بۆ وەرگرتنی ئاگادارکردنەوە لە هەموو مۆبایلێک، جارێک لەم مۆبایلەدا مۆڵەتی نۆتیفیکەیشن بدە.</p><button class="btn primary" id="enableNotifications" type="button">چالاککردنی نۆتیفیکەیشن</button><p id="notificationStatus" class="small" aria-live="polite">نۆتیفیکەیشن بۆ ئەم مۆبایلە هێشتا چالاک نەکراوە.</p></div><div class="panel"><h2>تێبینی گرنگ</h2><p class="small">زانیارییەکان لە داتابەیسی هاوبەشی ئۆنلاین هەڵدەگیرێن کاتێک پەیوەندی چالاک بێت. کامێرا بۆ وێنەگرتنە؛ ناسینەوەی خۆکاری ڕووخسار لەم وەشانەدا چالاک نییە.</p></div>
 </section>
