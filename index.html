@@ -956,7 +956,6 @@ function renderAttendanceRoomPicker(){
   $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   renderAttendanceChildren();
  }
-}
 function renderAttendanceChildren(){
  const room=$('attendanceRoomList').dataset.selectedRoom||'',date=$('attDate').value||today();
  const list=children.filter(c=>c.room===room).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
