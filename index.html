@@ -942,6 +942,7 @@ function renderAttendanceRoomPicker(){
  $('attendanceRoomList').dataset.selectedRoom=selected;
  const childPanel=$('attendanceChildPanel');
  childPanel.classList.toggle('hidden',!selected);
+ childPanel.classList.toggle('attendance-room-fullscreen',!!selected);
  $('attendanceRoomList').classList.toggle('hidden',!!selected);
  const attendanceCard=$('attendance').querySelector(':scope > .panel');
  if(attendanceCard)attendanceCard.classList.toggle('attendance-room-active',!!selected);
