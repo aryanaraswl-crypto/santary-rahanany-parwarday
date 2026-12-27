@@ -422,6 +422,7 @@ body.group-landing .home-partner-logo{display:block!important}
 #mainDashboard .dash-kpi.rate .dash-icon{background:#f0eaff}#mainDashboard .dash-kpi.rate strong{color:#6541a5}
 #mainDashboard .dash-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 #mainDashboard .dash-card h3{font-size:15px;margin:0 0 12px;color:#174a78}
+#mainDashboard .dash-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.dash-section-heading h3{margin:0!important}.dash-section-date{font-size:11px;font-weight:700;color:#52677c;background:#edf6ff;border:1px solid #c9def2;border-radius:18px;padding:5px 9px;white-space:nowrap}
 #mainDashboard .dash-section-row{margin:10px 0}
 #mainDashboard .dash-section-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;margin-bottom:6px}
 #mainDashboard .dash-track{height:10px;background:#e8eef5;border-radius:20px;overflow:hidden}
@@ -520,7 +521,7 @@ body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
   <div class="dash-card dash-kpi rate"><span class="dash-icon">◔</span><div><strong id="dashRate">0%</strong><span>ڕێژەی ئامادەبوون</span></div></div>
  </div>
  <div class="dash-columns">
-  <div class="dash-card"><h3>ئامادەبوون بەپێی بەشەکان</h3><div id="dashSections"></div></div>
+  <div class="dash-card"><div class="dash-section-heading"><h3>ئامادەبوون بەپێی گروپەکان</h3><span id="dashSectionDate" class="dash-section-date"></span></div><div id="dashSections"></div></div>
   <div class="dash-card"><h3>گرافی ئامادەبوونی ئەم هەفتەیە</h3><div id="dashTrend" class="dash-trend"></div></div>
  </div>
  <div class="dash-bottom">
@@ -1160,6 +1161,7 @@ function renderMainDashboard(){
  const rate=total?Math.round(present/total*100):0;
  const monthName=now.toLocaleDateString('ckb-IQ',{month:'long',year:'numeric'});
  $('dashToday').textContent='ئاماری مانگی '+monthName+' (١ تا '+new Date(now.getFullYear(),now.getMonth()+1,0).getDate()+'ی مانگ)';
+ $('dashSectionDate').textContent=now.toLocaleDateString('ckb-IQ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  $('dashTotal').textContent=total;$('dashPresent').textContent=present;$('dashAbsent').textContent=absent;$('dashRate').textContent=rate+'%';
  const weekdayKeys=['sun','mon','tue','wed','thu'];
  const keyToday=weekdayKeys[now.getDay()];
