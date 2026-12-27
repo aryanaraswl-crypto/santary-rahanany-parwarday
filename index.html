@@ -942,7 +942,15 @@ function renderAttendanceRoomPicker(){
  $('attendanceRoomList').dataset.selectedRoom=selected;
  $('attendanceChildPanel').classList.toggle('hidden',!selected);
  $('attendanceRoomList').classList.toggle('hidden',!!selected);
+ const attendanceCard=$('attendance').querySelector(':scope > .panel');
+ if(attendanceCard)attendanceCard.classList.toggle('attendance-room-active',!!selected);
+ const childPanel=$('attendanceChildPanel');
+ childPanel.classList.toggle('attendance-room-fullscreen',!!selected);
  if(selected){
+  const headerRect=document.querySelector('header')?.getBoundingClientRect();
+  const top=Math.max(0,Math.round(headerRect?.bottom||0));
+  document.documentElement.style.setProperty('--attendance-room-top',top+'px');
+ }
   $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
   const roomChildren=children.filter(c=>c.room===selected).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
   $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
@@ -968,7 +976,7 @@ $('attendanceRoomList').addEventListener('click',e=>{
 });
 $('attendanceChildPanel').addEventListener('click',e=>{
  const back=e.target.closest('#attendanceRoomBack');
- if(back){$('attendanceRoomList').dataset.selectedRoom='';renderAttendanceRoomPicker();return;}
+ if(back){$('attendanceRoomList').dataset.selectedRoom='';$('attendanceChildPanel').classList.remove('attendance-room-fullscreen');$('attendance').querySelector(':scope > .panel')?.classList.remove('attendance-room-active');renderAttendanceRoomPicker();return;}
  const arrive=e.target.closest('[data-attendance-checkin]');
  if(arrive){const id=arrive.dataset.attendanceCheckin;$('attChild').value=id;mark('arrival');renderAttendanceChildren();return;}
  const clear=e.target.closest('[data-attendance-clear]');
@@ -1330,4 +1338,21 @@ if ('serviceWorker' in navigator) {
 #children th:nth-child(2),#children td:nth-child(2){white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:9px!important}
 #children .child-name-actions{min-width:0!important;overflow:hidden!important}
 #children .child-name-actions>span{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:9px!important}
+
+/* پەڕەی ژووری هاتن و چوون: پڕکردنەوەی تەواوی شاشە لە ژێر هێدەری شین */
+#attendance>.panel.attendance-room-active>:not(#attendanceChildPanel){display:none!important}
+#attendanceChildPanel.attendance-room-fullscreen{
+ position:fixed!important;top:var(--attendance-room-top,0px)!important;left:0!important;right:0!important;bottom:0!important;
+ width:100vw!important;height:calc(100dvh - var(--attendance-room-top,0px))!important;max-height:none!important;
+ margin:0!important;padding:14px 12px calc(22px + env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;z-index:1300!important;
+ border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;
+ box-shadow:0 -8px 28px #10233718!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head{position:sticky;top:-14px;z-index:2;padding:4px 0 10px;background:rgba(190,222,248,.96);backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:no-preference){
+ #attendanceChildPanel.attendance-room-fullscreen{animation:attendanceRoomExpand .42s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes attendanceRoomExpand{from{opacity:.5;transform:perspective(1100px) translateZ(-100px) scale(.96)}to{opacity:1;transform:perspective(1100px) translateZ(0) scale(1)}}
+}
+
 </style>
