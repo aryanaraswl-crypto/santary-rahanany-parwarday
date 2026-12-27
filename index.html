@@ -1180,7 +1180,7 @@ function renderMainDashboard(){
  sectionData[0].present=Math.min(sectionData[0].total,sectionData[0].present);
  $('dashSections').innerHTML=sectionData.map(row=>{const pct=row.total?Math.round(row.present/row.total*100):0;return '<div class="dash-section-row"><div class="dash-section-top"><span>'+row.name+'</span><span>'+row.present+' / '+row.total+' ('+pct+'٪)</span></div><div class="dash-track"><div class="dash-fill '+row.cls+'" style="width:'+pct+'%"></div></div></div>'}).join('');
  const day=now.getDay(),weekStart=new Date(now);weekStart.setDate(now.getDate()-day);
- const trendDays=[['sun','یەک'],['mon','دوو'],['tue','سێ'],['wed','چوار'],['thu','پێنج']];
+ const trendDays=[['sun','یەکشەمە'],['mon','دووشەمە'],['tue','سێشەمە'],['wed','چوارشەمە'],['thu','پێنجشەمە']];
  const trendData=trendDays.map(([key,label],i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const daily=new Set(),weekly=new Set(),natural=new Set();
   records.filter(r=>r.date===date&&r.arrival).forEach(r=>{const child=children.find(x=>String(x.id)===String(r.childId));const n=String(child?.name||r.childName||'').trim().toLocaleLowerCase();if(n)daily.add(n)});
   weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([k])=>(g.days?.[k]||[]).forEach(item=>{if(item?.name&&((item.attendanceHistory||[]).some(x=>x.date===date)||item.presentDate===date)){weekly.add(String(item.name).trim().toLocaleLowerCase())}})));
