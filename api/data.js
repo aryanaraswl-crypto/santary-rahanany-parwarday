@@ -115,6 +115,11 @@ export default async function handler(req, res) {
             return res.status(403).json({error:'Only the administrator can change natural therapy child lists.'});
           for(let j=0;j<existing[i][key].length;j++) {
             const before=existing[i][key][j], after=submitted[i][key][j];
+            // Empty schedule slots are valid and must not break attendance sync.
+            if(before===null || after===null) {
+              if(before!==after) return res.status(403).json({error:'Only the administrator can change natural therapy child lists.'});
+              continue;
+            }
             if(after.name!==before.name || (before.arrival && after.arrival!==before.arrival) || (after.arrival!=='' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(after.arrival)))
               return res.status(403).json({error:'Staff can only record natural therapy arrival times.'});
           }
