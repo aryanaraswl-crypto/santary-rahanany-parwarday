@@ -1206,26 +1206,27 @@ document.querySelectorAll('[data-dash-target]').forEach(button=>button.addEventL
 
 function showGroupMenu(sourceButton){
  const dashboard=$('mainDashboard');
- const activeWorkspace=document.querySelector('.group-workspace:not(.hidden),#dailyWorkspace:not(.hidden)');
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const rect=sourceButton?.getBoundingClientRect();
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.body.classList.add('group-landing');
  $('dailyWorkspace').classList.add('hidden');
  $('weeklyWorkspace').classList.add('hidden');
  $('naturalWorkspace').classList.add('hidden');
  $('monthlyWorkspace').classList.add('hidden');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.remove('active'));
- if(!dashboard||!rect||!dashboard.animate||reduced)return;
- const box=dashboard.getBoundingClientRect();
- const originX=Math.max(0,Math.min(box.width,rect.left+rect.width/2-box.left));
- const originY=Math.max(0,Math.min(box.height,rect.top+rect.height/2-box.top));
- dashboard.style.transformOrigin=originX+'px '+originY+'px';
- const entrance=dashboard.animate([
-  {opacity:0,transform:'perspective(1200px) translateZ(-650px) scale(.18) rotateX(-8deg)',filter:'blur(7px)'},
-  {opacity:1,transform:'perspective(1200px) translateZ(35px) scale(1.025) rotateX(0deg)',filter:'blur(0px)',offset:.78},
-  {opacity:1,transform:'perspective(1200px) translateZ(0) scale(1) rotateX(0deg)',filter:'blur(0px)'}
- ],{duration:850,easing:'cubic-bezier(.16,.82,.22,1)'});
- entrance.finished.catch(()=>{}).finally(()=>{dashboard.style.transformOrigin='';});
+ if(!dashboard||!dashboard.animate||reduced)return;
+ requestAnimationFrame(()=>{
+  const box=dashboard.getBoundingClientRect();
+  const originX=rect?Math.max(0,Math.min(box.width,rect.left+rect.width/2-box.left)):box.width/2;
+  const originY=rect?Math.max(0,Math.min(box.height,rect.top+rect.height/2-box.top)):box.height/2;
+  dashboard.style.transformOrigin=originX+'px '+originY+'px';
+  const entrance=dashboard.animate([
+   {opacity:0,transform:'perspective(1200px) translateZ(-420px) scale(.42) rotateX(-5deg)',filter:'blur(4px)'},
+   {opacity:1,transform:'perspective(1200px) translateZ(18px) scale(1.015) rotateX(0deg)',filter:'blur(0px)',offset:.82},
+   {opacity:1,transform:'perspective(1200px) translateZ(0) scale(1) rotateX(0deg)',filter:'blur(0px)'}
+  ],{duration:620,easing:'cubic-bezier(.2,.72,.25,1)'});
+  entrance.finished.catch(()=>{}).finally(()=>{dashboard.style.transformOrigin='';});
+ });
 }
 function updateGroupCounts(){
  const countUnique=items=>new Set(items.map(item=>String(item?.name||'').trim().toLocaleLowerCase()).filter(Boolean)).size;
