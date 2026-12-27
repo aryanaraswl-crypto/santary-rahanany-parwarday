@@ -566,7 +566,6 @@ body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
 <p class="small">سەرەتا ژوورەکە هەڵبژێرە، پاشان ناوی منداڵ دیاری بکە.</p>
 <h3 style="font-size:15px;margin:12px 0">١) ژوور هەڵبژێرە</h3><div id="attendanceRoomList" class="stats"></div>
 <div id="attendanceChildPanel" class="hidden" style="margin-top:16px">
-<h3 id="attendanceSelectedRoom" style="font-size:15px;margin:0 0 10px"></h3>
 <div class="attendance-room-page-head"><button type="button" class="attendance-room-back" id="attendanceRoomBack">← گەڕانەوە بۆ ژوورەکان</button><h3 id="attendanceSelectedRoom" style="font-size:16px;margin:8px 0 12px"></h3></div><div class="attendance-date-row"><label for="attDate">بەروار</label><input id="attDate" type="date"></div><div id="attendanceChildrenList" class="attendance-children-list"></div><div class="hidden"><select id="attChild"></select><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button></div>
  <button class="btn danger admin-only hidden" id="clearArrivalBtn" type="button">سڕینەوەی هات</button>
 </div></div>
@@ -1353,6 +1352,7 @@ if ('serviceWorker' in navigator) {
 /* پەڕەی ژووری هاتن و چوون: پڕکردنەوەی تەواوی شاشە لە ژێر هێدەری شین */
 #attendance>.panel.attendance-room-active>:not(#attendanceChildPanel){display:none!important}
 #attendanceChildPanel.attendance-room-fullscreen{
+ margin-top:0!important;
  position:fixed!important;top:var(--attendance-room-top,0px)!important;left:0!important;right:0!important;bottom:0!important;
  width:100vw!important;height:calc(100dvh - var(--attendance-room-top,0px))!important;max-height:none!important;
  margin:0!important;padding:14px 12px calc(22px + env(safe-area-inset-bottom))!important;
