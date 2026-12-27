@@ -936,6 +936,9 @@ $('childEditForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin)
 
 $('childForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin){alert('تەنها بەڕێوەبەری سیستەم دەتوانێت منداڵ زیاد بکات.');return}if(children.length>=MAX_CHILDREN){alert('ژمارەی منداڵان گەیشتە سنووری ١٠٠ منداڵ.');return}const name=$('childName').value.trim(),birthDate=$('childBirthDate').value,gender=$('childGender').value;if(!name){alert('تکایە ناوی منداڵ بنووسە.');return}if(birthDate&&ageInYears(birthDate)===null){alert('بەرواری لەدایکبوون دروست نییە.');return}if(children.some(c=>c.name.trim()===name)){alert('ئەم ناوە پێشتر تۆمار کراوە.');return}children.push({id:Date.now().toString(),name,room:$('childRoom').value,birthDate,gender,status:$('childStatus').value.trim()});e.target.reset();save();alert('منداڵەکە زیاد کرا.')});
 function renderAttendanceRoomPicker(){
+ const attendanceSection=$('attendance');
+ const selectedNow=$('attendanceRoomList').dataset.selectedRoom||'';
+ attendanceSection.classList.toggle('attendance-room-has-selection',!!selectedNow);
  const selected=$('attendanceRoomList').dataset.selectedRoom||'';
  $('attendanceRoomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card ${selected===room?'active':''}" data-attendance-room="${esc(room)}"><span>${esc(room)}</span></button>`).join('');
  $('attendanceRoomList').dataset.selectedRoom=selected;
@@ -1353,6 +1356,18 @@ if ('serviceWorker' in navigator) {
 #attendance>.panel.attendance-room-active>:not(#attendanceChildPanel){display:none!important}
 /* The room child panel is moved to body while open, so hide its original room-picker card entirely. */
 #attendance>.panel.attendance-room-active{display:none!important}
+/* Keep only the selected room's child list visible; suppress the entire old attendance page layer. */
+#attendance.attendance-room-has-selection>.daily-room-page-back,
+#attendance.attendance-room-has-selection>.panel{display:none!important}
+body>#attendanceChildPanel.attendance-room-fullscreen{
+ display:block!important;visibility:visible!important;
+ background:#e3effb!important;opacity:1!important;
+}
+body>#attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head,
+body>#attendanceChildPanel.attendance-room-fullscreen .attendance-date-row,
+body>#attendanceChildPanel.attendance-room-fullscreen .attendance-children-list{
+ position:relative;z-index:1;
+}
 #attendanceChildPanel.attendance-room-fullscreen{
  margin-top:0!important;
  position:fixed!important;top:var(--attendance-room-top,0px)!important;left:0!important;right:0!important;bottom:0!important;
