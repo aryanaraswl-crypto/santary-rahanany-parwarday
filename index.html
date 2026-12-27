@@ -432,7 +432,7 @@ body.group-landing .home-partner-logo{display:block!important}
 #mainDashboard .dash-trend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;height:142px;padding:8px 2px 0}
 #mainDashboard .dash-day{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
 #mainDashboard .dash-bar-wrap{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to top,#f3f7fb 1px,transparent 1px);border-bottom:1px solid #9eb4c8}
-#mainDashboard .dash-bar{width:min(27px,70%);min-height:3px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#4ba4e8,#1769aa)}
+#mainDashboard .dash-bar{width:min(30px,76%);min-height:0;border-radius:7px 7px 0 0;display:flex;flex-direction:column-reverse;overflow:hidden;background:transparent}#mainDashboard .dash-bar span{display:block;flex:0 0 auto;width:100%}#mainDashboard .dash-bar .daily{background:linear-gradient(90deg,#32b76d,#168653)}#mainDashboard .dash-bar .weekly{background:linear-gradient(90deg,#4ba4e8,#1769aa)}#mainDashboard .dash-bar .natural{background:linear-gradient(90deg,#9871e8,#6541a5)}#mainDashboard .dash-trend-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:9px;font-size:10px;color:#52677c}#mainDashboard .dash-trend-legend span{display:inline-flex;align-items:center;gap:5px}#mainDashboard .dash-trend-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}#mainDashboard .dash-trend-legend .daily{background:#168653}#mainDashboard .dash-trend-legend .weekly{background:#1769aa}#mainDashboard .dash-trend-legend .natural{background:#6541a5}
 #mainDashboard .dash-day b{font-size:10px;color:#174a78;white-space:nowrap}
 #mainDashboard .dash-day small{font-size:10px;color:#64748b}
 #mainDashboard .dash-bottom{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:12px}
@@ -522,7 +522,7 @@ body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
  </div>
  <div class="dash-columns">
   <div class="dash-card"><div class="dash-section-heading"><h3>ئامادەبوون بەپێی گروپەکان</h3><span id="dashSectionDate" class="dash-section-date"></span></div><div id="dashSections"></div></div>
-  <div class="dash-card"><h3>گرافی ئامادەبوونی ئەم هەفتەیە</h3><div id="dashTrend" class="dash-trend"></div></div>
+  <div class="dash-card"><h3>گرافیکی ئامادەبوونی ئەم هەفتەیە</h3><div id="dashTrend" class="dash-trend"></div><div id="dashTrendLegend" class="dash-trend-legend"></div></div>
  </div>
  <div class="dash-bottom">
   <div class="dash-card"><h3>ئاگادارکردنەوەکان</h3><div id="dashAlerts"></div></div>
@@ -1181,7 +1181,15 @@ function renderMainDashboard(){
  $('dashSections').innerHTML=sectionData.map(row=>{const pct=row.total?Math.round(row.present/row.total*100):0;return '<div class="dash-section-row"><div class="dash-section-top"><span>'+row.name+'</span><span>'+row.present+' / '+row.total+' ('+pct+'٪)</span></div><div class="dash-track"><div class="dash-fill '+row.cls+'" style="width:'+pct+'%"></div></div></div>'}).join('');
  const day=now.getDay(),weekStart=new Date(now);weekStart.setDate(now.getDate()-day);
  const trendDays=[['sun','یەک'],['mon','دوو'],['tue','سێ'],['wed','چوار'],['thu','پێنج']];
- $('dashTrend').innerHTML=trendDays.map(([key,label],i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const dayNames=new Set();records.filter(r=>r.date===date&&r.arrival).forEach(r=>{const c=children.find(x=>String(x.id)===String(r.childId));const n=String(c?.name||r.childName||'').trim();if(n)dayNames.add(n.toLocaleLowerCase())});weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([k])=>(g.days?.[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.presentDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([k])=>(g[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.arrivalDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));const count=dayNames.size,pct=total?Math.min(100,Math.round(count/total*100)):0;return '<div class="dash-day"><div class="dash-bar-wrap"><div class="dash-bar" style="height:'+Math.max(3,pct)+'%"></div></div><b>'+pct+'%</b><small>'+label+'</small></div>'}).join('');
+ const trendData=trendDays.map(([key,label],i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const daily=new Set(),weekly=new Set(),natural=new Set();
+  records.filter(r=>r.date===date&&r.arrival).forEach(r=>{const child=children.find(x=>String(x.id)===String(r.childId));const n=String(child?.name||r.childName||'').trim().toLocaleLowerCase();if(n)daily.add(n)});
+  weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([k])=>(g.days?.[k]||[]).forEach(item=>{if(item?.name&&((item.attendanceHistory||[]).some(x=>x.date===date)||item.presentDate===date)){weekly.add(String(item.name).trim().toLocaleLowerCase())}})));
+  naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([k])=>(g[k]||[]).forEach(item=>{if(item?.name&&((item.attendanceHistory||[]).some(x=>x.date===date)||item.arrivalDate===date)){natural.add(String(item.name).trim().toLocaleLowerCase())}})));
+  return {label,daily:daily.size,weekly:weekly.size,natural:natural.size,total:daily.size+weekly.size+natural.size};
+ });
+ const maxTrend=Math.max(1,...trendData.map(x=>x.total));
+ $('dashTrend').innerHTML=trendData.map(row=>'<div class="dash-day"><div class="dash-bar-wrap"><div class="dash-bar" style="height:'+Math.max(0,row.total/maxTrend*100)+'%"><span class="daily" style="height:'+(row.total?row.daily/row.total*100:0)+'%"></span><span class="weekly" style="height:'+(row.total?row.weekly/row.total*100:0)+'%"></span><span class="natural" style="height:'+(row.total?row.natural/row.total*100:0)+'%"></span></div></div><b>'+row.total+' منداڵ</b><small>'+row.label+'</small></div>').join('');
+ $('dashTrendLegend').innerHTML='<span><i class="daily"></i>سەردانی ڕۆژانە</span><span><i class="weekly"></i>سەردانی هەفتانە</span><span><i class="natural"></i>چارەسەری سروشتی</span>';
  const approaching=children.filter(c=>{const n=daysUntil14thBirthday(c.birthDate);return n!==null&&n>=0&&n<=10});
  const incomplete=children.filter(c=>!c.birthDate||!c.gender);
  const overdueWeekly=keyToday?weeklyGroups.flatMap(g=>(g.days?.[keyToday]||[]).filter(item=>item&&scheduleAttendance(item,keyToday,false).state==='absent')):[];
