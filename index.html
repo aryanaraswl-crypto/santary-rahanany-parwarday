@@ -941,7 +941,7 @@ $('attendanceRoomList').addEventListener('click',e=>{
  renderAttendanceRoomPicker();
 });
 function updateClearArrivalButton(){const button=$('clearArrivalBtn');if(!button)return;const record=currentRecord($('attChild').value,$('attDate').value);button.classList.toggle('hidden',!isAdmin||!record||!record.arrival);}
- function currentRecord(id,date){return records.find(r=>r.childId===id&&r.date===date)}
+ function currentRecord(id,date){return records.find(r=>String(r.childId)===String(id)&&r.date===date)}
 function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
 function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,childName:child?.name||'',childStatus:child?.status||'',childGender:child?.gender||'',childRoom:child?.room||'',date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
 $('arriveBtn').onclick=()=>{mark('arrival');updateClearArrivalButton();};
