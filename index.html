@@ -484,6 +484,20 @@ body.group-landing .home-partner-logo{display:block!important}
 #mainDashboard .dash-kpi:first-child{min-width:0!important;gap:5px!important}
 #mainDashboard .dash-kpi:first-child>div{min-width:0!important;flex:1 1 auto!important}
 #mainDashboard .dash-kpi:first-child>div>span{display:block!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;font-size:11px!important;letter-spacing:-.45px!important}
+/* پەڕەی تایبەتی ژووری هاتن و چوون بە گواستنەوەی 3D */
+#attendanceChildPanel{background:rgba(190,222,248,.30);border:1.5px solid #263f91;border-radius:14px;padding:13px;transform-style:preserve-3d}
+.attendance-room-back{border:1px solid #5145a8;border-radius:11px;background:#fff;color:#30266f;padding:10px 14px;font-weight:700;cursor:pointer}
+.attendance-date-row{max-width:240px;margin:8px 0 14px}
+.attendance-children-list{display:flex;flex-direction:column;gap:8px}
+.attendance-child-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:9px 10px;border:1px solid #c8d9e9;border-radius:11px;background:rgba(255,255,255,.82);box-shadow:0 3px 9px #18324b10}
+.attendance-child-name{font-weight:800;overflow-wrap:anywhere}
+.attendance-checkin-btn,.attendance-clear-btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;font-family:inherit;cursor:pointer}
+.attendance-checkin-btn.not-arrived{background:#c62828;color:#fff}
+.attendance-checkin-btn.arrived{background:#168653;color:#fff;cursor:default}
+.attendance-clear-btn{background:#fff0f0;color:#a52d35;border:1px solid #e7aaaa}
+@media(max-width:480px){.attendance-child-row{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px}.attendance-checkin-btn{font-size:11px;padding:8px 9px}.attendance-clear-btn{grid-column:1/-1;justify-self:start;font-size:10px;padding:5px 8px}}
+body.dark-theme .attendance-child-row{background:#263449;border-color:#52647a}
+body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -553,9 +567,7 @@ body.group-landing .home-partner-logo{display:block!important}
 <h3 style="font-size:15px;margin:12px 0">١) ژوور هەڵبژێرە</h3><div id="attendanceRoomList" class="stats"></div>
 <div id="attendanceChildPanel" class="hidden" style="margin-top:16px">
 <h3 id="attendanceSelectedRoom" style="font-size:15px;margin:0 0 10px"></h3>
-<div class="grid"><div><label for="attChild">٢) ناوی منداڵ هەڵبژێرە</label><select id="attChild"></select></div>
-<div><label for="attDate">بەروار</label><input id="attDate" type="date"></div></div>
-<button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button>
+<div class="attendance-room-page-head"><button type="button" class="attendance-room-back" id="attendanceRoomBack">← گەڕانەوە بۆ ژوورەکان</button><h3 id="attendanceSelectedRoom" style="font-size:16px;margin:8px 0 12px"></h3></div><div class="attendance-date-row"><label for="attDate">بەروار</label><input id="attDate" type="date"></div><div id="attendanceChildrenList" class="attendance-children-list"></div><div class="hidden"><select id="attChild"></select><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button></div>
  <button class="btn danger admin-only hidden" id="clearArrivalBtn" type="button">سڕینەوەی هات</button>
 </div></div>
 
@@ -929,16 +941,38 @@ function renderAttendanceRoomPicker(){
  $('attendanceRoomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card ${selected===room?'active':''}" data-attendance-room="${esc(room)}"><span>${esc(room)}</span></button>`).join('');
  $('attendanceRoomList').dataset.selectedRoom=selected;
  $('attendanceChildPanel').classList.toggle('hidden',!selected);
+ $('attendanceRoomList').classList.toggle('hidden',!!selected);
  if(selected){
   $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
-  const roomChildren=children.filter(c=>c.room===selected);
-  $('attChild').innerHTML=roomChildren.length?'<option value="">ناوی منداڵ هەڵبژێرە</option>'+roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(''):'<option value="">هیچ منداڵێک لەم ژوورە نییە</option>';
+  const roomChildren=children.filter(c=>c.room===selected).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
+  $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  renderAttendanceChildren();
  }
+}
+function renderAttendanceChildren(){
+ const room=$('attendanceRoomList').dataset.selectedRoom||'',date=$('attDate').value||today();
+ const list=children.filter(c=>c.room===room).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
+ $('attendanceChildrenList').innerHTML=list.length?list.map(c=>{
+  const record=currentRecord(c.id,date),arrived=!!(record&&record.arrival);
+  return `<div class="attendance-child-row"><span class="attendance-child-name">${esc(c.name)}</span><button type="button" class="attendance-checkin-btn ${arrived?'arrived':'not-arrived'}" data-attendance-checkin="${esc(c.id)}" ${arrived?'disabled':''}>${arrived?'✓ هات تۆمارکراوە · '+esc(record.arrival):'تۆمارکردنی هاتن'}</button>${isAdmin&&arrived?'<button type="button" class="attendance-clear-btn" data-attendance-clear="'+esc(c.id)+'">لابردن</button>':''}</div>`;
+ }).join(''):'<p class="empty">هیچ منداڵێک لەم ژوورە نییە.</p>';
 }
 $('attendanceRoomList').addEventListener('click',e=>{
  const card=e.target.closest('[data-attendance-room]');if(!card)return;
  $('attendanceRoomList').dataset.selectedRoom=card.dataset.attendanceRoom;
  renderAttendanceRoomPicker();
+ const page=$('attendanceChildPanel');
+ if(page.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  page.animate([{opacity:0,transform:'perspective(1100px) translateZ(-100px) rotateX(7deg) scale(.94)'},{opacity:1,transform:'perspective(1100px) translateZ(0) rotateX(0) scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
+ }
+});
+$('attendanceChildPanel').addEventListener('click',e=>{
+ const back=e.target.closest('#attendanceRoomBack');
+ if(back){$('attendanceRoomList').dataset.selectedRoom='';renderAttendanceRoomPicker();return;}
+ const arrive=e.target.closest('[data-attendance-checkin]');
+ if(arrive){const id=arrive.dataset.attendanceCheckin;$('attChild').value=id;mark('arrival');renderAttendanceChildren();return;}
+ const clear=e.target.closest('[data-attendance-clear]');
+ if(clear&&isAdmin){const record=currentRecord(clear.dataset.attendanceClear,$('attDate').value||today());if(!record||!record.arrival)return;if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتن؟'))return;record.arrival='';record.departure='';records=records.filter(x=>x!==record||x.arrival||x.departure);save();renderAttendanceChildren();}
 });
 function updateClearArrivalButton(){const button=$('clearArrivalBtn');if(!button)return;const record=currentRecord($('attChild').value,$('attDate').value);button.classList.toggle('hidden',!isAdmin||!record||!record.arrival);}
  function currentRecord(id,date){return records.find(r=>String(r.childId)===String(id)&&r.date===date)}
@@ -948,7 +982,7 @@ $('arriveBtn').onclick=()=>{mark('arrival');updateClearArrivalButton();};
  $('clearArrivalBtn').onclick=()=>{if(!isAdmin)return;const id=$('attChild').value,date=$('attDate').value,record=currentRecord(id,date);if(!record||!record.arrival)return;const child=children.find(c=>c.id===id);if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتنی '+(child?.name||'منداڵ')+' لە '+date+'؟ ئەگەر کاتی چوونیش هەبێت ئەویش لەگەڵی دەسڕدرێتەوە.'))return;record.arrival='';record.departure='';if(!record.arrival&&!record.departure)records=records.filter(x=>x!==record);save();updateClearArrivalButton();alert('تۆماری هاتن سڕایەوە.');};
  $('attChild').addEventListener('change',updateClearArrivalButton);
 $('cameraCheckIn').onclick=()=>{if(!capturedPhoto){alert('سەرەتا وێنە بگرە بۆ پشتڕاستکردنەوە.');return}const id=$('cameraAttChild').value;if(!id){alert('تکایە منداڵێک هەڵبژێرە.');return}const date=today();let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,childName:child?.name||'',childStatus:child?.status||'',childGender:child?.gender||'',childRoom:child?.room||'',date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(r.arrival){alert('هاتنی ئەم منداڵە ئەمڕۆ پێشتر تۆمار کراوە.');return}r.arrival=clock();save();capturedPhoto='';$('cameraStatus').textContent='ئامادەبوون بە سەرکەوتوویی تۆمار کرا؛ وێنەکە لە سێرڤەر هەڵنەگیرا.';alert('ئامادەبوونی منداڵ تۆمار کرا. وێنەکە تەنها بۆ پشتڕاستکردنەوە بوو.');};
-$('attDate').addEventListener('change',()=>{renderAttendance();updateClearArrivalButton();});$('reportDate').addEventListener('change',renderReports);
+$('attDate').addEventListener('change',()=>{renderAttendance();renderAttendanceChildren();updateClearArrivalButton();});$('reportDate').addEventListener('change',renderReports);
 function sortChildrenByRoom(list){return [...list].sort((a,b)=>{const ra=ROOMS.indexOf(a.room),rb=ROOMS.indexOf(b.room);return (ra<0?ROOMS.length:ra)-(rb<0?ROOMS.length:rb)})}
 function sortRecordsByRoom(list){return [...list].sort((a,b)=>{const ca=children.find(c=>c.id===a.childId),cb=children.find(c=>c.id===b.childId);const ra=ROOMS.indexOf(a.room||(ca&&ca.room)||''),rb=ROOMS.indexOf(b.room||(cb&&cb.room)||'');const roomA=ra<0?ROOMS.length:ra,roomB=rb<0?ROOMS.length:rb;return roomA-roomB||String(a.arrival||'').localeCompare(String(b.arrival||''))})}
 function renderAttendance(){
