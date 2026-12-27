@@ -1195,6 +1195,9 @@ function renderMainDashboard(){
  const overdueWeekly=keyToday?weeklyGroups.flatMap(g=>(g.days?.[keyToday]||[]).filter(item=>item&&scheduleAttendance(item,keyToday,false).state==='absent')):[];
  const alertParts=[];
  if(approaching.length)alertParts.push('<div class="dash-alert danger">🔴 '+approaching.length+' منداڵ لە ماوەی ١٠ ڕۆژدا دەگەنە تەمەنی ١٤ ساڵ.</div>');
+ const dailyAgeAlerts=children.map(child=>({child,days:daysUntil14thBirthday(child.birthDate)})).filter(item=>item.days!==null&&item.days>=0&&item.days<=10).sort((a,b)=>a.days-b.days);
+ const dailyAgeAlertRows=dailyAgeAlerts.length?dailyAgeAlerts.map(item=>'<div class="dash-alert danger" style="margin-top:6px">🔴 '+esc(item.child.name)+' — '+(item.days===0?'ئەمڕۆ تەمەنی ١٤ ساڵی تەواو دەبێت':'ماوەی '+item.days+' ڕۆژ بۆ تەمەنی ١٤ ساڵی')+'</div>').join(''):'<p class="small">ئێستا هیچ منداڵێک لە ماوەی ١٠ ڕۆژدا ناگاتە تەمەنی ١٤ ساڵ.</p>';
+ alertParts.push('<div class="dash-alert danger"><strong>ئاگاداری منداڵی ١٤ ساڵی گروپی سەردانی ڕۆژانە</strong>'+dailyAgeAlertRows+'</div>');
  if(overdueWeekly.length)alertParts.push('<div class="dash-alert warn">⚠️ '+overdueWeekly.length+' تۆماری هەفتانەی ئەمڕۆ وەک نەهات تۆمار کراوە.</div>');
  if(incomplete.length)alertParts.push('<div class="dash-alert info">ℹ️ '+incomplete.length+' منداڵ زانیاریی تەواویان نییە (بەرواری لەدایکبوون یان ڕەگەز).</div>');
  $('dashAlerts').innerHTML=alertParts.join('')||'<p class="small">هیچ ئاگادارکردنەوەیەکی گرنگ نییە.</p>';
