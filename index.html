@@ -1351,6 +1351,8 @@ if ('serviceWorker' in navigator) {
 
 /* پەڕەی ژووری هاتن و چوون: پڕکردنەوەی تەواوی شاشە لە ژێر هێدەری شین */
 #attendance>.panel.attendance-room-active>:not(#attendanceChildPanel){display:none!important}
+/* The room child panel is moved to body while open, so hide its original room-picker card entirely. */
+#attendance>.panel.attendance-room-active{display:none!important}
 #attendanceChildPanel.attendance-room-fullscreen{
  margin-top:0!important;
  position:fixed!important;top:var(--attendance-room-top,0px)!important;left:0!important;right:0!important;bottom:0!important;
