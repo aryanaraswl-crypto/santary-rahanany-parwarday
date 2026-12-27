@@ -500,8 +500,8 @@ body.group-landing .home-partner-logo{display:block!important}
  <div class="dash-head"><h2>پوختەی دۆخی سەنتەر</h2><span class="dash-date" id="dashToday"></span></div>
  <div class="dash-kpis">
   <div class="dash-card dash-kpi"><span class="dash-icon">👨‍👩‍👧‍👦</span><div><strong id="dashTotal">0</strong><span>کۆی سوودمەندانی سەنتەر</span></div></div>
-  <div class="dash-card dash-kpi present"><span class="dash-icon">✓</span><div><strong id="dashPresent">0</strong><span>ئامادەبووانی ئەمڕۆ</span></div></div>
-  <div class="dash-card dash-kpi absent"><span class="dash-icon">✕</span><div><strong id="dashAbsent">0</strong><span>نەهاتووانی ئەمڕۆ</span></div></div>
+  <div class="dash-card dash-kpi present"><span class="dash-icon">✓</span><div><strong id="dashPresent">0</strong><span>ئامادەبووانی مانگ</span></div></div>
+  <div class="dash-card dash-kpi absent"><span class="dash-icon">✕</span><div><strong id="dashAbsent">0</strong><span>نەهاتووانی مانگ</span></div></div>
   <div class="dash-card dash-kpi rate"><span class="dash-icon">◔</span><div><strong id="dashRate">0%</strong><span>ڕێژەی ئامادەبوون</span></div></div>
  </div>
  <div class="dash-columns">
@@ -1080,8 +1080,33 @@ function renderMainDashboard(){
  weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([key])=>(g.days?.[key]||[]).forEach(item=>{if(item)addUnique(item.name,'weekly')})));
  naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([key])=>(g[key]||[]).forEach(item=>{if(item)addUnique(item.name,'natural')})));
  const total=uniqueMap.size;
+ const now=new Date();
+ const monthStart=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-01';
+ const monthEnd=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(new Date(now.getFullYear(),now.getMonth()+1,0).getDate()).padStart(2,'0');
+ const monthlyPresentNames=new Set();
+ const addMonthlyPresent=name=>{const key=String(name||'').trim().toLocaleLowerCase();if(key&&uniqueMap.has(key))monthlyPresentNames.add(key);};
+ records.filter(r=>r.date>=monthStart&&r.date<=monthEnd&&r.arrival).forEach(r=>{
+  const c=children.find(x=>String(x.id)===String(r.childId));
+  addMonthlyPresent(c?.name||r.childName);
+ });
+ weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([key])=>(g.days?.[key]||[]).forEach(item=>{
+  if(!item?.name)return;
+  (Array.isArray(item.attendanceHistory)?item.attendanceHistory:[]).forEach(entry=>{if(entry?.date>=monthStart&&entry?.date<=monthEnd)addMonthlyPresent(item.name);});
+  if(item.presentDate>=monthStart&&item.presentDate<=monthEnd&&item.presentTime)addMonthlyPresent(item.name);
+ })));
+ naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([key])=>(g[key]||[]).forEach(item=>{
+  if(!item?.name)return;
+  (Array.isArray(item.attendanceHistory)?item.attendanceHistory:[]).forEach(entry=>{if(entry?.date>=monthStart&&entry?.date<=monthEnd)addMonthlyPresent(item.name);});
+  if(item.arrivalDate>=monthStart&&item.arrivalDate<=monthEnd&&item.arrival)addMonthlyPresent(item.name);
+ })));
+ const present=monthlyPresentNames.size;
+ const absent=Math.max(0,total-present);
+ const rate=total?Math.round(present/total*100):0;
+ const monthName=now.toLocaleDateString('ckb-IQ',{month:'long',year:'numeric'});
+ $('dashToday').textContent='ئاماری مانگی '+monthName+' (١ تا '+new Date(now.getFullYear(),now.getMonth()+1,0).getDate()+'ی مانگ)';
+ $('dashTotal').textContent=total;$('dashPresent').textContent=present;$('dashAbsent').textContent=absent;$('dashRate').textContent=rate+'%';
  const weekdayKeys=['sun','mon','tue','wed','thu'];
- const keyToday=weekdayKeys[new Date().getDay()];
+ const keyToday=weekdayKeys[now.getDay()];
  const sectionData=[
   {key:'daily',name:'سەردانی ڕۆژانە',total:children.length,present:new Set(records.filter(r=>r.date===today()&&r.arrival).map(r=>String(children.find(c=>String(c.id)===String(r.childId))?.name||r.childName||'').trim().toLocaleLowerCase()).filter(Boolean)).size,cls:'green'},
   {key:'weekly',name:'سەردانی هەفتانە',total:0,present:0,cls:''},
@@ -1095,14 +1120,8 @@ function renderMainDashboard(){
  }
  ['weekly','natural'].forEach(k=>{const row=sectionData.find(x=>x.key===k);row.total=namesBySection[k].size;row.present=presentBySection[k].size;});
  sectionData[0].present=Math.min(sectionData[0].total,sectionData[0].present);
- const presentNames=new Set();
- records.filter(r=>r.date===today()&&r.arrival).forEach(r=>{const c=children.find(x=>String(x.id)===String(r.childId));const n=String(c?.name||r.childName||'').trim();if(n)presentNames.add(n.toLocaleLowerCase())});
- presentBySection.weekly.forEach(n=>presentNames.add(n));presentBySection.natural.forEach(n=>presentNames.add(n));
- const present=Math.min(total,presentNames.size),absent=Math.max(0,total-present),rate=total?Math.round(present/total*100):0;
- $('dashToday').textContent=new Date().toLocaleDateString('ckb-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
- $('dashTotal').textContent=total;$('dashPresent').textContent=present;$('dashAbsent').textContent=absent;$('dashRate').textContent=rate+'%';
  $('dashSections').innerHTML=sectionData.map(row=>{const pct=row.total?Math.round(row.present/row.total*100):0;return '<div class="dash-section-row"><div class="dash-section-top"><span>'+row.name+'</span><span>'+row.present+' / '+row.total+' ('+pct+'٪)</span></div><div class="dash-track"><div class="dash-fill '+row.cls+'" style="width:'+pct+'%"></div></div></div>'}).join('');
- const now=new Date(),day=now.getDay(),weekStart=new Date(now);weekStart.setDate(now.getDate()-day);
+ const day=now.getDay(),weekStart=new Date(now);weekStart.setDate(now.getDate()-day);
  const trendDays=[['sun','یەک'],['mon','دوو'],['tue','سێ'],['wed','چوار'],['thu','پێنج']];
  $('dashTrend').innerHTML=trendDays.map(([key,label],i)=>{const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const dayNames=new Set();records.filter(r=>r.date===date&&r.arrival).forEach(r=>{const c=children.find(x=>String(x.id)===String(r.childId));const n=String(c?.name||r.childName||'').trim();if(n)dayNames.add(n.toLocaleLowerCase())});weeklyGroups.forEach(g=>WEEK_DAYS.forEach(([k])=>(g.days?.[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.presentDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));naturalSchedule.forEach(g=>NATURAL_DAYS.forEach(([k])=>(g[k]||[]).forEach(item=>{if(item&&(item.attendanceHistory||[]).some(x=>x.date===date)||item?.arrivalDate===date)dayNames.add(String(item.name||'').trim().toLocaleLowerCase())})));const count=dayNames.size,pct=total?Math.min(100,Math.round(count/total*100)):0;return '<div class="dash-day"><div class="dash-bar-wrap"><div class="dash-bar" style="height:'+Math.max(3,pct)+'%"></div></div><b>'+pct+'%</b><small>'+label+'</small></div>'}).join('');
  const approaching=children.filter(c=>{const n=daysUntil14thBirthday(c.birthDate);return n!==null&&n>=0&&n<=10});
@@ -1115,7 +1134,7 @@ function renderMainDashboard(){
  $('dashAlerts').innerHTML=alertParts.join('')||'<p class="small">هیچ ئاگادارکردنەوەیەکی گرنگ نییە.</p>';
  const lowest=[...sectionData].filter(x=>x.total>0).sort((a,b)=>(a.present/a.total)-(b.present/b.total))[0];
  const highest=[...sectionData].filter(x=>x.total>0).sort((a,b)=>(b.present/b.total)-(a.present/a.total))[0];
- $('dashInsights').innerHTML='<div class="dash-insight">ڕێژەی گشتی ئامادەبوون: <strong>'+rate+'٪</strong></div>'+(lowest?'<div class="dash-insight">پێویستترین بەش بۆ سەرنج: <strong>'+lowest.name+'</strong></div>':'')+(highest?'<div class="dash-insight">باشترین ئامادەبوون: <strong>'+highest.name+'</strong></div>':'')+'<div class="dash-insight">ژمارەی ئاگادارکردنەوەکان: <strong>'+(approaching.length+incomplete.length+overdueWeekly.length)+'</strong></div>';
+ $('dashInsights').innerHTML='<div class="dash-insight">ڕێژەی گشتی ئامادەبوونی مانگ: <strong>'+rate+'٪</strong></div>'+(lowest?'<div class="dash-insight">پێویستترین بەش بۆ سەرنج: <strong>'+lowest.name+'</strong></div>':'')+(highest?'<div class="dash-insight">باشترین ئامادەبوون: <strong>'+highest.name+'</strong></div>':'')+'<div class="dash-insight">ژمارەی ئاگادارکردنەوەکان: <strong>'+(approaching.length+incomplete.length+overdueWeekly.length)+'</strong></div>';
 }
 document.querySelectorAll('[data-dash-target]').forEach(button=>button.addEventListener('click',()=>{const [group,tab]=button.dataset.dashTarget.split(':');openGroup(group);if(tab){const target=document.querySelector('#'+(group==='daily'?'dailyWorkspace':group==='weekly'?'weeklyWorkspace':'naturalWorkspace')+' nav button[data-tab="'+tab+'"]');if(target)target.click();}}));
 
