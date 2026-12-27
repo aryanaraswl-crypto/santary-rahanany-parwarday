@@ -1243,12 +1243,29 @@ function updateGroupCounts(){
 }
 function openGroup(group,sourceButton){
  document.body.classList.remove('group-landing');
+ // هەر جارێک بەشی سەردانی ڕۆژانە دەکرێتەوە، ڕاستەوخۆ بگەڕێتەوە بۆ پوختە.
+ if(group==='daily'){
+  document.body.style.overflow='';
+  const dailyNav=document.querySelectorAll('#dailyWorkspace nav button');
+  dailyNav.forEach(button=>button.classList.toggle('active',button.dataset.tab==='home'));
+  document.querySelectorAll('#dailyWorkspace .tab').forEach(page=>{
+   page.classList.toggle('hidden',page.id!=='home');
+   page.setAttribute('aria-hidden',page.id==='home'?'false':'true');
+  });
+  $('children').classList.remove('summary-list-only');
+  const roomSummary=$('dailyRoomSummaryPanel');
+  if(roomSummary){roomSummary.classList.add('hidden');roomSummary.classList.remove('daily-room-page-open');roomSummary.setAttribute('aria-hidden','true');}
+  const presentShortcut=$('presentKidsShortcut');
+  if(presentShortcut)presentShortcut.setAttribute('aria-expanded','false');
+ }
  $('dailyWorkspace').classList.toggle('hidden',group!=='daily');
  $('weeklyWorkspace').classList.toggle('hidden',group!=='weekly');
  $('naturalWorkspace').classList.toggle('hidden',group!=='natural');
  $('monthlyWorkspace').classList.toggle('hidden',group!=='monthly');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
  const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace'})[group]);
+ // بەشی ڕۆژانە بەبێ چاوەڕوانی و ئەنیمەیشنی درێژ بکەرەوە.
+ if(group==='daily')return;
  if(!workspace||!sourceButton||!workspace.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const tile=sourceButton.getBoundingClientRect();
  const page=workspace.getBoundingClientRect();
