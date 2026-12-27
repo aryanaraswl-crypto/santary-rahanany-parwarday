@@ -1244,6 +1244,16 @@ function updateGroupCounts(){
 function openGroup(group,sourceButton){
  document.body.classList.remove('group-landing');
  // هەر جارێک بەشی سەردانی ڕۆژانە دەکرێتەوە، ڕاستەوخۆ بگەڕێتەوە بۆ پوختە.
+ if(group==='weekly'){
+  // هەر جارێک سەردانی هەفتانە دەکرێتەوە، هیچ ڕاهێنەرێک پێشتر کراوە نەبێت.
+  activeWeeklyGroup=null;
+  renderWeeklyGroups();
+ }
+ if(group==='natural'){
+  // هەر جارێک چارەسەری سروشتی دەکرێتەوە، وردەکاریی ڕاهێنەری پێشوو دابخرێت.
+  naturalSelected=-1;
+  render();
+ }
  if(group==='daily'){
   document.body.style.overflow='';
   const dailyNav=document.querySelectorAll('#dailyWorkspace nav button');
