@@ -940,22 +940,33 @@ function renderAttendanceRoomPicker(){
  const selected=$('attendanceRoomList').dataset.selectedRoom||'';
  $('attendanceRoomList').innerHTML=ROOMS.map(room=>`<button type="button" class="stat room-card ${selected===room?'active':''}" data-attendance-room="${esc(room)}"><span>${esc(room)}</span></button>`).join('');
  $('attendanceRoomList').dataset.selectedRoom=selected;
- $('attendanceChildPanel').classList.toggle('hidden',!selected);
+ const childPanel=$('attendanceChildPanel');
+ childPanel.classList.toggle('hidden',!selected);
  $('attendanceRoomList').classList.toggle('hidden',!!selected);
  const attendanceCard=$('attendance').querySelector(':scope > .panel');
  if(attendanceCard)attendanceCard.classList.toggle('attendance-room-active',!!selected);
- const childPanel=$('attendanceChildPanel');
- childPanel.classList.toggle('attendance-room-fullscreen',!!selected);
  if(selected){
-  const headerRect=document.querySelector('header')?.getBoundingClientRect();
-  const top=Math.max(0,Math.round(headerRect?.bottom||0));
+  /* Move the room page to body so fixed positioning is not constrained by
+     the attendance section or its animated/3D ancestors. */
+  if(!document.getElementById('attendanceChildPanelAnchor')){
+   const anchor=document.createElement('div');
+   anchor.id='attendanceChildPanelAnchor';
+   anchor.hidden=true;
+   childPanel.parentNode.insertBefore(anchor,childPanel);
+  }
+  if(childPanel.parentElement!==document.body)document.body.appendChild(childPanel);
+  const header=document.querySelector('header');
+  const top=Math.max(0,Math.round(header?.getBoundingClientRect().bottom||0));
   document.documentElement.style.setProperty('--attendance-room-top',top+'px');
+ }else{
+  const anchor=document.getElementById('attendanceChildPanelAnchor');
+  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(childPanel,anchor);anchor.remove();}
  }
-  $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
-  const roomChildren=children.filter(c=>c.room===selected).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
-  $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  renderAttendanceChildren();
- }
+ $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
+ const roomChildren=children.filter(c=>c.room===selected).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
+ $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ renderAttendanceChildren();
+}
 function renderAttendanceChildren(){
  const room=$('attendanceRoomList').dataset.selectedRoom||'',date=$('attDate').value||today();
  const list=children.filter(c=>c.room===room).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
