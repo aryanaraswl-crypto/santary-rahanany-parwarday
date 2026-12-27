@@ -387,7 +387,7 @@ body.dark-theme .incomplete-child-badge{background:#493d20;color:#ffe5a3;border-
 body.dark-theme .danger{background:#4b2025;color:#fecaca}
 body.dark-theme #authGate{background:#111827!important}
 #themeToggle{position:absolute;top:10px;right:10px;margin:0;padding:5px 8px;min-width:34px;height:32px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer}
-#refreshPage{position:absolute;top:44px;right:10px;margin:0;padding:4px 7px;width:34px;height:26px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+#refreshPage{position:absolute;top:44px;right:10px;margin:0;padding:4px 7px;width:34px;height:26px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;z-index:20;touch-action:manipulation;transition:transform .12s,background .12s,box-shadow .12s}#refreshPage:active,#refreshPage.is-pressed{transform:scale(.88);background:#ffffff55;box-shadow:0 0 0 4px #ffffff35}#refreshPage.is-refreshing{background:#ffffff55;box-shadow:0 0 0 4px #ffffff35}#refreshPage.is-refreshing span{display:inline-block;animation:etsRefreshSpin .45s linear infinite}@keyframes etsRefreshSpin{to{transform:rotate(360deg)}}
 header{position:relative;padding:72px 16px 10px}
 header h1,header p,#adminLoginBtn,#logoutBtn{position:relative;top:0}header{padding-top:37px}header h1{margin-top:0;margin-bottom:5px}
 @media(max-width:500px){#themeToggle{top:8px;right:8px;min-width:32px;height:30px;padding:4px 7px}#refreshPage{top:42px;right:8px;width:32px;height:26px;padding:3px 5px;font-size:15px}header{padding:35px 12px 10px}header h1{margin-bottom:4px}header p{line-height:1.35}}
@@ -1337,7 +1337,7 @@ if ('serviceWorker' in navigator) {
   try{localStorage.setItem(key,next);}catch(e){}
  });
  const refreshButton=document.getElementById('refreshPage');
- if(refreshButton)refreshButton.addEventListener('click',function(){window.location.reload();});
+ if(refreshButton){refreshButton.addEventListener('pointerdown',function(){refreshButton.classList.add('is-pressed');});['pointerup','pointercancel','pointerleave'].forEach(function(evt){refreshButton.addEventListener(evt,function(){refreshButton.classList.remove('is-pressed');});});refreshButton.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();if(refreshButton.dataset.busy==='1')return;refreshButton.dataset.busy='1';refreshButton.classList.add('is-refreshing');refreshButton.innerHTML='<span>🔄</span>';refreshButton.setAttribute('aria-label','پەڕەکە نوێ دەکرێتەوە');refreshButton.title='پەڕەکە نوێ دەکرێتەوە';window.setTimeout(function(){window.location.reload();},350);});}
 })();
 </script>
 </body></html>
