@@ -1483,4 +1483,72 @@ body>#attendanceChildPanel.attendance-room-fullscreen .attendance-children-list{
  }
 }
 
+
+/* ڕێکخستنی کارتی ژمارەی ژوورەکان و یەکسانکردنی چوار کارتی پوختەی ڕۆژانە */
+#dailyWorkspace #home #roomShortcut{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:9px!important;
+ width:100%!important;
+ height:82px!important;
+ min-height:82px!important;
+ padding:12px!important;
+ text-align:right!important;
+}
+#dailyWorkspace #home #roomShortcut .daily-stat-icon{
+ order:0!important;
+ flex:0 0 40px!important;
+ width:40px!important;
+ height:40px!important;
+}
+#dailyWorkspace #home #roomShortcut .daily-stat-copy{
+ order:1!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ gap:4px!important;
+}
+#dailyWorkspace #home #roomShortcut .daily-stat-copy b,
+#dailyWorkspace #home #roomShortcut .daily-stat-copy span{
+ width:auto!important;
+ text-align:right!important;
+}
+#dailyWorkspace #home .daily-summary-kpi{
+ height:82px!important;
+ min-height:82px!important;
+ align-self:stretch!important;
+}
+@media(max-width:700px){
+ #dailyWorkspace #home .daily-summary-kpi,
+ #dailyWorkspace #home #roomShortcut{
+  height:76px!important;
+  min-height:76px!important;
+  padding:10px!important;
+  gap:8px!important;
+ }
+ #dailyWorkspace #home #roomShortcut .daily-stat-icon{
+  flex-basis:35px!important;
+  width:35px!important;
+  height:35px!important;
+ }
+}
+@media(max-width:360px){
+ #dailyWorkspace #home .daily-summary-kpi,
+ #dailyWorkspace #home #roomShortcut{
+  height:70px!important;
+  min-height:70px!important;
+  padding:8px!important;
+  gap:6px!important;
+ }
+ #dailyWorkspace #home #roomShortcut .daily-stat-icon{
+  flex-basis:31px!important;
+  width:31px!important;
+  height:31px!important;
+ }
+}
+
 </style>
