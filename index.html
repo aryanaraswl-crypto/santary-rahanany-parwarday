@@ -517,6 +517,30 @@ body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
 /* بەشی هاتن و چوونی سەردانی ڕۆژانە: داخستن ڕاست، ناوی ژوور چەپ */
 #attendanceChildPanel .attendance-room-page-head{flex-direction:row-reverse!important}
 #attendanceChildPanel .attendance-room-page-head h3{text-align:left!important;flex:1}
+
+/* هەر ژوورێک لە هەردوو بەشی ژمارەی ژوور و هاتن‌وچوون ڕەنگی تایبەتی جیاوازی هەبێت */
+#roomList .room-card:nth-child(1),#attendanceRoomList .room-card:nth-child(1){background:#e8eaff!important;border-color:#8794e8!important;color:#35418f!important}
+#roomList .room-card:nth-child(2),#attendanceRoomList .room-card:nth-child(2){background:#e2f4ff!important;border-color:#75b9df!important;color:#205b7c!important}
+#roomList .room-card:nth-child(3),#attendanceRoomList .room-card:nth-child(3){background:#e1f5ed!important;border-color:#79c5a5!important;color:#176747!important}
+#roomList .room-card:nth-child(4),#attendanceRoomList .room-card:nth-child(4){background:#fff0df!important;border-color:#e5b276!important;color:#88511c!important}
+#roomList .room-card:nth-child(5),#attendanceRoomList .room-card:nth-child(5){background:#fce5ec!important;border-color:#df9bb1!important;color:#873b57!important}
+#roomList .room-card:nth-child(6),#attendanceRoomList .room-card:nth-child(6){background:#eee5fb!important;border-color:#b49bdc!important;color:#62458d!important}
+#roomList .room-card:nth-child(7),#attendanceRoomList .room-card:nth-child(7){background:#e4f1d9!important;border-color:#a2c47d!important;color:#496a2c!important}
+#roomList .room-card:nth-child(8),#attendanceRoomList .room-card:nth-child(8){background:#ffedcf!important;border-color:#dfb65e!important;color:#805a16!important}
+#roomList .room-card:nth-child(9),#attendanceRoomList .room-card:nth-child(9){background:#dff3f3!important;border-color:#7ebfc0!important;color:#236668!important}
+#roomList .room-card:nth-child(10),#attendanceRoomList .room-card:nth-child(10){background:#f1e7e0!important;border-color:#c49d83!important;color:#704b36!important}
+#roomList .room-card:nth-child(1) span,#attendanceRoomList .room-card:nth-child(1) span{color:#35418f!important}
+#roomList .room-card:nth-child(2) span,#attendanceRoomList .room-card:nth-child(2) span{color:#205b7c!important}
+#roomList .room-card:nth-child(3) span,#attendanceRoomList .room-card:nth-child(3) span{color:#176747!important}
+#roomList .room-card:nth-child(4) span,#attendanceRoomList .room-card:nth-child(4) span{color:#88511c!important}
+#roomList .room-card:nth-child(5) span,#attendanceRoomList .room-card:nth-child(5) span{color:#873b57!important}
+#roomList .room-card:nth-child(6) span,#attendanceRoomList .room-card:nth-child(6) span{color:#62458d!important}
+#roomList .room-card:nth-child(7) span,#attendanceRoomList .room-card:nth-child(7) span{color:#496a2c!important}
+#roomList .room-card:nth-child(8) span,#attendanceRoomList .room-card:nth-child(8) span{color:#805a16!important}
+#roomList .room-card:nth-child(9) span,#attendanceRoomList .room-card:nth-child(9) span{color:#236668!important}
+#roomList .room-card:nth-child(10) span,#attendanceRoomList .room-card:nth-child(10) span{color:#704b36!important}
+body.dark-theme #roomList .room-card,body.dark-theme #attendanceRoomList .room-card{filter:brightness(.78) saturate(.9)}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
