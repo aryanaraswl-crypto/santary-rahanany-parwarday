@@ -801,8 +801,10 @@ function render(){
     }).join('');
     return '<section class="natural-day"><h4>'+scheduleDayLabel(key,label)+'</h4><div class="natural-child-row">'+slots+'</div></section>';
    }).join('');
-   detail.innerHTML='<h3 class="natural-detail-title">'+esc(naturalTrainers[index]||'ڕاهێنەر')+'</h3><div class="natural-days">'+days+'</div>';
-  }else detail.innerHTML='';
+   document.body.classList.add('natural-trainer-modal-open');
+   detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42'][index%3]);
+   detail.innerHTML='<div class="trainer-modal-card natural-modal-card"><div class="trainer-modal-head"><h3 class="natural-detail-title">'+esc(naturalTrainers[index]||'ڕاهێنەر')+'</h3><button type="button" class="trainer-modal-close" data-natural-close>داخستن ✕</button></div><div class="natural-days">'+days+'</div></div>';
+  }else {detail.innerHTML='';document.body.classList.remove('natural-trainer-modal-open');}
  }
  updateGroupCounts();
  renderMainDashboard();
@@ -829,17 +831,17 @@ function render(){
 let activeWeeklyGroup=null;
 function renderWeeklyGroups(){
  const root=$('weeklyRoomGrid');if(!root)return;
- root.innerHTML=weeklyGroups.map((group,index)=>{const selected=activeWeeklyGroup===index;return `<div class="weekly-card ${selected?'active':''}">
+ root.innerHTML=weeklyGroups.map((group,index)=>{const selected=activeWeeklyGroup===index;return `<div class="weekly-card ${selected?'active':''}" style="--trainer-accent:${['#b66a8d','#548c76','#b47b42','#6d79b5','#9a6caa'][index%5]}">
   <button type="button" class="natural-trainer-toggle weekly-trainer-toggle ${selected?'active':''}" data-weekly-open="${index}">${esc(group.teacher)||'ناوی ڕاهێنەر'}</button>
   ${isAdmin?`<input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher||'')}" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-weekly-teacher-delete="${index}">سڕینەوەی ناوی ڕاهێنەر</button>`:''}
  </div>`}).join('');
  const detail=$('weeklyDetail');
- if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';return;}
+ if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';document.body.classList.remove('weekly-trainer-modal-open');return;}
  const index=activeWeeklyGroup,group=weeklyGroups[index];
- detail.classList.remove('hidden');
- detail.innerHTML=`<div class="panel">
-  <button type="button" class="btn weekly-back" data-weekly-back>← گەڕانەوە</button>
-  <h3>${esc(group.teacher||'ڕاهێنەر دیاری نەکراوە')}</h3>
+ document.body.classList.add('weekly-trainer-modal-open');
+ detail.classList.remove('hidden');detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42','#6d79b5','#9a6caa'][index%5]);
+ detail.innerHTML=`<div class="trainer-modal-card weekly-modal-card">
+  <div class="trainer-modal-head"><h3>${esc(group.teacher||'ڕاهێنەر دیاری نەکراوە')}</h3><button type="button" class="trainer-modal-close" data-weekly-back>داخستن ✕</button></div>
   ${isAdmin?`<label>گۆڕینی ناوی ڕاهێنەر</label><input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher)}" placeholder="ناوی ڕاهێنەر">`:''}
   ${WEEK_DAYS.map(([key,label])=>{const list=group.days[key]||[];const slots=Array.from({length:Math.max(2,list.length)},(_,j)=>{const item=list[j];if(item){const status=scheduleAttendance(item,key),cls=status.state==='present'?'success':status.state==='absent'?'danger':'primary',text=status.state==='present'?'هاتن: '+esc(status.time):status.state==='absent'?'نەهات':status.state==='future'?'هێشتا نەگەیشتووە':'هاتن';return `<div class="weekly-child-slot"><div class="weekly-child-name"><span>${esc(item.name)}</span></div>${isAdmin?'<button type="button" class="btn" data-weekly-edit-name="'+key+'" data-weekly-index="'+j+'">دەستکاری ناو</button>':''}<button type="button" class="btn ${cls} weekly-arrival" data-weekly-arrival="${key}" data-weekly-index="${j}" ${status.state!=='waiting'?'disabled':''}>${text}</button>${isAdmin?`<button type="button" class="btn" data-weekly-clear-arrival="${key}" data-weekly-index="${j}">لابردنی هاتن</button><button type="button" class="btn danger" data-weekly-remove="${key}" data-weekly-index="${j}">سڕینەوە</button>`:''}</div>`;}return isAdmin?`<form class="weekly-child-slot weekly-add-slot" data-weekly-add-form="${key}"><label>منداڵ ${j+1}</label><input type="text" maxlength="100" data-weekly-child-input="${key}" placeholder="ناوی منداڵ" required><label>بەرواری لەدایکبوون</label><input type="date" data-weekly-child-birth="${key}" required><select data-weekly-child-gender="${key}" required><option value="">ڕەگەز</option><option value="کوڕ">کوڕ</option><option value="کچ">کچ</option></select><input type="text" maxlength="300" data-weekly-child-status="${key}" placeholder="حاڵەت (ئارەزوومەندانە)"><button type="button" class="btn primary" data-weekly-add="${key}" data-weekly-index="${j}">زیادکردن</button></form>`:'<div class="weekly-child-slot"><span class="small">خانەی بەتاڵ</span></div>';}).join('');const arrived=list.filter(x=>x&&scheduleAttendance(x,key).state==='present').length;return `<section class="weekly-day"><h4>${scheduleDayLabel(key,label)} <span class="weekly-status">(${arrived} / ${list.filter(Boolean).length} هاتوو)</span></h4><div class="weekly-child-row">${slots}</div></section>`;}).join('')}
  </div>`;
@@ -902,6 +904,7 @@ $('naturalTrainerGrid').addEventListener('change',e=>{const input=e.target.close
 $('naturalTrainerGrid').addEventListener('click',e=>{
  const toggle=e.target.closest('[data-natural-toggle]');
  if(toggle){const index=Number(toggle.dataset.naturalToggle);if(index>=0&&index<3){naturalSelected=naturalSelected===index?-1:index;render()}return}
+ const close=e.target.closest('[data-natural-close]');if(close){naturalSelected=-1;render();return}
  const button=e.target.closest('[data-natural-delete]');if(!button||!isAdmin)return;
  const index=Number(button.dataset.naturalDelete);if(index<0||index>2)return;naturalTrainers[index]='';save();
 });
@@ -1634,4 +1637,54 @@ body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-roo
 body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-teacher{background:#30435c!important;color:#d8e8ff!important;border-color:#7187b8!important}
 body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-count{color:#c0ccda!important}
 body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-back{background:#edf3fb!important;color:#172536!important}
+
+/* پەنجەرەی ڕاهێنەری هەفتانە و چارەسەری سروشتی */
+body.weekly-trainer-modal-open::before,body.natural-trainer-modal-open::before{
+ content:"";position:fixed;inset:0;background:rgba(20,35,52,.60);
+ backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:3100;
+}
+body.weekly-trainer-modal-open,body.natural-trainer-modal-open{overflow:hidden!important}
+#weeklyDetail:not(.hidden),#naturalTrainerDetail:not(:empty){
+ position:fixed!important;inset:0!important;z-index:3101!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:18px!important;margin:0!important;overflow:visible!important;
+ background:transparent!important;border:0!important;
+}
+.trainer-modal-card{
+ --trainer-accent:#548c76;width:min(100%,650px);max-height:82vh;max-height:82dvh;
+ overflow:auto;overscroll-behavior:contain;background:#fffdf9!important;
+ color:#243244!important;border:2px solid var(--trainer-accent)!important;
+ border-radius:24px!important;padding:22px 18px!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.30)!important;
+}
+.trainer-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--trainer-accent) 35%,white)}
+.trainer-modal-head h3{margin:0!important;flex:1;text-align:right;font-size:20px!important;color:var(--trainer-accent)!important}
+.trainer-modal-close{flex:none;border:0;border-radius:12px;padding:12px 15px;background:#f1f3f5;color:#263445;font-weight:bold}
+#weeklyDetail .weekly-day,#naturalTrainerDetail .natural-day{
+ border:1px solid color-mix(in srgb,var(--trainer-accent) 35%,white)!important;
+ border-right:5px solid var(--trainer-accent)!important;border-radius:13px!important;
+ padding:12px!important;margin:12px 0!important;background:color-mix(in srgb,var(--trainer-accent) 7%,white)!important;
+}
+#weeklyDetail .weekly-day h4,#naturalTrainerDetail .natural-day h4{color:var(--trainer-accent)!important}
+#weeklyDetail .weekly-child-slot,#naturalTrainerDetail .natural-child-slot{
+ border:1px solid color-mix(in srgb,var(--trainer-accent) 30%,white)!important;
+ border-radius:11px!important;background:#fff!important;padding:10px!important;
+}
+#weeklyDetail .weekly-add-slot,#naturalTrainerDetail .natural-add-slot{background:#fff!important}
+#weeklyDetail .weekly-child-row,#naturalTrainerDetail .natural-child-row{gap:9px!important}
+#weeklyDetail .weekly-arrival,#naturalTrainerDetail [data-natural-arrival]{border-radius:9px!important}
+#weeklyDetail [data-weekly-arrival]:not(:disabled),#naturalTrainerDetail [data-natural-arrival]:not(:disabled){
+ background:var(--trainer-accent)!important;color:white!important
+}
+.weekly-card:has([data-weekly-open]),.natural-trainer-card:has([data-natural-toggle]){border-top:3px solid var(--trainer-accent,#b66a8d)!important}
+body.dark-theme .trainer-modal-card{background:#253449!important;color:#edf3fa!important}
+body.dark-theme .trainer-modal-head h3{color:color-mix(in srgb,var(--trainer-accent) 65%,white)!important}
+body.dark-theme #weeklyDetail .weekly-child-slot,body.dark-theme #naturalTrainerDetail .natural-child-slot{background:#304157!important;color:#edf3fa!important}
+@media(max-width:520px){
+ #weeklyDetail:not(.hidden),#naturalTrainerDetail:not(:empty){padding:16px!important}
+ .trainer-modal-card{padding:19px 13px!important;border-radius:22px!important;max-height:82vh;max-height:82dvh}
+ .trainer-modal-head h3{font-size:18px!important}
+ .trainer-modal-close{font-size:13px;padding:11px 12px}
+}
 </style>
