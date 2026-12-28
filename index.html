@@ -783,6 +783,21 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function ageInYears(birthDate){if(!birthDate)return null;const parts=String(birthDate).split('-').map(Number);if(parts.length!==3||parts.some(n=>!Number.isFinite(n)))return null;const [year,month,day]=parts;const now=new Date();let age=now.getFullYear()-year;if(now.getMonth()+1<month||(now.getMonth()+1===month&&now.getDate()<day))age--;return age>=0?age:null}
 function childAgeLabel(child){const age=ageInYears(child.birthDate);return age===null?(child.age?String(child.age)+' ساڵ':'—'):String(age)+' ساڵ'}
 function daysUntil14thBirthday(birthDate){if(!birthDate)return null;const p=String(birthDate).split('-').map(Number);if(p.length!==3||p.some(n=>!Number.isInteger(n)))return null;const [y,m,d]=p;const target=Date.UTC(y+14,m-1,d);const now=new Date();const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());return Math.ceil((target-todayUtc)/86400000)}
+function setTrainerModalPortal(element,open){
+ if(!element)return;
+ if(open){
+  if(!element._trainerModalHome){
+   const marker=document.createComment('trainer-modal-home');
+   element.parentNode?.insertBefore(marker,element);
+   element._trainerModalHome=marker;
+  }
+  if(element.parentNode!==document.body)document.body.appendChild(element);
+ }else{
+  const marker=element._trainerModalHome;
+  if(marker?.parentNode){marker.parentNode.insertBefore(element,marker);marker.remove();}
+  delete element._trainerModalHome;
+ }
+}
 function render(){
  const naturalGrid=$('naturalTrainerGrid');
  if(naturalGrid)naturalGrid.innerHTML=naturalTrainers.map((name,index)=>{
@@ -801,10 +816,11 @@ function render(){
     }).join('');
     return '<section class="natural-day"><h4>'+scheduleDayLabel(key,label)+'</h4><div class="natural-child-row">'+slots+'</div></section>';
    }).join('');
+   setTrainerModalPortal(detail,true);
    document.body.classList.add('natural-trainer-modal-open');
    detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42'][index%3]);
    detail.innerHTML='<div class="trainer-modal-card natural-modal-card"><div class="trainer-modal-head"><h3 class="natural-detail-title">'+esc(naturalTrainers[index]||'ڕاهێنەر')+'</h3><button type="button" class="trainer-modal-close" data-natural-close>داخستن ✕</button></div><div class="natural-days">'+days+'</div></div>';
-  }else {detail.innerHTML='';document.body.classList.remove('natural-trainer-modal-open');}
+  }else {detail.innerHTML='';document.body.classList.remove('natural-trainer-modal-open');setTrainerModalPortal(detail,false);}
  }
  updateGroupCounts();
  renderMainDashboard();
@@ -836,8 +852,9 @@ function renderWeeklyGroups(){
   ${isAdmin?`<input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher||'')}" placeholder="ناوی ڕاهێنەر"><button type="button" class="btn danger" data-weekly-teacher-delete="${index}">سڕینەوەی ناوی ڕاهێنەر</button>`:''}
  </div>`}).join('');
  const detail=$('weeklyDetail');
- if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';document.body.classList.remove('weekly-trainer-modal-open');return;}
+ if(activeWeeklyGroup===null||!weeklyGroups[activeWeeklyGroup]){detail.classList.add('hidden');detail.innerHTML='';document.body.classList.remove('weekly-trainer-modal-open');setTrainerModalPortal(detail,false);return;}
  const index=activeWeeklyGroup,group=weeklyGroups[index];
+ setTrainerModalPortal(detail,true);
  document.body.classList.add('weekly-trainer-modal-open');
  detail.classList.remove('hidden');detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42','#6d79b5','#9a6caa','#478b9a','#a65f55','#718b4e','#8067a8','#bd8651'][index%10]);
  detail.innerHTML=`<div class="trainer-modal-card weekly-modal-card">
@@ -1687,5 +1704,19 @@ body.dark-theme #weeklyDetail .weekly-child-slot,body.dark-theme #naturalTrainer
  .trainer-modal-card{padding:19px 13px!important;border-radius:22px!important;max-height:82vh;max-height:82dvh}
  .trainer-modal-head h3{font-size:18px!important}
  .trainer-modal-close{font-size:13px;padding:11px 12px}
+}
+
+/* پەنجەرەکان لە body ـدا دەخرێنە سەرەوە بۆ ئەوەی لە ژێر تاریککەرەوە نەبن */
+body>#weeklyDetail:not(.hidden),body>#naturalTrainerDetail:not(:empty){
+ position:fixed!important;inset:0!important;z-index:3105!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100vw!important;height:100vh!important;height:100dvh!important;
+ padding:16px!important;margin:0!important;overflow:visible!important;
+ pointer-events:auto!important;visibility:visible!important;opacity:1!important;
+}
+body.weekly-trainer-modal-open::before,body.natural-trainer-modal-open::before{z-index:3100!important}
+body>#weeklyDetail .trainer-modal-card,body>#naturalTrainerDetail .trainer-modal-card{
+ position:relative!important;z-index:3106!important;pointer-events:auto!important;
+ width:min(100%,650px)!important;max-height:82vh!important;max-height:82dvh!important;
 }
 </style>
