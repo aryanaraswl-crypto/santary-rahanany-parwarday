@@ -577,7 +577,7 @@ body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
 <p class="small">سەرەتا ژوورەکە هەڵبژێرە، پاشان ناوی منداڵ دیاری بکە.</p>
 <h3 style="font-size:15px;margin:12px 0">١) ژوور هەڵبژێرە</h3><div id="attendanceRoomList" class="stats"></div>
 <div id="attendanceChildPanel" class="hidden" style="margin-top:16px">
-<div class="attendance-room-page-head"><button type="button" class="attendance-room-back" id="attendanceRoomBack">← گەڕانەوە بۆ ژوورەکان</button><h3 id="attendanceSelectedRoom" style="font-size:16px;margin:8px 0 12px"></h3></div><div class="attendance-date-row"><label for="attDate">بەروار</label><input id="attDate" type="date"></div><div id="attendanceChildrenList" class="attendance-children-list"></div><div class="hidden"><select id="attChild"></select><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button></div>
+<div class="attendance-room-page-head"><h3 id="attendanceSelectedRoom" style="font-size:20px;margin:0"></h3><button type="button" class="attendance-room-back" id="attendanceRoomBack">داخستن ✕</button></div><p id="attendanceRoomTeacher" class="attendance-room-teacher"></p><p id="attendanceRoomCount" class="attendance-room-count"></p><div class="attendance-date-row"><label for="attDate">بەروار</label><input id="attDate" type="date"></div><div id="attendanceChildrenList" class="attendance-children-list"></div><div class="hidden"><select id="attChild"></select><button class="btn primary" id="arriveBtn">تۆمارکردنی هاتن</button></div>
  <button class="btn danger admin-only hidden" id="clearArrivalBtn" type="button">سڕینەوەی هات</button>
 </div></div>
 
@@ -976,8 +976,13 @@ function renderAttendanceRoomPicker(){
   const anchor=document.getElementById('attendanceChildPanelAnchor');
   if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(childPanel,anchor);anchor.remove();}
  }
- $('attendanceSelectedRoom').textContent='ژووری هەڵبژێردراو: '+selected;
+ $('attendanceSelectedRoom').textContent='منداڵانی '+selected;
+ $('attendanceRoomBack').textContent='داخستن ✕';
  const roomChildren=children.filter(c=>c.room===selected).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ckb'));
+ const teachers=teachersByRoom[selected]||[];
+ $('attendanceRoomTeacher').textContent='ڕاهێنەر: '+(teachers.join('، ')||'ڕاهێنەر دیاری نەکراوە');
+ $('attendanceRoomCount').textContent='ژمارەی منداڵان: '+roomChildren.length;
+ document.body.classList.toggle('attendance-room-modal-open',!!selected);
  $('attChild').innerHTML=roomChildren.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
  renderAttendanceChildren();
 }
@@ -1551,4 +1556,82 @@ body>#attendanceChildPanel.attendance-room-fullscreen .attendance-children-list{
  }
 }
 
+
+/* دیزاینی پەنجەرەی منداڵانی ژوور لە هاتن و چوونی ڕۆژانە */
+body.attendance-room-modal-open{overflow:hidden!important}
+body.attendance-room-modal-open::before{
+ content:"";position:fixed;inset:0;background:rgba(20,35,52,.58);
+ backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:3000;
+}
+body>#attendanceChildPanel.attendance-room-fullscreen{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+ transform:translate(-50%,-50%)!important;
+ width:min( calc(100vw - 36px), 626px)!important;
+ height:auto!important;max-height:80vh!important;max-height:80dvh!important;
+ margin:0!important;padding:28px 20px!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;z-index:3001!important;
+ background:#e0efff!important;color:#172536!important;
+ border:2px solid #263f91!important;border-radius:25px!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.28)!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:4px 0 18px!important;margin:0!important;
+ background:transparent!important;position:relative!important;top:auto!important;
+ border:0!important;backdrop-filter:none!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head h3{
+ flex:1 1 auto!important;text-align:right!important;font-size:21px!important;
+ line-height:1.5!important;margin:0!important;color:#172536!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-back{
+ flex:0 0 auto!important;border:0!important;border-radius:13px!important;
+ padding:13px 17px!important;background:#f5f9ff!important;color:#172536!important;
+ font-size:16px!important;font-weight:700!important;white-space:nowrap!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-teacher{
+ margin:0 0 18px!important;padding:15px 16px!important;
+ border:1.5px solid #263f91!important;border-radius:16px!important;
+ background:#d6eaff!important;color:#294b85!important;
+ font-size:17px!important;line-height:1.7!important;text-align:right!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-room-count{
+ margin:0 0 14px!important;color:#64748b!important;font-size:14px!important;text-align:right!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-date-row{
+ max-width:100%!important;margin:0 0 16px!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-date-row input{
+ background:#fff!important;border:1px solid #b9cbe0!important;border-radius:10px!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-children-list{gap:0!important}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-child-row{
+ grid-template-columns:minmax(0,1fr) auto auto!important;
+ padding:15px 8px!important;border:0!important;border-bottom:1px solid #d2e1ef!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-child-name{font-size:17px!important}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-checkin-btn{font-size:13px!important}
+#attendanceChildPanel.attendance-room-fullscreen .attendance-child-row:last-child{border-bottom:0!important}
+@media(max-width:480px){
+ body>#attendanceChildPanel.attendance-room-fullscreen{
+  width:calc(100vw - 36px)!important;max-height:80vh!important;max-height:80dvh!important;
+  padding:25px 16px!important;border-radius:24px!important;
+ }
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head{gap:8px!important;padding-bottom:16px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head h3{font-size:19px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-room-back{font-size:14px!important;padding:12px 13px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-room-teacher{font-size:15px!important;padding:13px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-child-row{grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-child-name{font-size:15px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-checkin-btn{font-size:11px!important;padding:8px 9px!important}
+ #attendanceChildPanel.attendance-room-fullscreen .attendance-clear-btn{grid-column:1/-1!important}
+}
+body.dark-theme.attendance-room-modal-open::before{background:rgba(5,12,22,.72)}
+body.dark-theme>#attendanceChildPanel.attendance-room-fullscreen{background:#263449!important;color:#e5edf7!important}
+body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-page-head h3{color:#f1f5f9!important}
+body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-teacher{background:#30435c!important;color:#d8e8ff!important;border-color:#7187b8!important}
+body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-count{color:#c0ccda!important}
+body.dark-theme #attendanceChildPanel.attendance-room-fullscreen .attendance-room-back{background:#edf3fb!important;color:#172536!important}
 </style>
