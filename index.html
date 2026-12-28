@@ -908,6 +908,7 @@ $('naturalTrainerGrid').addEventListener('click',e=>{
  const button=e.target.closest('[data-natural-delete]');if(!button||!isAdmin)return;
  const index=Number(button.dataset.naturalDelete);if(index<0||index>2)return;naturalTrainers[index]='';save();
 });
+$('naturalTrainerDetail').addEventListener('click',e=>{const close=e.target.closest('[data-natural-close]');if(close){naturalSelected=-1;render();}});
 $('naturalTrainerDetail').addEventListener('submit',e=>{
  const form=e.target.closest('[data-natural-add]');if(!form)return;e.preventDefault();if(!isAdmin)return;
  const index=Number(form.dataset.naturalAdd),day=form.dataset.day,slot=Number(form.dataset.slot),input=form.elements.childName,name=input.value.trim(),gender=form.elements.childGender?.value||'',status=form.elements.childStatus?.value.trim()||'',birthDate=form.elements.childBirthDate?.value||'';
