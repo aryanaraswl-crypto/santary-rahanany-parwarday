@@ -819,6 +819,7 @@ function render(){
    setTrainerModalPortal(detail,true);
    document.body.classList.add('natural-trainer-modal-open');
    detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42'][index%3]);
+   detail.style.setProperty('--trainer-panel-bg',['#e3efff','#e3f5e9','#fff0e5'][index%3]);
    detail.innerHTML='<div class="trainer-modal-card natural-modal-card"><div class="trainer-modal-head"><h3 class="natural-detail-title">'+esc(naturalTrainers[index]||'ڕاهێنەر')+'</h3><button type="button" class="trainer-modal-close" data-natural-close>داخستن ✕</button></div><div class="natural-days">'+days+'</div></div>';
   }else {detail.innerHTML='';document.body.classList.remove('natural-trainer-modal-open');setTrainerModalPortal(detail,false);}
  }
@@ -857,6 +858,7 @@ function renderWeeklyGroups(){
  setTrainerModalPortal(detail,true);
  document.body.classList.add('weekly-trainer-modal-open');
  detail.classList.remove('hidden');detail.style.setProperty('--trainer-accent',['#b66a8d','#548c76','#b47b42','#6d79b5','#9a6caa','#478b9a','#a65f55','#718b4e','#8067a8','#bd8651'][index%10]);
+ detail.style.setProperty('--trainer-panel-bg',['#e3efff','#e3f5e9','#fff0e5','#f6eaff','#fff0f2','#e3f5f5','#f4f1df','#e9edff','#fcefdc','#e8f4e8'][index%10]);
  detail.innerHTML=`<div class="trainer-modal-card weekly-modal-card">
   <div class="trainer-modal-head"><h3>${esc(group.teacher||'ڕاهێنەر دیاری نەکراوە')}</h3><button type="button" class="trainer-modal-close" data-weekly-back>داخستن ✕</button></div>
   ${isAdmin?`<label>گۆڕینی ناوی ڕاهێنەر</label><input type="text" maxlength="80" data-weekly-teacher="${index}" value="${esc(group.teacher)}" placeholder="ناوی ڕاهێنەر">`:''}
@@ -1718,5 +1720,19 @@ body.weekly-trainer-modal-open::before,body.natural-trainer-modal-open::before{z
 body>#weeklyDetail .trainer-modal-card,body>#naturalTrainerDetail .trainer-modal-card{
  position:relative!important;z-index:3106!important;pointer-events:auto!important;
  width:min(100%,650px)!important;max-height:82vh!important;max-height:82dvh!important;
+}
+
+/* ڕەنگی جیاوازی پاشبنەمای پەنجەرەی هەر ڕاهێنەرێک */
+#weeklyDetail .trainer-modal-card,#naturalTrainerDetail .trainer-modal-card{
+ background:var(--trainer-panel-bg,#e3efff)!important;
+}
+#weeklyDetail .weekly-day,#naturalTrainerDetail .natural-day{
+ background:color-mix(in srgb,var(--trainer-panel-bg,#e3efff) 72%,white)!important;
+}
+#weeklyDetail .weekly-child-slot,#naturalTrainerDetail .natural-child-slot{
+ background:color-mix(in srgb,var(--trainer-panel-bg,#e3efff) 55%,white)!important;
+}
+body.dark-theme #weeklyDetail .trainer-modal-card,body.dark-theme #naturalTrainerDetail .trainer-modal-card{
+ background:color-mix(in srgb,var(--trainer-panel-bg,#304157) 30%,#253449)!important;
 }
 </style>
