@@ -509,6 +509,10 @@ body.group-landing .home-partner-logo{display:block!important}
 @media(max-width:480px){.attendance-child-row{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px}.attendance-checkin-btn{font-size:11px;padding:8px 9px}.attendance-clear-btn{grid-column:1/-1;justify-self:start;font-size:10px;padding:5px 8px}}
 body.dark-theme .attendance-child-row{background:#263449;border-color:#52647a}
 body.dark-theme .attendance-room-back{background:#29384d;color:#e5e7eb}
+
+/* بەشی ژمارەی ژوورەکانی ڕۆژانە: داخستن ڕاست، ناوی ژوور چەپ */
+#roomModal .room-modal-head{flex-direction:row-reverse!important}
+#roomModal .room-modal-head h2{text-align:left!important;flex:1}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
