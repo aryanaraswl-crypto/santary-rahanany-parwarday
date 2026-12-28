@@ -1443,3 +1443,44 @@ body>#attendanceChildPanel.attendance-room-fullscreen .attendance-children-list{
 }
 
 </style>
+
+/* یەکسانکردنی قەبارە و خوێندراوەیی فلتەرەکانی ڕاپۆڕتی مانگانە */
+#monthlyWorkspace #monthlyReportTable table th:nth-child(1),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(1){width:10%!important}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(2),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(2){width:24%!important}
+#monthlyWorkspace #monthlyReportTable table th:nth-child(3),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(3),
+#monthlyWorkspace #monthlyReportTable table th:nth-child(4),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(4),
+#monthlyWorkspace #monthlyReportTable table th:nth-child(5),
+#monthlyWorkspace #monthlyReportTable table td:nth-child(5){width:22%!important}
+#monthlyWorkspace #monthlyGenderFilter,
+#monthlyWorkspace #monthlyAgeFilter,
+#monthlyWorkspace #monthlyStatusFilter{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ height:42px!important;
+ min-height:42px!important;
+ box-sizing:border-box!important;
+ margin:6px 0 0!important;
+ padding:6px 3px!important;
+ font-family:Tahoma,Arial,sans-serif!important;
+ font-size:12px!important;
+ font-weight:700!important;
+ line-height:1.4!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+}
+@media(max-width:600px){
+ #monthlyWorkspace #monthlyGenderFilter,
+ #monthlyWorkspace #monthlyAgeFilter,
+ #monthlyWorkspace #monthlyStatusFilter{
+  height:42px!important;
+  min-height:42px!important;
+  font-size:11px!important;
+  padding:5px 2px!important;
+ }
+}
