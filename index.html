@@ -568,6 +568,39 @@ body.dark-theme #roomList .room-card,body.dark-theme #attendanceRoomList .room-c
 #roomModal .room-modal-card.room-tone-9,#attendanceChildPanel.room-tone-9{background:#f1e7e0!important;border-color:#c49d83!important}
 body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme #attendanceChildPanel[class*="room-tone-"]{filter:brightness(.78) saturate(.9)}
 
+
+/* ETS child evaluation form */
+#evaluationWorkspace .eval-intro p{line-height:1.9;margin:7px 0}
+#evaluationWorkspace .eval-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#evaluationWorkspace .eval-form-head h2{margin:0 0 12px}
+#evaluationWorkspace .eval-meta-grid,#evaluationWorkspace .eval-date-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#evaluationWorkspace label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+#evaluationWorkspace input,#evaluationWorkspace select,#evaluationWorkspace textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+#evaluationWorkspace input[readonly]{opacity:.8}
+#evaluationWorkspace .eval-subheading{margin:18px 0 10px;color:var(--blue)}
+#evaluationWorkspace .eval-key{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:12px;background:#f4f8fc;border:1px solid #dce8f3;border-radius:10px;font-size:12px}
+#evaluationWorkspace .eval-zero{color:#c0392b}#evaluationWorkspace .eval-one{color:#b7791f}#evaluationWorkspace .eval-two{color:#168653}
+#evaluationWorkspace .eval-section{margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel,#fff)}
+#evaluationWorkspace .eval-section h3{margin:0;padding:12px;background:#e7edf4;color:#173d5e;font-size:15px}
+#evaluationWorkspace .eval-table-wrap{width:100%;overflow-x:auto}
+#evaluationWorkspace .eval-table{width:100%;min-width:540px;border-collapse:collapse}
+#evaluationWorkspace .eval-table th,#evaluationWorkspace .eval-table td{border:1px solid var(--line);padding:7px 6px;text-align:center;font-size:12px}
+#evaluationWorkspace .eval-table th:first-child,#evaluationWorkspace .eval-table td:first-child{text-align:right;min-width:170px}
+#evaluationWorkspace .eval-table th:nth-child(2){background:#d8efc9}#evaluationWorkspace .eval-table th:nth-child(3){background:#cde9f8}#evaluationWorkspace .eval-table th:nth-child(4){background:#f8d4d4}
+#evaluationWorkspace .eval-score{max-width:90px;margin:auto;text-align:center;font-weight:800}
+#evaluationWorkspace .eval-notes{margin:16px 0}
+#evaluationWorkspace .eval-sign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#evaluationWorkspace .eval-actions{display:flex;gap:8px;flex-wrap:wrap}
+#evaluationWorkspace .eval-saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+#evaluationWorkspace .eval-saved-item:last-child{border-bottom:0}
+#evaluationWorkspace .eval-saved-actions{display:flex;gap:6px;flex-wrap:wrap}
+#evaluationWorkspace .eval-saved-actions .btn{padding:7px 10px;font-size:12px}
+body.dark-theme #evaluationWorkspace .eval-section h3{background:#30445b;color:#e8f1fa}
+body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#42566d}
+@media(max-width:650px){#evaluationWorkspace .eval-meta-grid,#evaluationWorkspace .eval-date-grid,#evaluationWorkspace .eval-sign-grid{grid-template-columns:1fr 1fr}#evaluationWorkspace .eval-form-panel{padding:10px}#evaluationWorkspace .eval-key{gap:8px;font-size:11px}#evaluationWorkspace .eval-table th,#evaluationWorkspace .eval-table td{padding:6px 4px}}
+@media(max-width:420px){#evaluationWorkspace .eval-meta-grid,#evaluationWorkspace .eval-date-grid,#evaluationWorkspace .eval-sign-grid{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden!important}#evaluationWorkspace,#evaluationWorkspace *{visibility:visible!important}#evaluationWorkspace{position:absolute;left:0;top:0;width:100%}#evaluationWorkspace .group-heading,#evaluationWorkspace .eval-actions,#evaluationWorkspace .eval-saved-item,#evaluationWorkspace .eval-intro{display:none!important}#evaluationWorkspace .panel{box-shadow:none;border:0;break-inside:avoid}#evaluationWorkspace .eval-section{break-inside:avoid}#evaluationWorkspace .eval-table{min-width:0}}
+
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -599,7 +632,30 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
  </div>
 </section>
 
-<section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div><div class="panel" aria-label="بەشی هەڵسەنگاندنی منداڵان"></div></section>
+<section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە. نمرەکان: ٠ = هیچ توانایەک نییە، ١ = بە یارمەتی دەتوانێت، ٢ = بە تەواوی دەتوانێت.</p><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
+<div class="panel eval-form-panel">
+ <div class="eval-form-head"><h2 id="evalFormTitle">فۆرمی نوێی هەڵسەنگاندن</h2><span id="evalEditStatus" class="small"></span></div>
+ <div class="eval-meta-grid">
+  <label>ناوی منداڵ<select id="evalChild"><option value="">منداڵ هەڵبژێرە</option></select></label>
+  <label>بەرواری لەدایکبوون<input id="evalBirth" type="date" readonly></label>
+  <label>قۆناغ / ژوور<input id="evalRoom" type="text" readonly></label>
+  <label>کۆد<input id="evalCode" type="text" readonly></label>
+  <label>ڕەگەز<input id="evalGender" type="text" readonly></label>
+ </div>
+ <h3 class="eval-subheading">بەرواری هەڵسەنگاندن</h3>
+ <div class="eval-date-grid">
+  <label>١- بەرواری هەڵسەنگاندنی یەکەم<input id="evalDate1" type="date"></label>
+  <label>٢- بەرواری هەڵسەنگاندنی دووەم<input id="evalDate2" type="date"></label>
+  <label>٣- بەرواری هەڵسەنگاندنی سێیەم<input id="evalDate3" type="date"></label>
+ </div>
+ <div class="eval-key"><b>کلیلی هەڵسەنگاندن:</b><span><b class="eval-zero">٠</b> هیچ توانایەک نییە</span><span><b class="eval-one">١</b> بە یارمەتی دەتوانێت</span><span><b class="eval-two">٢</b> بە تەواوی دەتوانێت</span></div>
+ <div id="evalTables"></div>
+ <div class="eval-notes"><label for="evalNotes">تێبینی:</label><textarea id="evalNotes" rows="5" placeholder="تێبینی و ڕوونکردنەوە..."></textarea></div>
+ <div class="eval-sign-grid"><label>ناوی واژووکاری یەکەم<input id="evalSigner1"></label><label>ناوی واژووکاری دووەم<input id="evalSigner2"></label><label>ناوی واژووکاری سێیەم<input id="evalSigner3"></label></div>
+ <div class="eval-actions"><button type="button" class="btn primary" id="evalSave">پاشەکەوتکردنی هەڵسەنگاندن</button><button type="button" class="btn" id="evalNew">فۆرمی نوێ</button><button type="button" class="btn" id="evalPrint">چاپکردنی فۆرم</button></div>
+ <p id="evalSaveStatus" class="small" role="status"></p>
+</div>
+<div class="panel"><div class="eval-form-head"><h2>هەڵسەنگاندنە پاشەکەوتکراوەکان</h2><input id="evalSearch" type="search" placeholder="گەڕان بە ناوی منداڵ..."></div><div id="evalSavedList"></div></div></section>
 
 <div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.svg" alt="Kurdistan Save the Children Children’s Fund"></div>
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
@@ -1488,6 +1544,130 @@ if ('serviceWorker' in navigator) {
  });
  const refreshButton=document.getElementById('refreshPage');
  if(refreshButton){refreshButton.addEventListener('pointerdown',function(){refreshButton.classList.add('is-pressed');});['pointerup','pointercancel','pointerleave'].forEach(function(evt){refreshButton.addEventListener(evt,function(){refreshButton.classList.remove('is-pressed');});});refreshButton.addEventListener('click',function(event){event.preventDefault();event.stopPropagation();if(refreshButton.dataset.busy==='1')return;refreshButton.dataset.busy='1';refreshButton.classList.add('is-refreshing');refreshButton.innerHTML='<span>🔄</span>';refreshButton.setAttribute('aria-label','پەڕەکە نوێ دەکرێتەوە');refreshButton.title='پەڕەکە نوێ دەکرێتەوە';window.setTimeout(function(){window.location.reload();},350);});}
+})();
+</script>
+
+<script>
+(function(){
+ const $e=id=>document.getElementById(id);
+ const escE=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const evaluationSections=[
+  {title:'هەڵسەنگاندن (ئەندامەکانی لەش)',items:['ناسیینی ئەندامەکانی لەشی خۆی بە دەست','ناسیینی ئەندامەکانی لەشی کەسانی تر','ناسیینی ئەندامەکانی لەش بە ڕووی وێنە','ناسیینی فرمانەکانی لەش']},
+  {title:'هەڵسەنگاندن (گشتی)',items:['ناسیینی کەل و پەل','ناسیینی خواردەمەنی','ناسیینی جل و بەرگ','ناسیینی میوە','ناسیینی ئاژەڵ','ناسیینی پێشکەشان','ڕەنگەکان و شتەکان','ناسیینی پەنجەکان','ناسیینی شێوە و جۆرەکان','ناسیینی ژینگە و دەوروبەر']},
+  {title:'هەڵسەنگاندن (پاراستنەکان)',items:['ناسیینی پاراستنەکان لە ڕووناکی لەشی خۆیەوە','ناسیینی پاراستنەکان لە ڕووناکی کەل و پەلەکان','ناسیینی پاراستنەکان لە ڕووناکی کەسانی تر']},
+  {title:'هەڵسەنگاندن (پارە)',items:['ناسیینی پارە','ناسیینی نرخەکانی پارە (٢٥٠، ٥٠٠، ١٠٠٠، ١٠٠٠٠، ٢٥٠٠٠)','وەرگرتنەوەی پارە','سەرفکردنی پارە']},
+  {title:'هەڵسەنگاندن (کاتەکان)',items:['ناسیینی شەو و ڕۆژ','ناسیینی کاتەکانی ڕۆژ: بەیانیان، نیوەڕۆیان، عەسران، ئێواران، شەوان','ڕۆژەکانی هەفتە','وەرزەکانی ساڵ','ناسیینی مانگەکانی ساڵ','ناسیینی کاتژمێر']},
+  {title:'هەڵسەنگاندن (دەنگ و قسەکردن)',items:['ناسیینی دەنگ','ناسیینی کەسانی دەوروبەر','ناسیینی ڕەنگەکان','زانینی مولایدی خۆی']},
+  {title:'هەڵسەنگاندن (بیرەوەری)',items:['بیرەوەری','بیرەوەری کورتخایەن','بیرەوەری درێژخایەن']},
+  {title:'هەڵسەنگاندن (پارێزگاری خود)',items:['شێوازی پارێزگاری لە خۆی']},
+  {title:'هەڵسەنگاندن (کوردی)',items:['پیت','برگە','ووشە','ڕستە']},
+  {title:'هەڵسەنگاندن (پیتە کوردییەکان)',letters:['ئ','ا','ب','پ','ت','ج','چ','ح','خ','د','ر','ڕ','ز','ژ','س','ش','ع','غ','ف','ڤ','ق','ک','گ','ل','ڵ','م','ن','و','ۆ','ە','ی','ێ','ء'],tasks:['نووسین','خوێندنەوە','ناسیینەوە']},
+  {title:'هەڵسەنگاندن (پیتە ئینگلیزییەکان)',letters:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),tasks:['نووسین','خوێندنەوە','ناسیینەوە']},
+  {title:'هەڵسەنگاندن (بیرکاری)',items:['زانینی ژمارەکان: نووسین، خوێندنەوە','ناسیینی واتایی ژمارەکان (بۆ نموونە ● ● = دوو بازنە)','ناسیینی ژمارەکان: ژمارە لە نووسین جیا بکاتەوە','کۆکردنەوەیی ژمارەکان (+)','لێدەرکردنی ژمارەکان (−)','لێکدانی ژمارەکان (×)','دابەشکردنی ژمارەکان (÷)','کەرت']},
+  {title:'هەڵسەنگاندن (ئینگلیزی)',items:['پێناسەکردنی وشەکان بە پێی زمان','خوێندنەوەی وشەکان بە پێی مانا','هێماکانی هاوچۆ','ناسیینی دەنگی کار','ناسیینی دەنگی شل','ناسیینی دەنگی ڕەق']},
+  {title:'هەڵسەنگاندن (ماسولکە)',items:['بەکارهێنانی قەڵەم','بەکارهێنانی مەقەست','بەکارهێنانی ڕاستە','خواردن بە پەنجە','خواردن بە کەوچک','خواردن بە چنگاڵ','خواردنی شل بە کەوچک','خواردنەوە بە پەرداخ','بەکارهێنانی قەساب']},
+  {title:'هەڵسەنگاندن (جل و بەرگ)',items:['لە پێدانی گوڵەوە','لە پێکردنی گوڵەوە','لە پێدانی پێڵاو','لە پێکردنی پێڵاو','لە پێدانی پانتۆڵ','لە پێکردنی پانتۆڵ','داکەندنی دەستکێش','لەبەرکردنی دەستکێش','داکەندنی کراس','لەبەرکردنی کراس','کردنەوەی قۆپییە بچووک','داخستنی قۆپییە گەورە','کردنەوەی قۆپییە گەورە','داخستنی قۆپییە بچووک','کردنەوەی زنجیر','داخستنی زنجیر','کردنەوەی قیطان','داخستنی قیطان','کردنەوەی قاپیشی پانتۆڵ','داخستنی قاپیشی پانتۆڵ']},
+  {title:'هەڵسەنگاندن (پاک و خاوێنی)',items:['دەست شتن','ددان شتن','دامەزراندنی قژ','دەست و چاوششتن','تەوالێت']}
+ ];
+ let currentEvalId=null;
+ let currentRatings={};
+ const getEvalRecord=()=> (Array.isArray(window.evaluationRecords)?window.evaluationRecords:[]);
+ function scoreSelect(key,round){
+  const value=currentRatings[key]&&currentRatings[key][round]!==undefined?String(currentRatings[key][round]):'';
+  return '<select class="eval-score" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'"><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
+ }
+ function renderEvalTables(){
+  const host=$e('evalTables');if(!host)return;
+  host.innerHTML=evaluationSections.map((section,si)=>{
+   let rows='';
+   if(section.letters){
+    rows=section.letters.map(letter=>section.tasks.map(task=>{
+     const key='s'+si+'_'+letter+'_'+task;
+     return '<tr><td><b>'+escE(letter)+'</b> — '+escE(task)+'</td><td>'+scoreSelect(key,0)+'</td><td>'+scoreSelect(key,1)+'</td><td>'+scoreSelect(key,2)+'</td></tr>';
+    }).join('')).join('');
+   }else{
+    rows=section.items.map((item,ii)=>{
+     const key='s'+si+'_i'+ii;
+     return '<tr><td>'+escE(item)+'</td><td>'+scoreSelect(key,0)+'</td><td>'+scoreSelect(key,1)+'</td><td>'+scoreSelect(key,2)+'</td></tr>';
+    }).join('');
+   }
+   return '<section class="eval-section"><h3>'+escE(section.title)+'</h3><div class="eval-table-wrap"><table class="eval-table"><thead><tr><th>بابەت / توانایی</th><th>هەڵسەنگاندنی یەکەم</th><th>هەڵسەنگاندنی دووەم</th><th>هەڵسەنگاندنی سێیەم</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+  }).join('');
+ }
+ function fillEvalChildren(selected){
+  const select=$e('evalChild');if(!select)return;
+  const list=Array.isArray(window.children)?window.children:[];
+  select.innerHTML='<option value="">منداڵ هەڵبژێرە</option>'+list.map(c=>'<option value="'+escE(c.id)+'" '+(String(c.id)===String(selected||'')?'selected':'')+'>'+escE(c.name)+' — '+escE(c.room||'')+'</option>').join('');
+  updateEvalChildInfo();
+ }
+ function updateEvalChildInfo(){
+  const c=(window.children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalCode').value=c&&(c.code||c.id)||'';$e('evalGender').value=c&&c.gender||'';
+ }
+ function clearEvalForm(){
+  currentEvalId=null;currentRatings={};fillEvalChildren('');
+  ['evalDate1','evalDate2','evalDate3','evalNotes','evalSigner1','evalSigner2','evalSigner3'].forEach(id=>$e(id).value='');
+  $e('evalFormTitle').textContent='فۆرمی نوێی هەڵسەنگاندن';$e('evalEditStatus').textContent='';
+  renderEvalTables();$e('evalSaveStatus').textContent='';
+ }
+ function loadEvalForm(record){
+  currentEvalId=record.id;currentRatings=record.ratings||{};
+  fillEvalChildren(record.childId);
+  (record.evaluationDates||[]).forEach((v,i)=>{if($e('evalDate'+(i+1)))$e('evalDate'+(i+1)).value=v||'';});
+  $e('evalNotes').value=record.notes||'';
+  ['evalSigner1','evalSigner2','evalSigner3'].forEach((id,i)=>$e(id).value=(record.signers||[])[i]||'');
+  $e('evalFormTitle').textContent='دەستکاریکردنی هەڵسەنگاندن';$e('evalEditStatus').textContent='تۆماری هەڵبژێردراو';
+  renderEvalTables();$e('evalSaveStatus').textContent='';
+  $e('evaluationWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function renderEvalSaved(){
+  const host=$e('evalSavedList');if(!host)return;
+  const q=($e('evalSearch').value||'').trim().toLocaleLowerCase();
+  const list=getEvalRecord().filter(r=>!q||String(r.childName||'').toLocaleLowerCase().includes(q)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  host.innerHTML=list.length?list.map(r=>'<div class="eval-saved-item"><div><b>'+escE(r.childName)+'</b><div class="small">بەروار: '+escE((r.evaluationDates||[]).filter(Boolean).join(' / ')||'تۆمار نەکراوە')+'</div></div><div class="eval-saved-actions"><button type="button" class="btn" data-eval-edit="'+escE(r.id)+'">کردنەوە</button>'+(window.isAdmin?'<button type="button" class="btn danger" data-eval-delete="'+escE(r.id)+'">سڕینەوە</button>':'')+'</div></div>').join(''):'<p class="small">هێشتا هیچ هەڵسەنگاندنێک پاشەکەوت نەکراوە.</p>';
+ }
+ function renderEval(){
+  fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
+  renderEvalTables();renderEvalSaved();
+  const save=$e('evalSave');if(save){save.disabled=!window.isAdmin;save.title=window.isAdmin?'':'بۆ پاشەکەوتکردن بە PIN ـی بەڕێوەبەر بچۆ ژوورەوە.';}
+ }
+ function saveEval(){
+  if(!window.isAdmin){$e('evalSaveStatus').textContent='تەنها بەڕێوەبەری سیستەم دەتوانێت هەڵسەنگاندن پاشەکەوت بکات؛ تکایە بە PIN بچۆ ژوورەوە.';return;}
+  const child=(window.children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  if(!child){$e('evalSaveStatus').textContent='تکایە منداڵێک هەڵبژێرە.';return;}
+  const ratings={};
+  document.querySelectorAll('#evalTables [data-eval-key]').forEach(el=>{
+   const key=el.dataset.evalKey,round=Number(el.dataset.evalRound);
+   if(!ratings[key])ratings[key]=['','',''];
+   ratings[key][round]=el.value;
+  });
+  const now=new Date().toISOString();
+  const old=getEvalRecord().find(x=>x.id===currentEvalId);
+  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:child.code||child.id,gender:child.gender||'',evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
+  const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);window.evaluationRecords=arr;
+  localStorage.setItem('center_evaluation_records',JSON.stringify(arr));
+  $e('evalSaveStatus').textContent='هەڵسەنگاندن لە مۆبایل پاشەکەوت کرا؛ هاوبەشکردن لەگەڵ سێرڤەر دەکرێت...';
+  if(typeof window.syncToServer==='function')window.syncToServer().then(ok=>{$e('evalSaveStatus').textContent=ok?'هەڵسەنگاندن پاشەکەوت و هاوبەش کرا.':'لە مۆبایل پاشەکەوت کرا، بەڵام هاوبەشکردنی سێرڤەر سەرکەوتوو نەبوو.';});
+  renderEvalSaved();
+ }
+ document.addEventListener('click',e=>{
+  const edit=e.target.closest('[data-eval-edit]');if(edit){const r=getEvalRecord().find(x=>x.id===edit.dataset.evalEdit);if(r)loadEvalForm(r);}
+  const del=e.target.closest('[data-eval-delete]');if(del){if(!window.isAdmin)return;if(!confirm('دڵنیایت لە سڕینەوەی ئەم هەڵسەنگاندنە؟'))return;window.evaluationRecords=getEvalRecord().filter(x=>x.id!==del.dataset.evalDelete);localStorage.setItem('center_evaluation_records',JSON.stringify(window.evaluationRecords));if(typeof window.syncToServer==='function')window.syncToServer();renderEvalSaved();}
+ });
+ document.addEventListener('change',e=>{if(e.target.id==='evalChild')updateEvalChildInfo();});
+ $e('evalSave').addEventListener('click',saveEval);
+ $e('evalNew').addEventListener('click',clearEvalForm);
+ $e('evalPrint').addEventListener('click',()=>window.print());
+ $e('evalSearch').addEventListener('input',renderEvalSaved);
+ document.querySelectorAll('.group-tab[data-group="evaluation"]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(renderEval,0)));
+ document.querySelectorAll('[data-back-groups]').forEach(btn=>btn.addEventListener('click',()=>{}));
+ const oldOpenGroup=window.openGroup;
+ if(typeof oldOpenGroup==='function')window.openGroup=function(group,source){oldOpenGroup(group,source);if(group==='evaluation')renderEval();};
+ const oldConnect=window.connectSharedData;
+ if(typeof oldConnect==='function')window.connectSharedData=async function(){await oldConnect();renderEval();};
+ const oldRender=window.render;
+ if(typeof oldRender==='function')window.render=function(){oldRender();renderEvalSaved();};
+ renderEval();
 })();
 </script>
 </body></html>
