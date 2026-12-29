@@ -1465,8 +1465,8 @@ function openGroup(group,sourceButton){
  $('evaluationWorkspace').classList.toggle('hidden',group!=='evaluation');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
  const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace',evaluation:'evaluationWorkspace'})[group]);
- // بەشی ڕۆژانە بەبێ چاوەڕوانی و ئەنیمەیشنی درێژ بکەرەوە.
- if(group==='daily')return;
+ // ڕۆژانە و هەڵسەنگاندن بەبێ ئەنیمەیشنی قورس بکەرەوە بۆ خێرایی زیاتر.
+ if(group==='daily'||group==='evaluation')return;
  if(!workspace||!sourceButton||!workspace.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const tile=sourceButton.getBoundingClientRect();
  const page=workspace.getBoundingClientRect();
@@ -1676,7 +1676,8 @@ if ('serviceWorker' in navigator) {
  }
  function renderEval(){
   fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
-  renderEvalTables();renderEvalSaved();
+  // خشتەی نمرەکان تەنها کاتێک دروست بکرێت کە فۆڕمەکە دەکرێتەوە.
+  renderEvalSaved();
   const save=$e('evalSave');if(save){save.disabled=false;save.title='پاشەکەوتکردنی هەڵسەنگاندن';}
  }
  function saveEval(){
@@ -1716,7 +1717,6 @@ if ('serviceWorker' in navigator) {
   $e('evalSearch').value='';fillEvalChildren('');renderEvalSaved();
  }));
 
- document.querySelectorAll('.group-tab[data-group="evaluation"]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(renderEval,0)));
  document.querySelectorAll('[data-back-groups]').forEach(btn=>btn.addEventListener('click',()=>{}));
  const originalOpenGroup=openGroup;
  openGroup=function(group,source){originalOpenGroup(group,source);if(group==='evaluation')renderEval();};
