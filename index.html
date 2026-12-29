@@ -640,7 +640,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
   <label>بەرواری لەدایکبوون<input id="evalBirth" type="date" readonly></label>
   <label>قۆناغ / ژوور<input id="evalRoom" type="text" readonly></label>
   <label>کۆد<input id="evalCode" type="text" readonly></label>
-  <label>ڕەگەز<input id="evalGender" type="text" readonly></label>
+  <label>جۆری کێشە<input id="evalIssue" type="text" placeholder="جۆری کێشە بنووسە"></label>
  </div>
  <h3 class="eval-subheading">بەرواری هەڵسەنگاندن</h3>
  <div class="eval-date-grid">
@@ -1561,7 +1561,7 @@ if ('serviceWorker' in navigator) {
  const escE=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const evaluationSections=[
   {title:'هەڵسەنگاندن (ئەندامەکانی لەش)',items:['ناسیینی ئەندامەکانی لەشی خۆی بە دەست','ناسیینی ئەندامەکانی لەشی کەسانی تر','ناسیینی ئەندامەکانی لەش بە ڕووی وێنە','ناسیینی فرمانەکانی لەش']},
-  {title:'هەڵسەنگاندن (گشتی)',items:['ناسیینی کەل و پەل','ناسیینی خواردەمەنی','ناسیینی جل و بەرگ','ناسیینی میوە','ناسیینی ئاژەڵ','ناسیینی پێشکەشان','ڕەنگەکان و شتەکان','ناسیینی پەنجەکان','ناسیینی شێوە و جۆرەکان','ناسیینی ژینگە و دەوروبەر']},
+  {title:'هەڵسەنگاندن (گشتی)',items:['ناسیینی کەل و پەل','ناسیینی خواردەمەنی','ناسیینی جل و بەرگ','ناسیینی میوە','ناسیینی ئاژەڵ','ناسیینی پێشەکان','ڕێکخستنی کەل و پەل لەگەڵ وێنە','ناسیینی ڕەنگەکان','ناسیینی شێوەئەندازەییەکان','ناسیینی دەزگایەکان']},
   {title:'هەڵسەنگاندن (پاراستنەکان)',items:['ناسیینی پاراستنەکان لە ڕووناکی لەشی خۆیەوە','ناسیینی پاراستنەکان لە ڕووناکی کەل و پەلەکان','ناسیینی پاراستنەکان لە ڕووناکی کەسانی تر']},
   {title:'هەڵسەنگاندن (پارە)',items:['ناسیینی پارە','ناسیینی نرخەکانی پارە (٢٥٠، ٥٠٠، ١٠٠٠، ١٠٠٠٠، ٢٥٠٠٠)','وەرگرتنەوەی پارە','سەرفکردنی پارە']},
   {title:'هەڵسەنگاندن (کاتەکان)',items:['ناسیینی شەو و ڕۆژ','ناسیینی کاتەکانی ڕۆژ: بەیانیان، نیوەڕۆیان، عەسران، ئێواران، شەوان','ڕۆژەکانی هەفتە','وەرزەکانی ساڵ','ناسیینی مانگەکانی ساڵ','ناسیینی کاتژمێر']},
@@ -1614,7 +1614,7 @@ if ('serviceWorker' in navigator) {
  }
  function clearEvalForm(){
   currentEvalId=null;currentRatings={};fillEvalChildren('');
-  ['evalDate1','evalDate2','evalDate3','evalNotes','evalSigner1','evalSigner2','evalSigner3'].forEach(id=>$e(id).value='');
+  ['evalDate1','evalDate2','evalDate3','evalIssue','evalNotes','evalSigner1','evalSigner2','evalSigner3'].forEach(id=>$e(id).value='');
   $e('evalFormTitle').textContent='فۆرمی نوێی هەڵسەنگاندن';$e('evalEditStatus').textContent='';
   renderEvalTables();$e('evalSaveStatus').textContent='';
  }
@@ -1622,7 +1622,7 @@ if ('serviceWorker' in navigator) {
   currentEvalId=record.id;currentRatings=record.ratings||{};
   fillEvalChildren(record.childId);
   (record.evaluationDates||[]).forEach((v,i)=>{if($e('evalDate'+(i+1)))$e('evalDate'+(i+1)).value=v||'';});
-  $e('evalNotes').value=record.notes||'';
+  $e('evalIssue').value=record.issue||'';$e('evalNotes').value=record.notes||'';
   ['evalSigner1','evalSigner2','evalSigner3'].forEach((id,i)=>$e(id).value=(record.signers||[])[i]||'');
   $e('evalFormTitle').textContent='دەستکاریکردنی هەڵسەنگاندن';$e('evalEditStatus').textContent='تۆماری هەڵبژێردراو';
   renderEvalTables();$e('evalSaveStatus').textContent='';
@@ -1651,7 +1651,7 @@ if ('serviceWorker' in navigator) {
   });
   const now=new Date().toISOString();
   const old=getEvalRecord().find(x=>x.id===currentEvalId);
-  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:child.code||child.id,gender:child.gender||'',evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
+  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:child.code||child.id,gender:child.gender||'',issue:$e('evalIssue').value,evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
   const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);evaluationRecords=arr;
   localStorage.setItem('center_evaluation_records',JSON.stringify(arr));
   $e('evalSaveStatus').textContent='هەڵسەنگاندن لە مۆبایل پاشەکەوت کرا؛ هاوبەشکردن لەگەڵ سێرڤەر دەکرێت...';
