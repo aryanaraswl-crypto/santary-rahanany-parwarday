@@ -45,7 +45,8 @@ export default async function handler(req, res) {
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
-      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule()};
+      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[]};
+      if(!Array.isArray(data.evaluationRecords)) data.evaluationRecords=[];
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
       if(!Array.isArray(data.naturalTrainers) || data.naturalTrainers.length !== 3) data.naturalTrainers=emptyNaturalTrainers();
       if(!validNaturalSchedule(data.naturalSchedule)) data.naturalSchedule=emptyNaturalSchedule();
@@ -56,7 +57,8 @@ export default async function handler(req, res) {
     const read=await fetch(endpoint+'?id=eq.main&select=data',{headers});
     if(!read.ok) throw new Error('Database read failed');
     const rows=await read.json();
-    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers()};
+    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[]};
+    if(!Array.isArray(current.evaluationRecords)) current.evaluationRecords=[];
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
     if(!validNaturalSchedule(current.naturalSchedule)) current.naturalSchedule=emptyNaturalSchedule();
     let next;
@@ -68,6 +70,9 @@ export default async function handler(req, res) {
         return res.status(400).json({error:'Invalid data format.'});
       if(body.children.length>100||body.records.length>20000)
         return res.status(413).json({error:'Data limit exceeded.'});
+      const evaluationRecords=body.evaluationRecords===undefined?current.evaluationRecords:body.evaluationRecords;
+      if(!Array.isArray(evaluationRecords)||evaluationRecords.length>5000||evaluationRecords.some(r=>!r||typeof r.id!=='string'||r.id.length>120||typeof r.childId!=='string'||r.childId.length>120||typeof r.childName!=='string'||r.childName.length>120||!Array.isArray(r.evaluationDates)||r.evaluationDates.length!==3||!r.ratings||typeof r.ratings!=='object'||Array.isArray(r.ratings)))
+        return res.status(400).json({error:'Invalid child evaluation data.'});
       const weeklyGroups=body.weeklyGroups===undefined?current.weeklyGroups:body.weeklyGroups;
       const naturalTrainers=body.naturalTrainers===undefined?(current.naturalTrainers||emptyNaturalTrainers()):body.naturalTrainers;
       if(!validWeeklyGroups(weeklyGroups))
@@ -78,7 +83,7 @@ export default async function handler(req, res) {
       if(!validNaturalSchedule(naturalSchedule))
         return res.status(400).json({error:'Invalid natural therapy schedule.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],
-        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule};
+        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords};
     } else {
       if(!body||!Array.isArray(body.records)||
         Object.keys(body).some(k=>!['records','weeklyGroups','naturalSchedule'].includes(k)))
