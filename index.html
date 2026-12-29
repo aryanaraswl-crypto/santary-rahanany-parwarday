@@ -798,6 +798,7 @@ function normalizeNaturalSchedule(value){
 let naturalSchedule=normalizeNaturalSchedule(get('center_natural_schedule',emptyNaturalSchedule()));
 let naturalSelected=-1;
 let children=get('center_children',[]).map(c=>({...c,room:ROOM_MAP[c.room]||c.room})),records=get('center_records',[]);
+let evaluationRecords=get('center_evaluation_records',[]);
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function scheduleDayLabel(key,label){const index=['sun','mon','tue','wed','thu'].indexOf(key);if(index<0)return label;const d=new Date();const weekday=d.getDay();const offset=weekday<=4?index-weekday:7-weekday+index;d.setDate(d.getDate()+offset);return label+' ('+d.toLocaleDateString('ckb-IQ',{day:'numeric',month:'numeric'})+')';}
@@ -1571,7 +1572,7 @@ if ('serviceWorker' in navigator) {
  ];
  let currentEvalId=null;
  let currentRatings={};
- const getEvalRecord=()=> (Array.isArray(window.evaluationRecords)?window.evaluationRecords:[]);
+ const getEvalRecord=()=> (Array.isArray(evaluationRecords)?evaluationRecords:[]);
  function scoreSelect(key,round){
   const value=currentRatings[key]&&currentRatings[key][round]!==undefined?String(currentRatings[key][round]):'';
   return '<select class="eval-score" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'"><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
@@ -1596,12 +1597,12 @@ if ('serviceWorker' in navigator) {
  }
  function fillEvalChildren(selected){
   const select=$e('evalChild');if(!select)return;
-  const list=Array.isArray(window.children)?window.children:[];
+  const list=Array.isArray(children)?children:[];
   select.innerHTML='<option value="">منداڵ هەڵبژێرە</option>'+list.map(c=>'<option value="'+escE(c.id)+'" '+(String(c.id)===String(selected||'')?'selected':'')+'>'+escE(c.name)+' — '+escE(c.room||'')+'</option>').join('');
   updateEvalChildInfo();
  }
  function updateEvalChildInfo(){
-  const c=(window.children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  const c=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
   $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalCode').value=c&&(c.code||c.id)||'';$e('evalGender').value=c&&c.gender||'';
  }
  function clearEvalForm(){
@@ -1624,16 +1625,16 @@ if ('serviceWorker' in navigator) {
   const host=$e('evalSavedList');if(!host)return;
   const q=($e('evalSearch').value||'').trim().toLocaleLowerCase();
   const list=getEvalRecord().filter(r=>!q||String(r.childName||'').toLocaleLowerCase().includes(q)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
-  host.innerHTML=list.length?list.map(r=>'<div class="eval-saved-item"><div><b>'+escE(r.childName)+'</b><div class="small">بەروار: '+escE((r.evaluationDates||[]).filter(Boolean).join(' / ')||'تۆمار نەکراوە')+'</div></div><div class="eval-saved-actions"><button type="button" class="btn" data-eval-edit="'+escE(r.id)+'">کردنەوە</button>'+(window.isAdmin?'<button type="button" class="btn danger" data-eval-delete="'+escE(r.id)+'">سڕینەوە</button>':'')+'</div></div>').join(''):'<p class="small">هێشتا هیچ هەڵسەنگاندنێک پاشەکەوت نەکراوە.</p>';
+  host.innerHTML=list.length?list.map(r=>'<div class="eval-saved-item"><div><b>'+escE(r.childName)+'</b><div class="small">بەروار: '+escE((r.evaluationDates||[]).filter(Boolean).join(' / ')||'تۆمار نەکراوە')+'</div></div><div class="eval-saved-actions"><button type="button" class="btn" data-eval-edit="'+escE(r.id)+'">کردنەوە</button>'+(isAdmin?'<button type="button" class="btn danger" data-eval-delete="'+escE(r.id)+'">سڕینەوە</button>':'')+'</div></div>').join(''):'<p class="small">هێشتا هیچ هەڵسەنگاندنێک پاشەکەوت نەکراوە.</p>';
  }
  function renderEval(){
   fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
   renderEvalTables();renderEvalSaved();
-  const save=$e('evalSave');if(save){save.disabled=!window.isAdmin;save.title=window.isAdmin?'':'بۆ پاشەکەوتکردن بە PIN ـی بەڕێوەبەر بچۆ ژوورەوە.';}
+  const save=$e('evalSave');if(save){save.disabled=!isAdmin;save.title=isAdmin?'':'بۆ پاشەکەوتکردن بە PIN ـی بەڕێوەبەر بچۆ ژوورەوە.';}
  }
  function saveEval(){
-  if(!window.isAdmin){$e('evalSaveStatus').textContent='تەنها بەڕێوەبەری سیستەم دەتوانێت هەڵسەنگاندن پاشەکەوت بکات؛ تکایە بە PIN بچۆ ژوورەوە.';return;}
-  const child=(window.children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  if(!isAdmin){$e('evalSaveStatus').textContent='تەنها بەڕێوەبەری سیستەم دەتوانێت هەڵسەنگاندن پاشەکەوت بکات؛ تکایە بە PIN بچۆ ژوورەوە.';return;}
+  const child=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
   if(!child){$e('evalSaveStatus').textContent='تکایە منداڵێک هەڵبژێرە.';return;}
   const ratings={};
   document.querySelectorAll('#evalTables [data-eval-key]').forEach(el=>{
@@ -1644,7 +1645,7 @@ if ('serviceWorker' in navigator) {
   const now=new Date().toISOString();
   const old=getEvalRecord().find(x=>x.id===currentEvalId);
   const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:child.code||child.id,gender:child.gender||'',evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
-  const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);window.evaluationRecords=arr;
+  const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);evaluationRecords=arr;
   localStorage.setItem('center_evaluation_records',JSON.stringify(arr));
   $e('evalSaveStatus').textContent='هەڵسەنگاندن لە مۆبایل پاشەکەوت کرا؛ هاوبەشکردن لەگەڵ سێرڤەر دەکرێت...';
   if(typeof window.syncToServer==='function')window.syncToServer().then(ok=>{$e('evalSaveStatus').textContent=ok?'هەڵسەنگاندن پاشەکەوت و هاوبەش کرا.':'لە مۆبایل پاشەکەوت کرا، بەڵام هاوبەشکردنی سێرڤەر سەرکەوتوو نەبوو.';});
@@ -1652,7 +1653,7 @@ if ('serviceWorker' in navigator) {
  }
  document.addEventListener('click',e=>{
   const edit=e.target.closest('[data-eval-edit]');if(edit){const r=getEvalRecord().find(x=>x.id===edit.dataset.evalEdit);if(r)loadEvalForm(r);}
-  const del=e.target.closest('[data-eval-delete]');if(del){if(!window.isAdmin)return;if(!confirm('دڵنیایت لە سڕینەوەی ئەم هەڵسەنگاندنە؟'))return;window.evaluationRecords=getEvalRecord().filter(x=>x.id!==del.dataset.evalDelete);localStorage.setItem('center_evaluation_records',JSON.stringify(window.evaluationRecords));if(typeof window.syncToServer==='function')window.syncToServer();renderEvalSaved();}
+  const del=e.target.closest('[data-eval-delete]');if(del){if(!isAdmin)return;if(!confirm('دڵنیایت لە سڕینەوەی ئەم هەڵسەنگاندنە؟'))return;evaluationRecords=getEvalRecord().filter(x=>x.id!==del.dataset.evalDelete);localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));if(typeof window.syncToServer==='function')window.syncToServer();renderEvalSaved();}
  });
  document.addEventListener('change',e=>{if(e.target.id==='evalChild')updateEvalChildInfo();});
  $e('evalSave').addEventListener('click',saveEval);
