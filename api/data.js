@@ -4,6 +4,8 @@ const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
   id:i+1, teacher:'', days:{sun:[],mon:[],tue:[],wed:[],thu:[]}
 }));
 const emptyNaturalTrainers = () => ['', '', ''];
+const emptyEvaluationControls = () => [false, false, false];
+const validEvaluationControls = value => Array.isArray(value) && value.length === 3 && value.every(x => typeof x === 'boolean');
 const naturalDayKeys = ['sun','mon','tue','wed','thu'];
 const emptyNaturalSchedule = () => Array.from({length:3},()=>Object.fromEntries(naturalDayKeys.map(key=>[key,[]])));
 const validNaturalSchedule = (value) => Array.isArray(value) && value.length === 3 && value.every(window => window && naturalDayKeys.every(key => Array.isArray(window[key]) && window[key].length <= 5 && window[key].every(item => item === null || (typeof item === 'string' && item.trim().length > 0 && item.length <= 100) || (item && typeof item.name === 'string' && item.name.trim().length > 0 && item.name.length <= 100 && typeof item.arrival === 'string' && (item.arrival === '' || /^([01]\d|2[0-3]):[0-5]\d$/.test(item.arrival))))));
@@ -45,8 +47,9 @@ export default async function handler(req, res) {
       const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
-      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[]};
+      const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[],evaluationControls:emptyEvaluationControls()};
       if(!Array.isArray(data.evaluationRecords)) data.evaluationRecords=[];
+      if(!validEvaluationControls(data.evaluationControls)) data.evaluationControls=emptyEvaluationControls();
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
       if(!Array.isArray(data.naturalTrainers) || data.naturalTrainers.length !== 3) data.naturalTrainers=emptyNaturalTrainers();
       if(!validNaturalSchedule(data.naturalSchedule)) data.naturalSchedule=emptyNaturalSchedule();
@@ -57,8 +60,9 @@ export default async function handler(req, res) {
     const read=await fetch(endpoint+'?id=eq.main&select=data',{headers});
     if(!read.ok) throw new Error('Database read failed');
     const rows=await read.json();
-    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[]};
+    const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[],evaluationControls:emptyEvaluationControls()};
     if(!Array.isArray(current.evaluationRecords)) current.evaluationRecords=[];
+    if(!validEvaluationControls(current.evaluationControls)) current.evaluationControls=emptyEvaluationControls();
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
     if(!validNaturalSchedule(current.naturalSchedule)) current.naturalSchedule=emptyNaturalSchedule();
     let next;
@@ -71,6 +75,8 @@ export default async function handler(req, res) {
       if(body.children.length>100||body.records.length>20000)
         return res.status(413).json({error:'Data limit exceeded.'});
       const evaluationRecords=body.evaluationRecords===undefined?current.evaluationRecords:body.evaluationRecords;
+      const evaluationControls=body.evaluationControls===undefined?current.evaluationControls:body.evaluationControls;
+      if(!validEvaluationControls(evaluationControls)) return res.status(400).json({error:'Invalid evaluation controls.'});
       if(!Array.isArray(evaluationRecords)||evaluationRecords.length>5000||evaluationRecords.some(r=>!r||typeof r.id!=='string'||r.id.length>120||typeof r.childId!=='string'||r.childId.length>120||typeof r.childName!=='string'||r.childName.length>120||!Array.isArray(r.evaluationDates)||r.evaluationDates.length!==3||!r.ratings||typeof r.ratings!=='object'||Array.isArray(r.ratings)))
         return res.status(400).json({error:'Invalid child evaluation data.'});
       const weeklyGroups=body.weeklyGroups===undefined?current.weeklyGroups:body.weeklyGroups;
@@ -83,7 +89,7 @@ export default async function handler(req, res) {
       if(!validNaturalSchedule(naturalSchedule))
         return res.status(400).json({error:'Invalid natural therapy schedule.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],
-        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords};
+        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords,evaluationControls};
     } else {
       if(!body||!Array.isArray(body.records)||
         Object.keys(body).some(k=>!['records','weeklyGroups','naturalSchedule','evaluationRecords'].includes(k)))
@@ -124,6 +130,18 @@ export default async function handler(req, res) {
             return res.status(403).json({error:'Assessment must belong to a child in the shared center list.'});
           if(index>=0&&String(mergedEvaluations[index].childId)!==String(item.childId))
             return res.status(403).json({error:'An assessment cannot be reassigned to another child.'});
+          for(let round=0;round<3;round++) if(!current.evaluationControls[round]) {
+            const before=index>=0?mergedEvaluations[index]:null;
+            const beforeDate=before?.evaluationDates?.[round]||'';
+            const afterDate=item.evaluationDates?.[round]||'';
+            const beforeSigner=before?.signers?.[round]||'';
+            const afterSigner=item.signers?.[round]||'';
+            if(beforeDate!==afterDate || beforeSigner!==afterSigner)
+              return res.status(403).json({error:'This assessment round is locked by the administrator.'});
+            const keys=new Set([...Object.keys(before?.ratings||{}),...Object.keys(item.ratings||{})]);
+            for(const key of keys) if(String(before?.ratings?.[key]?.[round]??'')!==String(item.ratings?.[key]?.[round]??''))
+              return res.status(403).json({error:'This assessment round is locked by the administrator.'});
+          }
           if(index<0) mergedEvaluations.push(item);
           else if(String(item.updatedAt||'')>=String(mergedEvaluations[index].updatedAt||'')) mergedEvaluations[index]=item;
         }
@@ -162,7 +180,7 @@ export default async function handler(req, res) {
           return res.status(403).json({error:'Only the administrator can change teacher names.'});
         weeklyGroups=submitted.map((g,i)=>({...g,teacher:String(existing[i]?.teacher||'')}));
       }
-      next={...current,records:merged,weeklyGroups,naturalSchedule,evaluationRecords};
+      next={...current,records:merged,weeklyGroups,naturalSchedule,evaluationRecords,evaluationControls:current.evaluationControls};
     }
 
     const saved=await fetch(endpoint+'?on_conflict=id',{
