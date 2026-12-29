@@ -1685,6 +1685,7 @@ if ('serviceWorker' in navigator) {
  function renderEval(){
   renderEvalControls();
   fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
+  if(!$e('evalFormArea').classList.contains('hidden'))renderEvalTables();
   // خشتەی نمرەکان تەنها کاتێک دروست بکرێت کە فۆڕمەکە دەکرێتەوە.
   renderEvalSaved();
   const save=$e('evalSave');if(save){save.disabled=false;save.title='پاشەکەوتکردنی هەڵسەنگاندن';}
