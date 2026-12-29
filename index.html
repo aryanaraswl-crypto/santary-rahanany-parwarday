@@ -578,7 +578,7 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
 #evaluationWorkspace input,#evaluationWorkspace select,#evaluationWorkspace textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 #evaluationWorkspace input[readonly]{opacity:.8}
 #evaluationWorkspace .eval-subheading{margin:18px 0 10px;color:var(--blue)}
-#evaluationWorkspace .eval-key{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:12px;background:#f4f8fc;border:1px solid #dce8f3;border-radius:10px;font-size:12px}
+#evaluationWorkspace .eval-key{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:16px 0;padding:12px;background:#f4f8fc;border:1px solid #dce8f3;border-radius:10px;font-size:12px}
 #evaluationWorkspace .eval-zero{color:#c0392b}#evaluationWorkspace .eval-one{color:#b7791f}#evaluationWorkspace .eval-two{color:#168653}
 #evaluationWorkspace .eval-section{margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel,#fff)}
 #evaluationWorkspace .eval-section h3{margin:0;padding:12px;background:#e7edf4;color:#173d5e;font-size:15px}
@@ -639,7 +639,8 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
   <label>ناوی منداڵ<select id="evalChild"><option value="">منداڵ هەڵبژێرە</option></select></label>
   <label>بەرواری لەدایکبوون<input id="evalBirth" type="date" readonly></label>
   <label>قۆناغ / ژوور<input id="evalRoom" type="text" readonly></label>
-  <label>کۆد<input id="evalCode" type="text" readonly></label>
+  <label>حاڵەت<input id="evalStatus" type="text" readonly></label>
+  <label>کۆد<input id="evalCode" type="text" placeholder="کۆدی منداڵ بە دەست بنووسە"></label>
   <label>جۆری کێشە<input id="evalIssue" type="text" placeholder="جۆری کێشە بنووسە"></label>
  </div>
  <h3 class="eval-subheading">بەرواری هەڵسەنگاندن</h3>
@@ -1615,10 +1616,10 @@ if ('serviceWorker' in navigator) {
  }
  function updateEvalChildInfo(){
   const c=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
-  $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalCode').value=c&&(c.code||c.id)||'';
+  $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalStatus').value=c&&c.status||'';if(!$e('evalCode').value||!currentEvalId)$e('evalCode').value=c&&c.code||'';
  }
  function clearEvalForm(){
-  currentEvalId=null;currentRatings={};fillEvalChildren('');
+  currentEvalId=null;currentRatings={};$e('evalCode').value='';fillEvalChildren('');
   ['evalDate1','evalDate2','evalDate3','evalIssue','evalNotes','evalSigner1','evalSigner2','evalSigner3'].forEach(id=>$e(id).value='');
   $e('evalFormTitle').textContent='فۆرمی نوێی هەڵسەنگاندن';$e('evalEditStatus').textContent='';
   renderEvalTables();$e('evalSaveStatus').textContent='';
@@ -1627,7 +1628,7 @@ if ('serviceWorker' in navigator) {
   currentEvalId=record.id;currentRatings=record.ratings||{};
   fillEvalChildren(record.childId);
   (record.evaluationDates||[]).forEach((v,i)=>{if($e('evalDate'+(i+1)))$e('evalDate'+(i+1)).value=v||'';});
-  $e('evalIssue').value=record.issue||'';$e('evalNotes').value=record.notes||'';
+  $e('evalIssue').value=record.issue||'';$e('evalCode').value=record.code||'';$e('evalNotes').value=record.notes||'';
   ['evalSigner1','evalSigner2','evalSigner3'].forEach((id,i)=>$e(id).value=(record.signers||[])[i]||'');
   $e('evalFormTitle').textContent='دەستکاریکردنی هەڵسەنگاندن';$e('evalEditStatus').textContent='تۆماری هەڵبژێردراو';
   renderEvalTables();$e('evalSaveStatus').textContent='';
@@ -1655,7 +1656,7 @@ if ('serviceWorker' in navigator) {
   });
   const now=new Date().toISOString();
   const old=getEvalRecord().find(x=>x.id===currentEvalId);
-  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:child.code||child.id,gender:child.gender||'',issue:$e('evalIssue').value,evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
+  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:$e('evalCode').value.trim(),gender:child.gender||'',status:child.status||'',issue:$e('evalIssue').value,evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
   const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);evaluationRecords=arr;
   localStorage.setItem('center_evaluation_records',JSON.stringify(arr));
   $e('evalSaveStatus').textContent='هەڵسەنگاندن لە مۆبایل پاشەکەوت کرا؛ هاوبەشکردن لەگەڵ سێرڤەر دەکرێت...';
