@@ -578,7 +578,7 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
 #evaluationWorkspace input,#evaluationWorkspace select,#evaluationWorkspace textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 #evaluationWorkspace input[readonly]{opacity:.8}
 #evaluationWorkspace .eval-subheading{margin:18px 0 10px;color:var(--blue)}
-#evaluationWorkspace .eval-key{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:7px;margin:16px 0;padding:12px;background:#f4f8fc;border:1px solid #dce8f3;border-radius:10px;font-size:12px}#evaluationWorkspace .eval-key> b{flex-basis:auto}#evaluationWorkspace .eval-key>span{white-space:normal}
+.eval-score-explain{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:6px 0 12px;font-weight:600}#evaluationWorkspace .eval-key{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:7px;margin:16px 0;padding:12px;background:#f4f8fc;border:1px solid #dce8f3;border-radius:10px;font-size:12px}#evaluationWorkspace .eval-key> b{flex-basis:auto}#evaluationWorkspace .eval-key>span{white-space:normal}
 #evaluationWorkspace .eval-zero{color:#c0392b}#evaluationWorkspace .eval-one{color:#b7791f}#evaluationWorkspace .eval-two{color:#168653}
 #evaluationWorkspace .eval-section{margin:16px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel,#fff)}
 #evaluationWorkspace .eval-section h3{margin:0;padding:12px;background:#e7edf4;color:#173d5e;font-size:15px}
@@ -632,7 +632,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
  </div>
 </section>
 
-<section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە. نمرەکان: ٠ = هیچ توانایەک نییە، ١ = بە یارمەتی دەتوانێت، ٢ = بە تەواوی دەتوانێت.</p><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
+<section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە.</p><p>نمرەکان:</p><div class="eval-score-explain"><div>٠ = هیچ توانایەکی نییە</div><div>١ = بە یارمەتی دەتوانێت</div><div>٢ = بە تەواوی دەتوانێت</div></div><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
 <div class="panel eval-form-panel">
  <div class="eval-form-head"><h2 id="evalFormTitle">فۆرمی نوێی هەڵسەنگاندن</h2><span id="evalEditStatus" class="small"></span></div>
  <div class="eval-meta-grid">
