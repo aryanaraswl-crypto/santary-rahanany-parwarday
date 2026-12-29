@@ -86,7 +86,7 @@ export default async function handler(req, res) {
         teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords};
     } else {
       if(!body||!Array.isArray(body.records)||
-        Object.keys(body).some(k=>!['records','weeklyGroups','naturalSchedule'].includes(k)))
+        Object.keys(body).some(k=>!['records','weeklyGroups','naturalSchedule','evaluationRecords'].includes(k)))
         return res.status(403).json({error:'Staff can only record attendance.'});
 
       const allowed=new Set((current.children||[]).map(c=>String(c.id)));
@@ -108,6 +108,27 @@ export default async function handler(req, res) {
       if(acceptedRecords===0 && body.records.length>0)
         return res.status(400).json({error:'No attendance records match the shared child list. Sign in as administrator to sync the child list first.'});
       if(merged.length>20000) return res.status(413).json({error:'Data limit exceeded.'});
+
+      let evaluationRecords=current.evaluationRecords||[];
+      if(body.evaluationRecords!==undefined) {
+        if(!Array.isArray(body.evaluationRecords)||body.evaluationRecords.length>5000)
+          return res.status(400).json({error:'Invalid child evaluation data.'});
+        const mergedEvaluations=[...evaluationRecords];
+        for(const item of body.evaluationRecords) {
+          if(!item||typeof item.id!=='string'||item.id.length>120||typeof item.childId!=='string'||item.childId.length>120||
+            typeof item.childName!=='string'||item.childName.length>120||!Array.isArray(item.evaluationDates)||item.evaluationDates.length!==3||
+            !item.ratings||typeof item.ratings!=='object'||Array.isArray(item.ratings))
+            return res.status(400).json({error:'Invalid child evaluation data.'});
+          const index=mergedEvaluations.findIndex(existing=>existing.id===item.id);
+          if(index<0&&!allowed.has(String(item.childId)))
+            return res.status(403).json({error:'Assessment must belong to a child in the shared center list.'});
+          if(index>=0&&String(mergedEvaluations[index].childId)!==String(item.childId))
+            return res.status(403).json({error:'An assessment cannot be reassigned to another child.'});
+          if(index<0) mergedEvaluations.push(item);
+          else if(String(item.updatedAt||'')>=String(mergedEvaluations[index].updatedAt||'')) mergedEvaluations[index]=item;
+        }
+        evaluationRecords=mergedEvaluations;
+      }
 
       let naturalSchedule=current.naturalSchedule;
       if(body.naturalSchedule!==undefined) {
@@ -141,7 +162,7 @@ export default async function handler(req, res) {
           return res.status(403).json({error:'Only the administrator can change teacher names.'});
         weeklyGroups=submitted.map((g,i)=>({...g,teacher:String(existing[i]?.teacher||'')}));
       }
-      next={...current,records:merged,weeklyGroups,naturalSchedule};
+      next={...current,records:merged,weeklyGroups,naturalSchedule,evaluationRecords};
     }
 
     const saved=await fetch(endpoint+'?on_conflict=id',{
