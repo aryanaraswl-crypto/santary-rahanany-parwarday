@@ -817,6 +817,7 @@ $('attDate').value=today();$('reportDate').value=today();
 let supabaseClient=null;
 let authSession=null;
 let isAdmin=false;
+let evaluationControls=[false,false,false];
 
 const OWNER_EMAIL='aryan.a.raswl@gmail.com';
 let syncBusy = false, syncPending = false;
@@ -837,7 +838,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords}:{records,weeklyGroups,naturalSchedule,evaluationRecords};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords,evaluationControls}:{records,weeklyGroups,naturalSchedule,evaluationRecords};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok){
    let detail='';
@@ -864,13 +865,15 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   if(!isAdmin){children=result.data.children;records=result.data.records;evaluationRecords=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);naturalTrainers=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];naturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
+   if(!isAdmin){children=result.data.children;records=result.data.records;evaluationRecords=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];evaluationControls=Array.isArray(result.data.evaluationControls)&&result.data.evaluationControls.length===3?result.data.evaluationControls.map(Boolean):[false,false,false];localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);naturalTrainers=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];naturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
    const remoteTeachers=result.data.teachersByRoom||{};
    const remoteWeekly=normalizeWeeklyGroups(result.data.weeklyGroups);
    const remoteNatural=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];
    const remoteNaturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);
    const remoteEvaluation=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];
+   const remoteEvaluationControls=Array.isArray(result.data.evaluationControls)&&result.data.evaluationControls.length===3?result.data.evaluationControls.map(Boolean):[false,false,false];
+   evaluationControls=remoteEvaluationControls;
    const mergedEvaluation=[...remoteEvaluation];
    let localEvaluationAdded=false;
    for(const item of evaluationRecords){
@@ -1596,13 +1599,22 @@ if ('serviceWorker' in navigator) {
  function scoreSelect(key,round){
   const value=currentRatings[key]&&currentRatings[key][round]!==undefined?String(currentRatings[key][round]):'';
   const scoreClass=value!==''?' eval-score-'+value:'';
-  return '<select class="eval-score'+scoreClass+'" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'"><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
+  const locked=!evaluationControls[round];
+  return '<select class="eval-score'+scoreClass+'" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'" '+(locked?'disabled title="ئەم قۆناغە لەلایەن بەڕێوەبەرەوە داخراوە"':'')+'><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
+ }
+ function renderEvalControls(){
+  let host=$e('evalAdminControls');
+  if(!host){host=document.createElement('div');host.id='evalAdminControls';host.className='panel';const anchor=$e('evalGroupContent');if(anchor)anchor.insertBefore(host,anchor.firstChild);}
+  if(!host)return;
+  host.classList.toggle('hidden',!isAdmin);
+  if(isAdmin)host.innerHTML='<h3>کۆنتڕۆڵی بەڕێوەبەر بۆ قۆناغەکان</h3><p class="small">هەر قۆناغێک بە جیاوازی چالاک یان داخە. قۆناغی داخراو بۆ هیچ بەکارهێنەرێک دەستکاری ناکرێت.</p>'+['یەکەم','دووەم','سێیەم'].map((name,i)=>'<label class="eval-control-row"><span>هەڵسەنگاندنی '+name+'</span><button type="button" class="btn '+(evaluationControls[i]?'success':'danger')+'" data-eval-toggle="'+i+'">'+(evaluationControls[i]?'چالاکە — داخستن':'داخراوە — چالاککردن')+'</button></label>').join('');
  }
  function paintEvalScore(el){
   el.classList.remove('eval-score-0','eval-score-1','eval-score-2');
   if(['0','1','2'].includes(el.value))el.classList.add('eval-score-'+el.value);
  }
  function renderEvalTables(){
+  [1,2,3].forEach(n=>{const date=$e('evalDate'+n),signer=$e('evalSigner'+n);if(date)date.disabled=!evaluationControls[n-1];if(signer)signer.disabled=!evaluationControls[n-1];});
   const host=$e('evalTables');if(!host)return;
   host.innerHTML=evaluationSections.map((section,si)=>{
    let rows='';
@@ -1646,6 +1658,7 @@ if ('serviceWorker' in navigator) {
   $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalStatus').value=c&&c.status||'';
  }
  function clearEvalForm(){
+  if(!evaluationControls.some(Boolean)){alert('ئێستا هیچ قۆناغێکی هەڵسەنگاندن چالاک نییە. تکایە پەیوەندی بە بەڕێوەبەرەوە بکە.');return;}
   $e('evalFormArea').classList.remove('hidden');$e('evalNewCard').classList.add('hidden');
   currentEvalId=null;currentRatings={};$e('evalCode').value='';fillEvalChildren('');
   ['evalDate1','evalDate2','evalDate3','evalIssue','evalNotes','evalSigner1','evalSigner2','evalSigner3'].forEach(id=>$e(id).value='');
@@ -1670,12 +1683,14 @@ if ('serviceWorker' in navigator) {
   host.innerHTML=list.length?list.map(r=>'<div class="eval-saved-item"><div><b>'+escE(r.childName)+'</b><div class="small">بەروار: '+escE((r.evaluationDates||[]).filter(Boolean).join(' / ')||'تۆمار نەکراوە')+'</div></div><div class="eval-saved-actions"><button type="button" class="btn" data-eval-edit="'+escE(r.id)+'">کردنەوە</button>'+(isAdmin?'<button type="button" class="btn danger" data-eval-delete="'+escE(r.id)+'">سڕینەوە</button>':'')+'</div></div>').join(''):'<p class="small">هێشتا هیچ هەڵسەنگاندنێک پاشەکەوت نەکراوە.</p>';
  }
  function renderEval(){
+  renderEvalControls();
   fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
   // خشتەی نمرەکان تەنها کاتێک دروست بکرێت کە فۆڕمەکە دەکرێتەوە.
   renderEvalSaved();
   const save=$e('evalSave');if(save){save.disabled=false;save.title='پاشەکەوتکردنی هەڵسەنگاندن';}
  }
  function saveEval(){
+  if(!evaluationControls.some(Boolean)){$e('evalSaveStatus').textContent='هیچ قۆناغێکی هەڵسەنگاندن چالاک نییە.';return;}
   const child=evalChildrenForGroup().find(x=>String(x.id)===$e('evalChild').value);
   if(!child){$e('evalSaveStatus').textContent='تکایە منداڵێک هەڵبژێرە.';return;}
   const ratings={};
@@ -1694,6 +1709,8 @@ if ('serviceWorker' in navigator) {
   renderEvalSaved();
  }
  document.addEventListener('click',e=>{
+  const toggle=e.target.closest('[data-eval-toggle]');
+  if(toggle){if(!isAdmin)return;const index=Number(toggle.dataset.evalToggle);if(!Number.isInteger(index)||index<0||index>2)return;evaluationControls[index]=!evaluationControls[index];renderEval();if(typeof window.syncToServer==='function')window.syncToServer().then(ok=>{if(!ok){evaluationControls[index]=!evaluationControls[index];renderEval();alert('گۆڕانکارییەکە لە سێرڤەر پاشەکەوت نەکرا.');}});return;}
   const edit=e.target.closest('[data-eval-edit]');if(edit){const r=getEvalRecord().find(x=>x.id===edit.dataset.evalEdit);if(r){activeEvalGroup=r.evalGroup||'daily';document.querySelectorAll('[data-eval-group]').forEach(x=>x.classList.toggle('active',x.dataset.evalGroup===activeEvalGroup));fillEvalChildren(r.childId);loadEvalForm(r);renderEvalSaved();}}
   const del=e.target.closest('[data-eval-delete]');if(del){if(!isAdmin)return;if(!confirm('دڵنیایت لە سڕینەوەی ئەم هەڵسەنگاندنە؟'))return;evaluationRecords=getEvalRecord().filter(x=>x.id!==del.dataset.evalDelete);localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));if(typeof window.syncToServer==='function')window.syncToServer();renderEvalSaved();}
  });
