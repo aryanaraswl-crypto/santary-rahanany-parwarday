@@ -864,8 +864,13 @@ async function connectSharedData(){
    const remoteNaturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);
    const remoteEvaluation=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];
    const mergedEvaluation=[...remoteEvaluation];
-   for(const item of evaluationRecords){if(item&&item.id&&!mergedEvaluation.some(x=>x.id===item.id))mergedEvaluation.push(item);}
-   const localEvaluationAdded=mergedEvaluation.length>remoteEvaluation.length;
+   let localEvaluationAdded=false;
+   for(const item of evaluationRecords){
+    if(!item||!item.id)continue;
+    const found=mergedEvaluation.findIndex(x=>x.id===item.id);
+    if(found<0){mergedEvaluation.push(item);localEvaluationAdded=true;}
+    else if(String(item.updatedAt||'')>String(mergedEvaluation[found].updatedAt||'')){mergedEvaluation[found]=item;localEvaluationAdded=true;}
+   }
    evaluationRecords=mergedEvaluation;
    localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));
    const localNaturalScheduleChanged=JSON.stringify(naturalSchedule)!==JSON.stringify(emptyNaturalSchedule());
@@ -1563,7 +1568,7 @@ if ('serviceWorker' in navigator) {
   {title:'هەڵسەنگاندن (ئەندامەکانی لەش)',items:['ناسیینی ئەندامەکانی لەشی خۆی بە دەست','ناسیینی ئەندامەکانی لەشی کەسانی تر','ناسیینی ئەندامەکانی لەش بە ڕووی وێنە','ناسیینی فرمانەکانی لەش']},
   {title:'هەڵسەنگاندن (گشتی)',items:['ناسیینی کەل و پەل','ناسیینی خواردەمەنی','ناسیینی جل و بەرگ','ناسیینی میوە','ناسیینی ئاژەڵ','ناسیینی پێشەکان','ڕێکخستنی کەل و پەل لەگەڵ وێنە','ناسیینی ڕەنگەکان','ناسیینی شێوەئەندازەییەکان','ناسیینی دەزگایەکان']},
   {title:'هەڵسەنگاندن (پاراستنەکان)',items:['ناسیینی پاراستنەکان لە ڕووناکی لەشی خۆیەوە','ناسیینی پاراستنەکان لە ڕووناکی کەل و پەلەکان','ناسیینی پاراستنەکان لە ڕووناکی کەسانی تر']},
-  {title:'هەڵسەنگاندن (پارە)',items:['ناسیینی پارە','ناسیینی نرخەکانی پارە (٢٥٠، ٥٠٠، ١٠٠٠، ١٠٠٠٠، ٢٥٠٠٠)','وەرگرتنەوەی پارە','سەرفکردنی پارە']},
+  {title:'هەڵسەنگاندن (پارە)',items:['ناسیینی پارە','ناسیینی جووڵەکانی پارە (٢٥٠، ٥٠٠، ١٠٠٠، ١٠٠٠٠، ٢٥٠٠٠)','وەرگرتنەوەی پارە','سەرفکردنی پارە']},
   {title:'هەڵسەنگاندن (کاتەکان)',items:['ناسیینی شەو و ڕۆژ','ناسیینی کاتەکانی ڕۆژ: بەیانیان، نیوەڕۆیان، عەسران، ئێواران، شەوان','ڕۆژەکانی هەفتە','وەرزەکانی ساڵ','ناسیینی مانگەکانی ساڵ','ناسیینی کاتژمێر']},
   {title:'هەڵسەنگاندن (دەنگ و قسەکردن)',items:['ناسیینی دەنگ','ناسیینی کەسانی دەوروبەر','ناسیینی ڕەنگەکان','زانینی مولایدی خۆی']},
   {title:'هەڵسەنگاندن (بیرەوەری)',items:['بیرەوەری','بیرەوەری کورتخایەن','بیرەوەری درێژخایەن']},
