@@ -53,10 +53,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 @media(max-width:500px){#children th,#children td{padding:6px 3px;font-size:10px}#children td select{font-size:10px;padding:4px 1px}#children td .btn{font-size:9px;padding:5px 2px}#children .child-photo{width:27px;height:27px}#reports th,#reports td{padding:5px 2px;font-size:10px}header h1{font-size:19px}.panel{padding:13px}nav button{padding:10px}#roomList,#attendanceRoomList{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.room-card{min-height:44px;padding:6px 2px}.room-card span{font-size:10px}}
 
-.group-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 18px;align-items:stretch;position:relative}
+.group-switcher{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 18px;align-items:stretch;position:relative}.group-tab:nth-child(-n+3){grid-column:span 2}.group-tab:nth-child(n+4){grid-column:span 3}
 .group-tab{border:1px solid var(--line);border-radius:11px;padding:12px 8px;background:#e8eef5;color:#244b6b;font-weight:bold;cursor:pointer;font-family:inherit;line-height:1.5}
 .group-tab{min-height:76px;padding:12px 6px;font-size:16px;border-radius:13px;box-shadow:0 4px 12px #18324b12;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere}
-@media(max-width:600px){.group-switcher{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.group-tab{min-height:70px;padding:9px 4px;font-size:14px;border-radius:11px}}
+@media(max-width:600px){.group-switcher{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.group-tab{min-height:68px;padding:9px 4px;font-size:12px;border-radius:11px}}
 .group-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .group-workspace{min-height:180px}
 #weeklyRoomGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
@@ -566,6 +566,7 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
 <button type="button" class="group-tab" data-group="weekly">سەردانی هەفتانە</button>
 <button type="button" class="group-tab" data-group="natural">چارەسەری سروشتی</button>
 <button type="button" class="group-tab" data-group="monthly">ڕاپۆڕتی مانگانە</button>
+<button type="button" class="group-tab" data-group="evaluation">هەڵسەنگاندنی منداڵان</button>
 </div>
 <section id="mainDashboard" aria-label="داشبۆردی سەرەکی">
  <div class="dash-head"><h2>پوختەی دۆخی سەنتەر</h2><span class="dash-date" id="dashToday"></span></div>
@@ -584,6 +585,8 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
   <div class="dash-card"><h3>پوختەی بڕیاردان</h3><div id="dashInsights"></div></div>
  </div>
 </section>
+
+<section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div><div class="panel" aria-label="بەشی هەڵسەنگاندنی منداڵان"></div></section>
 
 <div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.svg" alt="Kurdistan Save the Children Children’s Fund"></div>
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
@@ -1307,6 +1310,7 @@ function showGroupMenu(sourceButton){
  $('weeklyWorkspace').classList.add('hidden');
  $('naturalWorkspace').classList.add('hidden');
  $('monthlyWorkspace').classList.add('hidden');
+ $('evaluationWorkspace').classList.add('hidden');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.remove('active'));
  if(!dashboard||!dashboard.animate||reduced)return;
  requestAnimationFrame(()=>{
@@ -1363,8 +1367,9 @@ function openGroup(group,sourceButton){
  $('weeklyWorkspace').classList.toggle('hidden',group!=='weekly');
  $('naturalWorkspace').classList.toggle('hidden',group!=='natural');
  $('monthlyWorkspace').classList.toggle('hidden',group!=='monthly');
+ $('evaluationWorkspace').classList.toggle('hidden',group!=='evaluation');
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
- const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace'})[group]);
+ const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace',evaluation:'evaluationWorkspace'})[group]);
  // بەشی ڕۆژانە بەبێ چاوەڕوانی و ئەنیمەیشنی درێژ بکەرەوە.
  if(group==='daily')return;
  if(!workspace||!sourceButton||!workspace.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
