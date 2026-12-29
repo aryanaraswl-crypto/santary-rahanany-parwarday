@@ -587,7 +587,15 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
 #evaluationWorkspace .eval-table th,#evaluationWorkspace .eval-table td{border:1px solid var(--line);padding:7px 6px;text-align:center;font-size:12px}
 #evaluationWorkspace .eval-table th:first-child,#evaluationWorkspace .eval-table td:first-child{text-align:right;min-width:170px}
 #evaluationWorkspace .eval-table th:nth-child(2){background:#d8efc9}#evaluationWorkspace .eval-table th:nth-child(3){background:#cde9f8}#evaluationWorkspace .eval-table th:nth-child(4){background:#f8d4d4}
-#evaluationWorkspace .eval-score{max-width:90px;margin:auto;text-align:center;font-weight:800}
+#evaluationWorkspace .eval-score{appearance:none;-webkit-appearance:none;width:42px!important;height:42px!important;min-width:42px!important;padding:0!important;margin:auto;text-align:center;text-align-last:center;font-weight:900;font-size:19px!important;border-radius:50%!important;border:2px solid #cbd5e1!important;background:#f1f5f9!important;color:#334155!important;cursor:pointer}
+#evaluationWorkspace .eval-score.eval-score-0{background:#fee2e2!important;border-color:#dc2626!important;color:#b91c1c!important}
+#evaluationWorkspace .eval-score.eval-score-1{background:#fef3c7!important;border-color:#eab308!important;color:#a16207!important}
+#evaluationWorkspace .eval-score.eval-score-2{background:#dcfce7!important;border-color:#16a34a!important;color:#15803d!important}
+#evaluationWorkspace .eval-score-explain>div{display:flex;align-items:center;gap:8px}
+#evaluationWorkspace .eval-score-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border:2px solid;border-radius:50%;font-weight:900;font-size:15px}
+#evaluationWorkspace .eval-score-icon.score-0{background:#fee2e2;border-color:#dc2626;color:#b91c1c}
+#evaluationWorkspace .eval-score-icon.score-1{background:#fef3c7;border-color:#eab308;color:#a16207}
+#evaluationWorkspace .eval-score-icon.score-2{background:#dcfce7;border-color:#16a34a;color:#15803d}
 #evaluationWorkspace .eval-notes{margin:16px 0}
 #evaluationWorkspace .eval-sign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
 #evaluationWorkspace .eval-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -635,7 +643,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 <section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div>
 <div class="eval-subtabs" role="tablist" aria-label="جۆری هەڵسەنگاندن"><button type="button" class="btn active" data-eval-group="daily">سەردانی ڕۆژانە</button><button type="button" class="btn" data-eval-group="weekly">سەردانی هەفتانە</button></div>
 <div id="evalGroupContent" class="hidden"><div class="panel eval-launch-card" id="evalNewCard"><button type="button" class="btn primary" id="evalOpenNew">فۆڕمی نوێ</button></div>
-<div id="evalFormArea" class="hidden"><div class="eval-form-back-row"><button type="button" class="btn" id="evalBackToList">گەڕانەوە</button></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە.</p><p>نمرەکان:</p><div class="eval-score-explain"><div>٠ = هیچ توانایەکی نییە</div><div>١ = بە یارمەتی دەتوانێت</div><div>٢ = بە تەواوی دەتوانێت</div></div><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
+<div id="evalFormArea" class="hidden"><div class="eval-form-back-row"><button type="button" class="btn" id="evalBackToList">گەڕانەوە</button></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە.</p><p>نمرەکان:</p><div class="eval-score-explain"><div><span class="eval-score-icon score-0">٠</span> = هیچ توانایەکی نییە</div><div><span class="eval-score-icon score-1">١</span> = بە یارمەتی دەتوانێت</div><div><span class="eval-score-icon score-2">٢</span> = بە تەواوی دەتوانێت</div></div><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
 <div class="panel eval-new-heading"><h2 id="evalFormTitle">فۆڕمی نوێ</h2></div>
 <div class="panel eval-form-panel">
  <div class="eval-form-head"><span id="evalEditStatus" class="small"></span></div>
@@ -1592,7 +1600,12 @@ if ('serviceWorker' in navigator) {
  const getEvalRecord=()=> (Array.isArray(evaluationRecords)?evaluationRecords:[]);
  function scoreSelect(key,round){
   const value=currentRatings[key]&&currentRatings[key][round]!==undefined?String(currentRatings[key][round]):'';
-  return '<select class="eval-score" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'"><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
+  const scoreClass=value!==''?' eval-score-'+value:'';
+  return '<select class="eval-score'+scoreClass+'" data-eval-key="'+escE(key)+'" data-eval-round="'+round+'"><option value="">—</option><option value="0" '+(value==='0'?'selected':'')+'>٠</option><option value="1" '+(value==='1'?'selected':'')+'>١</option><option value="2" '+(value==='2'?'selected':'')+'>٢</option></select>';
+ }
+ function paintEvalScore(el){
+  el.classList.remove('eval-score-0','eval-score-1','eval-score-2');
+  if(['0','1','2'].includes(el.value))el.classList.add('eval-score-'+el.value);
  }
  function renderEvalTables(){
   const host=$e('evalTables');if(!host)return;
@@ -1611,6 +1624,10 @@ if ('serviceWorker' in navigator) {
    }
    return '<section class="eval-section"><h3>'+escE(section.title)+'</h3><div class="eval-table-wrap"><table class="eval-table"><thead><tr><th>بابەت / توانایی</th><th>هەڵسەنگاندنی یەکەم</th><th>هەڵسەنگاندنی دووەم</th><th>هەڵسەنگاندنی سێیەم</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
   }).join('');
+  host.querySelectorAll('.eval-score').forEach(el=>{
+   paintEvalScore(el);
+   el.addEventListener('change',()=>paintEvalScore(el));
+  });
  }
  let activeEvalGroup='daily';
  function weeklyEvalChildren(){
