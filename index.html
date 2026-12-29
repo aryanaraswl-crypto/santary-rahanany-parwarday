@@ -829,7 +829,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords}:{records,weeklyGroups,naturalSchedule};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords}:{records,weeklyGroups,naturalSchedule,evaluationRecords};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok){
    let detail='';
@@ -1642,10 +1642,9 @@ if ('serviceWorker' in navigator) {
  function renderEval(){
   fillEvalChildren(currentEvalId?($e('evalChild').value||''):'');
   renderEvalTables();renderEvalSaved();
-  const save=$e('evalSave');if(save){save.disabled=!isAdmin;save.title=isAdmin?'':'بۆ پاشەکەوتکردن بە PIN ـی بەڕێوەبەر بچۆ ژوورەوە.';}
+  const save=$e('evalSave');if(save){save.disabled=false;save.title='پاشەکەوتکردنی هەڵسەنگاندن';}
  }
  function saveEval(){
-  if(!isAdmin){$e('evalSaveStatus').textContent='تەنها بەڕێوەبەری سیستەم دەتوانێت هەڵسەنگاندن پاشەکەوت بکات؛ تکایە بە PIN بچۆ ژوورەوە.';return;}
   const child=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
   if(!child){$e('evalSaveStatus').textContent='تکایە منداڵێک هەڵبژێرە.';return;}
   const ratings={};
