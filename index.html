@@ -1616,7 +1616,7 @@ if ('serviceWorker' in navigator) {
  }
  function updateEvalChildInfo(){
   const c=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
-  $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalStatus').value=c&&c.status||'';if(!$e('evalCode').value||!currentEvalId)$e('evalCode').value=c&&c.code||'';
+  $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalStatus').value=c&&c.status||'';
  }
  function clearEvalForm(){
   currentEvalId=null;currentRatings={};$e('evalCode').value='';fillEvalChildren('');
