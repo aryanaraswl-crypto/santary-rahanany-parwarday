@@ -634,7 +634,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 
 <section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div>
 <div class="eval-subtabs" role="tablist" aria-label="جۆری هەڵسەنگاندن"><button type="button" class="btn active" data-eval-group="daily">سەردانی ڕۆژانە</button><button type="button" class="btn" data-eval-group="weekly">سەردانی هەفتانە</button></div>
-<div class="panel eval-launch-card" id="evalNewCard"><button type="button" class="btn primary" id="evalOpenNew">فۆڕمی نوێ</button></div>
+<div id="evalGroupContent" class="hidden"><div class="panel eval-launch-card" id="evalNewCard"><button type="button" class="btn primary" id="evalOpenNew">فۆڕمی نوێ</button></div>
 <div id="evalFormArea" class="hidden"><div class="eval-form-back-row"><button type="button" class="btn" id="evalBackToList">گەڕانەوە</button></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە.</p><p>نمرەکان:</p><div class="eval-score-explain"><div>٠ = هیچ توانایەکی نییە</div><div>١ = بە یارمەتی دەتوانێت</div><div>٢ = بە تەواوی دەتوانێت</div></div><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
 <div class="panel eval-new-heading"><h2 id="evalFormTitle">فۆڕمی نوێ</h2></div>
 <div class="panel eval-form-panel">
@@ -660,7 +660,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
  <div class="eval-actions"><button type="button" class="btn primary" id="evalSave">پاشەکەوتکردنی هەڵسەنگاندن</button><button type="button" class="btn" id="evalNew">فۆرمی نوێ</button><button type="button" class="btn" id="evalPrint">چاپکردنی فۆرم</button></div>
  <p id="evalSaveStatus" class="small" role="status"></p>
 </div>
-</div><div class="panel"><div class="eval-form-head"><h2>هەڵسەنگاندنە پاشەکەوتکراوەکان</h2><input id="evalSearch" type="search" placeholder="گەڕان بە ناوی منداڵ..."></div><div id="evalSavedList"></div></div></section>
+</div><div class="panel"><div class="eval-form-head"><h2>هەڵسەنگاندنە پاشەکەوتکراوەکان</h2><input id="evalSearch" type="search" placeholder="گەڕان بە ناوی منداڵ..."></div><div id="evalSavedList"></div></div></div></section>
 
 <div class="home-partner-logo" aria-label="Kurdistan Children’s Fund"><img src="/assets/kcf-logo.svg" alt="Kurdistan Save the Children Children’s Fund"></div>
 <div id="dailyWorkspace" class="hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">سەردانی ڕۆژانە <span class="group-count" data-group-count="daily">0</span></span></div>
@@ -1693,6 +1693,7 @@ if ('serviceWorker' in navigator) {
  $e('evalSearch').addEventListener('input',renderEvalSaved);
  document.querySelectorAll('[data-eval-group]').forEach(btn=>btn.addEventListener('click',()=>{
   activeEvalGroup=btn.dataset.evalGroup;
+  $e('evalGroupContent').classList.remove('hidden');
   document.querySelectorAll('[data-eval-group]').forEach(x=>x.classList.toggle('active',x===btn));
   currentEvalId=null;$e('evalFormArea').classList.add('hidden');$e('evalNewCard').classList.remove('hidden');
   $e('evalSearch').value='';fillEvalChildren('');renderEvalSaved();
