@@ -1669,12 +1669,12 @@ if ('serviceWorker' in navigator) {
  $e('evalSearch').addEventListener('input',renderEvalSaved);
  document.querySelectorAll('.group-tab[data-group="evaluation"]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(renderEval,0)));
  document.querySelectorAll('[data-back-groups]').forEach(btn=>btn.addEventListener('click',()=>{}));
- const oldOpenGroup=window.openGroup;
- if(typeof oldOpenGroup==='function')window.openGroup=function(group,source){oldOpenGroup(group,source);if(group==='evaluation')renderEval();};
- const oldConnect=window.connectSharedData;
- if(typeof oldConnect==='function')window.connectSharedData=async function(){await oldConnect();renderEval();};
- const oldRender=window.render;
- if(typeof oldRender==='function')window.render=function(){oldRender();renderEvalSaved();};
+ const originalOpenGroup=openGroup;
+ openGroup=function(group,source){originalOpenGroup(group,source);if(group==='evaluation')renderEval();};
+ const originalConnect=connectSharedData;
+ connectSharedData=async function(){await originalConnect();renderEval();};
+ const originalRender=render;
+ render=function(){originalRender();renderEvalSaved();};
  renderEval();
 })();
 </script>
