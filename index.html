@@ -820,6 +820,7 @@ function save(){
  localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));
  localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));
  localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));
+ localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));
  render();
  syncToServer();
 }
@@ -828,7 +829,7 @@ async function syncToServer(){
  syncBusy=true;
  try{
   const headers={'Content-Type':'application/json'};if(authSession)headers.Authorization='Bearer '+authSession.access_token;
-  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule}:{records,weeklyGroups,naturalSchedule};
+  const payload=isAdmin?{children,records,deletedChildIds,teachersByRoom,weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords}:{records,weeklyGroups,naturalSchedule};
   const response=await fetch('/api/data',{method:'PUT',headers,body:JSON.stringify(payload)});
   if(!response.ok){
    let detail='';
@@ -855,12 +856,18 @@ async function connectSharedData(){
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
-   if(!isAdmin){children=result.data.children;records=result.data.records;deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);naturalTrainers=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];naturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
+   if(!isAdmin){children=result.data.children;records=result.data.records;evaluationRecords=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));deletedChildIds=result.data.deletedChildIds||[];teachersByRoom=result.data.teachersByRoom||{};weeklyGroups=normalizeWeeklyGroups(result.data.weeklyGroups);naturalTrainers=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];naturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);localStorage.setItem('center_natural_schedule',JSON.stringify(naturalSchedule));localStorage.setItem('center_children',JSON.stringify(children));localStorage.setItem('center_records',JSON.stringify(records));localStorage.setItem('center_deleted_children',JSON.stringify(deletedChildIds));localStorage.setItem('center_teachers_by_room',JSON.stringify(teachersByRoom));localStorage.setItem('center_weekly_groups',JSON.stringify(weeklyGroups));localStorage.setItem('center_natural_trainers',JSON.stringify(naturalTrainers));render();$('syncStatus').textContent='هاوبەشی ئۆنلاین: پەیوەستە.';return;}
    const remoteDeleted=Array.isArray(result.data.deletedChildIds)?result.data.deletedChildIds:[];
    const remoteTeachers=result.data.teachersByRoom||{};
    const remoteWeekly=normalizeWeeklyGroups(result.data.weeklyGroups);
    const remoteNatural=Array.isArray(result.data.naturalTrainers)&&result.data.naturalTrainers.length===3?result.data.naturalTrainers:['','',''];
    const remoteNaturalSchedule=normalizeNaturalSchedule(result.data.naturalSchedule);
+   const remoteEvaluation=Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords:[];
+   const mergedEvaluation=[...remoteEvaluation];
+   for(const item of evaluationRecords){if(item&&item.id&&!mergedEvaluation.some(x=>x.id===item.id))mergedEvaluation.push(item);}
+   const localEvaluationAdded=mergedEvaluation.length>remoteEvaluation.length;
+   evaluationRecords=mergedEvaluation;
+   localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));
    const localNaturalScheduleChanged=JSON.stringify(naturalSchedule)!==JSON.stringify(emptyNaturalSchedule());
    naturalSchedule=localNaturalScheduleChanged?naturalSchedule:remoteNaturalSchedule;
    const localNaturalChanged=naturalTrainers.some(x=>String(x||'').trim());
@@ -882,7 +889,7 @@ async function connectSharedData(){
     if(index<0) mergedRecords.push(record);
     else mergedRecords[index]={...mergedRecords[index],...record,arrival:mergedRecords[index].arrival||record.arrival,departure:mergedRecords[index].departure||record.departure};
    }
-   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]) || JSON.stringify(teachersByRoom)!==JSON.stringify(remoteTeachers) || JSON.stringify(weeklyGroups)!==JSON.stringify(remoteWeekly) || JSON.stringify(naturalTrainers)!==JSON.stringify(remoteNatural) || JSON.stringify(naturalSchedule)!==JSON.stringify(remoteNaturalSchedule);
+   const localDataWasAdded=mergedChildren.length>remoteChildren.length || mergedRecords.length>remoteRecords.length || deletedChildIds.length>remoteDeleted.length || result.data.children.some(c=>ROOM_MAP[c.room]) || JSON.stringify(teachersByRoom)!==JSON.stringify(remoteTeachers) || JSON.stringify(weeklyGroups)!==JSON.stringify(remoteWeekly) || JSON.stringify(naturalTrainers)!==JSON.stringify(remoteNatural) || JSON.stringify(naturalSchedule)!==JSON.stringify(remoteNaturalSchedule) || localEvaluationAdded;
    children=mergedChildren;records=mergedRecords;
    localStorage.setItem('center_children',JSON.stringify(children));
    localStorage.setItem('center_records',JSON.stringify(records));
