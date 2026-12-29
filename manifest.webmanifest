@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "سیستەمی تۆمارکردنی هاتن و چوونی منداڵان",
-  "short_name": "ETS",
+  "short_name": "ETC",
   "description": "سیستەمی هاوبەشی تۆمارکردنی هاتن و چوونی منداڵان",
   "lang": "ckb",
   "dir": "rtl",
@@ -13,7 +13,11 @@
   "orientation": "portrait",
   "prefer_related_applications": false,
   "icons": [
-    {"src": "/icons/app-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icons/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "/icons/etc-app-icon.jpg?v=etc-20261229",
+      "sizes": "256x256",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
   ]
 }
