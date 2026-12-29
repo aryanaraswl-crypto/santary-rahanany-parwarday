@@ -1466,7 +1466,7 @@ function openGroup(group,sourceButton){
  document.querySelectorAll('.group-tab').forEach(item=>item.classList.toggle('active',item.dataset.group===group));
  const workspace=document.getElementById(({daily:'dailyWorkspace',weekly:'weeklyWorkspace',natural:'naturalWorkspace',monthly:'monthlyWorkspace',evaluation:'evaluationWorkspace'})[group]);
  // ڕۆژانە و هەڵسەنگاندن بەبێ ئەنیمەیشنی قورس بکەرەوە بۆ خێرایی زیاتر.
- if(group==='daily'||group==='evaluation')return;
+ if(group==='evaluation')return;
  if(!workspace||!sourceButton||!workspace.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const tile=sourceButton.getBoundingClientRect();
  const page=workspace.getBoundingClientRect();
