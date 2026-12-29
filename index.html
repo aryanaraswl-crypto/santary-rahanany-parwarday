@@ -571,7 +571,7 @@ body.dark-theme #roomModal .room-modal-card[class*="room-tone-"],body.dark-theme
 
 /* ETS child evaluation form */
 #evaluationWorkspace .eval-intro p{line-height:1.9;margin:7px 0}
-#evaluationWorkspace .eval-new-heading{margin:16px 0 8px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#fff)}#evaluationWorkspace .eval-new-heading h2{margin:0;text-align:right;font-size:20px}#evaluationWorkspace .eval-form-panel{margin-top:0}#evaluationWorkspace .eval-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#evaluationWorkspace .eval-new-heading{margin:16px 0 8px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#fff)}#evaluationWorkspace .eval-new-heading h2{margin:0;text-align:right;font-size:20px}#evaluationWorkspace .eval-form-panel{margin-top:0}#evaluationWorkspace .eval-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#evaluationWorkspace .eval-subtabs{display:flex;gap:10px;margin:14px 0}#evaluationWorkspace .eval-subtabs .active{background:var(--blue);color:white}#evaluationWorkspace .eval-launch-card{text-align:center;padding:18px}
 #evaluationWorkspace .eval-form-head h2{margin:0 0 12px}
 #evaluationWorkspace .eval-meta-grid,#evaluationWorkspace .eval-date-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #evaluationWorkspace label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
@@ -633,6 +633,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 </section>
 
 <section id="evaluationWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">هەڵسەنگاندنی منداڵان</span></div>
+<div class="eval-subtabs" role="tablist" aria-label="جۆری هەڵسەنگاندن"><button type="button" class="btn active" data-eval-group="daily">سەردانی ڕۆژانە</button><button type="button" class="btn" data-eval-group="weekly">سەردانی هەفتانە</button></div>
 <div class="panel eval-launch-card" id="evalNewCard"><button type="button" class="btn primary" id="evalOpenNew">فۆڕمی نوێ</button></div>
 <div id="evalFormArea" class="hidden"><div class="eval-form-back-row"><button type="button" class="btn" id="evalBackToList">گەڕانەوە</button></div><div class="panel eval-intro"><h2>فۆرمی هەڵسەنگاندنی توانای ناسین و جۆڵە</h2><p>هەڵسەنگاندن بە چاودێری و تاقیکردنەوەی کردەوەیی ئەنجام بدرێت. هەر بەشێک لە سێ قۆناغدا تۆمار بکە؛ بەروار و نمرەی هەر قۆناغێک جیاوازە.</p><p>نمرەکان:</p><div class="eval-score-explain"><div>٠ = هیچ توانایەکی نییە</div><div>١ = بە یارمەتی دەتوانێت</div><div>٢ = بە تەواوی دەتوانێت</div></div><p class="small">ناوی منداڵ و زانیارییەکان لە لیستی منداڵانی ETS هەڵدەبژێردرێن. تێبینی و واژووی هەڵسەنگێنەران لە کۆتایی فۆرمەکە تۆمار دەکرێت.</p></div>
 <div class="panel eval-new-heading"><h2 id="evalFormTitle">فۆڕمی نوێ</h2></div>
@@ -1611,14 +1612,25 @@ if ('serviceWorker' in navigator) {
    return '<section class="eval-section"><h3>'+escE(section.title)+'</h3><div class="eval-table-wrap"><table class="eval-table"><thead><tr><th>بابەت / توانایی</th><th>هەڵسەنگاندنی یەکەم</th><th>هەڵسەنگاندنی دووەم</th><th>هەڵسەنگاندنی سێیەم</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
   }).join('');
  }
+ let activeEvalGroup='daily';
+ function weeklyEvalChildren(){
+  const found=new Map();
+  (weeklyGroups||[]).forEach((group,gi)=>Object.entries(group.days||{}).forEach(([day,list])=>(list||[]).forEach(item=>{
+   const name=String(item&&item.name||'').trim();if(!name)return;
+   const key=name.toLocaleLowerCase();
+   if(!found.has(key))found.set(key,{id:'weekly:'+key,name,room:'',birthDate:'',status:'',sourceGroup:gi+1,sourceDay:day});
+  })));
+  return [...found.values()];
+ }
+ function evalChildrenForGroup(){return activeEvalGroup==='weekly'?weeklyEvalChildren():(Array.isArray(children)?children:[]);}
  function fillEvalChildren(selected){
   const select=$e('evalChild');if(!select)return;
-  const list=Array.isArray(children)?children:[];
-  select.innerHTML='<option value="">منداڵ هەڵبژێرە</option>'+list.map(c=>'<option value="'+escE(c.id)+'" '+(String(c.id)===String(selected||'')?'selected':'')+'>'+escE(c.name)+' — '+escE(c.room||'')+'</option>').join('');
+  const list=evalChildrenForGroup();
+  select.innerHTML='<option value="">منداڵ هەڵبژێرە</option>'+list.map(c=>'<option value="'+escE(c.id)+'" '+(String(c.id)===String(selected||'')?'selected':'')+'>'+escE(c.name)+(c.room?' — '+escE(c.room):'')+'</option>').join('');
   updateEvalChildInfo();
  }
  function updateEvalChildInfo(){
-  const c=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  const c=evalChildrenForGroup().find(x=>String(x.id)===$e('evalChild').value);
   $e('evalBirth').value=c&&c.birthDate||'';$e('evalRoom').value=c&&c.room||'';$e('evalStatus').value=c&&c.status||'';
  }
  function clearEvalForm(){
@@ -1642,7 +1654,7 @@ if ('serviceWorker' in navigator) {
  function renderEvalSaved(){
   const host=$e('evalSavedList');if(!host)return;
   const q=($e('evalSearch').value||'').trim().toLocaleLowerCase();
-  const list=getEvalRecord().filter(r=>!q||String(r.childName||'').toLocaleLowerCase().includes(q)).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+  const list=getEvalRecord().filter(r=>(r.evalGroup||'daily')===activeEvalGroup&&(!q||String(r.childName||'').toLocaleLowerCase().includes(q))).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   host.innerHTML=list.length?list.map(r=>'<div class="eval-saved-item"><div><b>'+escE(r.childName)+'</b><div class="small">بەروار: '+escE((r.evaluationDates||[]).filter(Boolean).join(' / ')||'تۆمار نەکراوە')+'</div></div><div class="eval-saved-actions"><button type="button" class="btn" data-eval-edit="'+escE(r.id)+'">کردنەوە</button>'+(isAdmin?'<button type="button" class="btn danger" data-eval-delete="'+escE(r.id)+'">سڕینەوە</button>':'')+'</div></div>').join(''):'<p class="small">هێشتا هیچ هەڵسەنگاندنێک پاشەکەوت نەکراوە.</p>';
  }
  function renderEval(){
@@ -1651,7 +1663,7 @@ if ('serviceWorker' in navigator) {
   const save=$e('evalSave');if(save){save.disabled=false;save.title='پاشەکەوتکردنی هەڵسەنگاندن';}
  }
  function saveEval(){
-  const child=(children||[]).find(x=>String(x.id)===$e('evalChild').value);
+  const child=evalChildrenForGroup().find(x=>String(x.id)===$e('evalChild').value);
   if(!child){$e('evalSaveStatus').textContent='تکایە منداڵێک هەڵبژێرە.';return;}
   const ratings={};
   document.querySelectorAll('#evalTables [data-eval-key]').forEach(el=>{
@@ -1661,7 +1673,7 @@ if ('serviceWorker' in navigator) {
   });
   const now=new Date().toISOString();
   const old=getEvalRecord().find(x=>x.id===currentEvalId);
-  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:$e('evalCode').value.trim(),gender:child.gender||'',status:child.status||'',issue:$e('evalIssue').value,evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
+  const rec={id:currentEvalId||('eval-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),evalGroup:activeEvalGroup,childId:String(child.id),childName:child.name,birthDate:child.birthDate||'',room:child.room||'',code:$e('evalCode').value.trim(),gender:child.gender||'',status:child.status||'',issue:$e('evalIssue').value,evaluationDates:[$e('evalDate1').value,$e('evalDate2').value,$e('evalDate3').value],ratings,notes:$e('evalNotes').value,signers:[$e('evalSigner1').value,$e('evalSigner2').value,$e('evalSigner3').value],createdAt:old&&old.createdAt||now,updatedAt:now};
   const arr=getEvalRecord().filter(x=>x.id!==rec.id);arr.push(rec);evaluationRecords=arr;
   localStorage.setItem('center_evaluation_records',JSON.stringify(arr));
   $e('evalSaveStatus').textContent='هەڵسەنگاندن لە مۆبایل پاشەکەوت کرا؛ هاوبەشکردن لەگەڵ سێرڤەر دەکرێت...';
@@ -1669,7 +1681,7 @@ if ('serviceWorker' in navigator) {
   renderEvalSaved();
  }
  document.addEventListener('click',e=>{
-  const edit=e.target.closest('[data-eval-edit]');if(edit){const r=getEvalRecord().find(x=>x.id===edit.dataset.evalEdit);if(r)loadEvalForm(r);}
+  const edit=e.target.closest('[data-eval-edit]');if(edit){const r=getEvalRecord().find(x=>x.id===edit.dataset.evalEdit);if(r){activeEvalGroup=r.evalGroup||'daily';document.querySelectorAll('[data-eval-group]').forEach(x=>x.classList.toggle('active',x.dataset.evalGroup===activeEvalGroup));fillEvalChildren(r.childId);loadEvalForm(r);renderEvalSaved();}}
   const del=e.target.closest('[data-eval-delete]');if(del){if(!isAdmin)return;if(!confirm('دڵنیایت لە سڕینەوەی ئەم هەڵسەنگاندنە؟'))return;evaluationRecords=getEvalRecord().filter(x=>x.id!==del.dataset.evalDelete);localStorage.setItem('center_evaluation_records',JSON.stringify(evaluationRecords));if(typeof window.syncToServer==='function')window.syncToServer();renderEvalSaved();}
  });
  document.addEventListener('change',e=>{if(e.target.id==='evalChild')updateEvalChildInfo();});
@@ -1679,6 +1691,13 @@ if ('serviceWorker' in navigator) {
  $e('evalBackToList').addEventListener('click',()=>{$e('evalFormArea').classList.add('hidden');$e('evalNewCard').classList.remove('hidden');});
  $e('evalPrint').addEventListener('click',()=>window.print());
  $e('evalSearch').addEventListener('input',renderEvalSaved);
+ document.querySelectorAll('[data-eval-group]').forEach(btn=>btn.addEventListener('click',()=>{
+  activeEvalGroup=btn.dataset.evalGroup;
+  document.querySelectorAll('[data-eval-group]').forEach(x=>x.classList.toggle('active',x===btn));
+  currentEvalId=null;$e('evalFormArea').classList.add('hidden');$e('evalNewCard').classList.remove('hidden');
+  $e('evalSearch').value='';fillEvalChildren('');renderEvalSaved();
+ }));
+
  document.querySelectorAll('.group-tab[data-group="evaluation"]').forEach(btn=>btn.addEventListener('click',()=>setTimeout(renderEval,0)));
  document.querySelectorAll('[data-back-groups]').forEach(btn=>btn.addEventListener('click',()=>{}));
  const originalOpenGroup=openGroup;
