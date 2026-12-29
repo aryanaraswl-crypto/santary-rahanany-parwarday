@@ -5,7 +5,7 @@
   "description": "سیستەمی هاوبەشی تۆمارکردنی هاتن و چوونی منداڵان",
   "lang": "ckb",
   "dir": "rtl",
-  "start_url": "/",
+  "start_url": "/?appicon=etc-20261229",
   "scope": "/",
   "display": "standalone",
   "background_color": "#eafaff",
@@ -13,6 +13,12 @@
   "orientation": "portrait",
   "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "/icons/etc-apple-touch-icon.png?v=etc-20261229",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/icons/etc-app-icon.jpg?v=etc-20261229",
       "sizes": "192x192",

@@ -1,6 +1,5 @@
-const CACHE_NAME = "center-attendance-shell-v7";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/app-icon.png"];
-
+const CACHE_NAME = "center-attendance-shell-v8-etc";
+const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/etc-apple-touch-icon.png?v=etc-20261229", "/icons/etc-app-icon.jpg?v=etc-20261229"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
@@ -17,8 +16,8 @@ self.addEventListener("push", event => {
   const title = data.title || "ئاگاداری سەنتەر";
   const options = {
     body: data.body || "ئاگادارکردنەوەیەکی نوێ هەیە.",
-    icon: "/icons/app-icon.png",
-    badge: "/icons/app-icon.png",
+    icon: "/icons/etc-app-icon.jpg?v=etc-20261229",
+    badge: "/icons/etc-app-icon.jpg?v=etc-20261229",
     tag: data.tag || "center-attendance-notice",
     data: { url: data.url || "/" },
     renotify: false
@@ -47,5 +46,5 @@ self.addEventListener("fetch", event => {
     }).catch(() => caches.match("/")));
     return;
   }
-  if (APP_SHELL.includes(url.pathname)) event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  if (APP_SHELL.some(path => new URL(path,self.location.origin).pathname===url.pathname)) event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
 });
