@@ -21,13 +21,7 @@
     },
     {
       "src": "/icons/etc-app-icon.jpg?v=etc-20261229",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/etc-app-icon.jpg?v=etc-20261229",
-      "sizes": "512x512",
+      "sizes": "256x256",
       "type": "image/jpeg",
       "purpose": "any"
     }
