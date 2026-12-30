@@ -994,6 +994,33 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    }catch(e){usage.textContent='بەردەست نییە';bar.style.width='0%';msg.textContent='ئەم وێبگەیە لەم وێبگەڕەدا زانیاریی بیرگەی بەردەست نییە.';}
   }
   document.getElementById('etcStorageRefresh').addEventListener('click',refreshStorageInfo);
+  document.getElementById('etcProtectionCheck').addEventListener('click',refreshDataProtection);
+  async function refreshDataProtection(){
+   const health=document.getElementById('etcDbHealth'),childrenEl=document.getElementById('etcProtectChildren'),attendanceEl=document.getElementById('etcProtectAttendance'),assessmentsEl=document.getElementById('etcProtectAssessments'),sizeEl=document.getElementById('etcProtectSize'),integrityEl=document.getElementById('etcProtectIntegrity'),details=document.getElementById('etcProtectDetails'),button=document.getElementById('etcProtectionCheck');
+   button.disabled=true;health.textContent='لە پشکنین‌دایە...';details.textContent='پەیوەندی بە داتابەیسی هاوبەش پشکنین دەکرێت...';
+   try{
+    const response=await fetch('/api/data',{cache:'no-store'});
+    if(!response.ok)throw new Error(response.status===503?'داتابەیس ئامادە نییە یان ڕێکخستنەکانی پێویست نییە.':'پەیوەندی بە داتابەیس سەرکەوتوو نەبوو (HTTP '+response.status+').');
+    const result=await response.json(),data=result.data;
+    if(!data||!Array.isArray(data.children)||!Array.isArray(data.records))throw new Error('شێوازی داتای وەرگیراو دروست نییە.');
+    const children=data.children,records=data.records,evaluations=Array.isArray(data.evaluationRecords)?data.evaluationRecords:[];
+    const childIds=new Set(children.map(c=>String(c.id)));
+    const orphanAttendance=records.filter(r=>!childIds.has(String(r.childId))).length;
+    const invalidDates=records.filter(r=>!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(r.date||''))).length;
+    const seen=new Set();let duplicates=0;
+    for(const r of records){const key=String(r.childId)+'|'+String(r.date);if(seen.has(key))duplicates++;else seen.add(key);}
+    const orphanAssessments=evaluations.filter(r=>!childIds.has(String(r.childId))).length;
+    const issues=orphanAttendance+invalidDates+duplicates+orphanAssessments;
+    const bytes=new TextEncoder().encode(JSON.stringify(data)).length;
+    const fmt=n=>n<1024?(n+' B'):n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+    health.textContent='پەیوەندی سەرکەوتووە ✓';health.style.color='#168653';
+    childrenEl.textContent=children.length.toLocaleString('ckb');attendanceEl.textContent=records.length.toLocaleString('ckb');assessmentsEl.textContent=evaluations.length.toLocaleString('ckb');sizeEl.textContent=fmt(bytes);
+    integrityEl.textContent=issues===0?'کێشەی دیاریکراو نەدۆزرایەوە ✓':issues.toLocaleString('ckb')+' کێشە';integrityEl.style.color=issues===0?'#168653':'#bd3e3e';
+    details.textContent=issues===0?'پشکنین تەواو بوو؛ لە پشکنینی سادەدا هیچ تۆماری دووبارە، بەرواری نادروست یان تۆماری بێ‌منداڵ نەدۆزرایەوە.':'ئەنجامی پشکنین: '+duplicates+' تۆماری دووبارە، '+invalidDates+' بەرواری نادروست، '+orphanAttendance+' تۆماری هاتن و چوونی بێ‌منداڵ، '+orphanAssessments+' هەڵسەنگاندنی بێ‌منداڵ. تکایە پێش هەر دەستکارییەک پاشەکەوت و پشکنینی بەڕێوبەر ئەنجام بدرێت.';
+    if(result.updatedAt){const d=new Date(result.updatedAt);if(!Number.isNaN(d.getTime()))details.textContent+=' دوا نوێکردنەوەی داتابەیس: '+d.toLocaleString('ckb');}
+   }catch(e){health.textContent='پەیوەندی نەکرا';health.style.color='#bd3e3e';integrityEl.textContent='نەکرا پشکنین بکرێت';details.textContent=e.message||'هەڵەیەک لە پشکنینی داتا ڕوویدا.';}
+   finally{button.disabled=false;}
+  }
   document.getElementById('etcBackupDownload').addEventListener('click',async()=>{
    const status=document.getElementById('etcBackupStatus'),button=document.getElementById('etcBackupDownload');
    if(!isAdmin){status.textContent='ئەم کردارە تەنها بۆ بەڕێوبەرە.';return;}
