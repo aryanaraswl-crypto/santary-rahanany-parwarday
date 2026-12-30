@@ -767,11 +767,11 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div class="etc-drawer-item etc-language-item"><span>🌐</span><b>زمانی کوردی</b><small>چالاکە</small></div>
   </div>
 </aside>
-<nav id="etcBottomNav" class="etc-bottom-nav" aria-label="مینیۆی سەرەکی">
+<div id="etcBottomNav" class="etc-bottom-nav" aria-label="مینیۆی سەرەکی">
   <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
-</nav>
+</div>
 <style>
 /* ETC fixed bottom navigation and half-screen glass drawers */
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
@@ -911,6 +911,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
  }
  document.getElementById('themeToggle')?.addEventListener('click',()=>window.setTimeout(updateThemeLabel,0));
  updateThemeLabel();
+ window.addEventListener('load',updateThemeLabel,{once:true});
 })();
 </script>
 
