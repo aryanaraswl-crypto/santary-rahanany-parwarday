@@ -400,7 +400,7 @@ body.dark-theme #authGate{background:#111827!important}
 #themeToggle{position:absolute;top:10px;right:10px;margin:0;padding:5px 8px;min-width:34px;height:32px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 #refreshPage{position:absolute;top:44px;right:10px;margin:0;padding:5px 8px;width:34px;height:32px;border:1px solid #ffffff80;border-radius:8px;background:#ffffff20;color:#fff;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;z-index:20;touch-action:manipulation;transition:transform .12s,background .12s,box-shadow .12s}#refreshPage:active,#refreshPage.is-pressed{transform:scale(.88);background:#ffffff55;box-shadow:0 0 0 4px #ffffff35}#refreshPage.is-refreshing{background:#ffffff55;box-shadow:0 0 0 4px #ffffff35}#refreshPage.is-refreshing span{display:inline-block;animation:etsRefreshSpin .45s linear infinite}@keyframes etsRefreshSpin{to{transform:rotate(360deg)}}
 header{position:relative;padding:72px 16px 10px}
-header h1,header p,#adminLoginBtn,#logoutBtn{position:relative;top:0}header{padding-top:37px}header h1{margin-top:0;margin-bottom:5px}
+header h1,header p{position:relative;top:0}header{padding-top:37px}header h1{margin-top:0;margin-bottom:5px}
 @media(max-width:500px){#themeToggle{top:8px;right:8px;min-width:32px;height:30px;padding:4px 7px}#refreshPage{top:42px;right:8px;width:32px;height:30px;padding:4px 7px;font-size:15px}header{padding:35px 12px 10px}header h1{margin-bottom:4px}header p{line-height:1.35}}
 
 \n
@@ -608,7 +608,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
-<header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><button id="refreshPage" type="button" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">🔄</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p><button id="adminLoginBtn" type="button" class="btn" style="margin:8px auto 0;font-size:12px;padding:7px 10px;border-radius:8px" onclick="document.getElementById('authGate').style.display='flex'">چونەژوورەوەی بەڕێوبەری سیستەم</button><button id="logoutBtn" type="button" class="btn" style="display:none;margin:10px auto 0">چوونەدەرەوە</button></header>
+<header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><button id="refreshPage" type="button" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">🔄</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
 <main>
 
 <div class="group-switcher" role="group" aria-label="گروپەکانی سەنتەر">
@@ -821,6 +821,12 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
       <div class="etc-settings-stat"><span>ڕۆڵی ئەم چوونەژوورەوەیە</span><b id="etcCurrentRole">بەکارهێنەری ستاف</b></div>
       <p>بەڕێوبەر: زیادکردن و دەستکاریکردنی منداڵان، ڕێکخستنی ڕاهێنەران و بەڕێوەبردنی تۆمارەکان.</p>
       <p>ستاف: تۆمارکردنی هاتن و چوون و ئەو کارانەی ڕێگەپێدراون.</p>
+      <div class="panel" style="margin-top:12px;padding:14px">
+        <h3 style="margin:0 0 8px">دەستڕاگەیشتنی بەڕێوەبەر</h3>
+        <p class="small">بۆ چوونەژوورەوەی بەڕێوەبەر، PIN ـی تایبەت بنووسە.</p>
+        <button id="adminLoginBtn" type="button" class="btn primary" style="width:100%" onclick="document.getElementById('authGate').style.display='flex'">چوونەژوورەوەی بەڕێوەبەری سیستەم</button>
+        <button id="logoutBtn" type="button" class="btn" style="display:none;width:100%;margin-top:8px">چوونەدەرەوە</button>
+      </div>
       <p class="small">لە وەشانی ئێستادا زیادکردن/سڕینەوەی هەژماری نوێ لەم ڕووکارییەوە پشتگیری ناکرێت؛ دەستڕاگەیشتن بە سیستەم لە ڕێگەی سیستەمی ئێستای PIN ـی بەڕێوبەر و دەستڕاگەیشتنی ستافەوەیە.</p>
     </div>
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
@@ -1170,7 +1176,9 @@ window.loginAdminWithPin = async function(btn) {
     isAdmin = true;
     document.getElementById('adminPin').value = '';
     document.getElementById('authGate').style.display = 'none';
+    document.getElementById('adminLoginBtn').style.display = 'none';
     document.getElementById('logoutBtn').style.display = 'inline-block';
+    document.getElementById('etcCurrentRole').textContent = 'بەڕێوبەر';
     render();
     await connectSharedData();
     status.textContent = '';
@@ -1265,7 +1273,7 @@ async function connectSharedData(){
   if(!info.configured) throw new Error('not configured');
   const readHeaders={};if(authSession)readHeaders.Authorization='Bearer '+authSession.access_token;
   const response=await fetch('/api/data',{headers:readHeaders,cache:'no-store'});
-  if(response.status===401){sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';render();$('syncStatus').textContent='PIN ـی بەڕێوەبەر دووبارە بنووسە.';return}
+  if(response.status===401){sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';render();$('syncStatus').textContent='PIN ـی بەڕێوەبەر دووبارە بنووسە.';return}
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
@@ -1937,10 +1945,10 @@ if(resetWeeklyAttendanceOnFriday())save();fillRooms();render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&resetWeeklyAttendanceOnFriday())save();});
 async function initializeAuth(){
  const token=sessionStorage.getItem('center_admin_token');
- if(token){authSession={access_token:token};isAdmin=true;$('logoutBtn').style.display='inline-block';render();}
+ if(token){authSession={access_token:token};isAdmin=true;$('adminLoginBtn').style.display='none';$('logoutBtn').style.display='inline-block';$('etcCurrentRole').textContent='بەڕێوبەر';render();}
  await connectSharedData();
 }
-$('logoutBtn').onclick=async()=>{if(syncBusy){alert('تکایە چاوەڕێ بکە؛ هاوبەشکردنی زانیارییەکان هێشتا لە کاردایە.');return;}const synced=await syncToServer();if(!synced){alert('چوونەدەرەوە ڕاگیرا؛ زانیارییەکان هێشتا لە مۆبایلەکەت پارێزراون. سەرەتا کێشەی هاوبەشکردن چارەسەر دەکەین.');return;}sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('authGate').style.display='none';render();await connectSharedData();};
+$('logoutBtn').onclick=async()=>{if(syncBusy){alert('تکایە چاوەڕێ بکە؛ هاوبەشکردنی زانیارییەکان هێشتا لە کاردایە.');return;}const synced=await syncToServer();if(!synced){alert('چوونەدەرەوە ڕاگیرا؛ زانیارییەکان هێشتا لە مۆبایلەکەت پارێزراون. سەرەتا کێشەی هاوبەشکردن چارەسەر دەکەین.');return;}sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';$('authGate').style.display='none';render();await connectSharedData();};
 $('adminLoginBtn').onclick=()=>$('authGate').style.display='flex';
 initializeAuth();
 </script>
