@@ -1027,7 +1027,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    status.textContent='پێش سڕینەوە داتاکە دووبارە پشکنین دەکرێت...';
    try{
     const token=sessionStorage.getItem('center_admin_token');
-    const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'purgeHistory',confirmText:'سڕینەوە',backupSaved:true,adminReviewed:true,expectedAttendance:Number(document.getElementById('etcPurgeAttendanceCount').dataset.count),expectedAssessments:Number(document.getElementById('etcPurgeAssessmentCount').dataset.count)})});
+    const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'purgeHistory',confirmText:'سڕینەوە',backupSaved:true,adminReviewed:true,expectedAttendance:Number(document.getElementById('etcPurgeAttendanceCount').dataset.count),expectedAssessments:Number(document.getElementById('etcPurgeAssessmentCount').dataset.count),expectedUpdatedAt:document.getElementById('etcPurgeAttendanceCount').dataset.updatedAt||''})});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'سڕینەوە سەرکەوتوو نەبوو.');
     status.textContent='تەواو بوو. '+result.deletedAttendance+' تۆماری هاتن و چوون و '+result.deletedAssessments+' هەڵسەنگاندن سڕدرانەوە. لیستی '+result.preservedChildren+' منداڵ پارێزرا.';
@@ -1059,7 +1059,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
     health.textContent='پەیوەندی سەرکەوتووە ✓';health.style.color='#168653';
     childrenEl.textContent=children.length.toLocaleString('ckb');attendanceEl.textContent=records.length.toLocaleString('ckb');assessmentsEl.textContent=evaluations.length.toLocaleString('ckb');sizeEl.textContent=fmt(bytes);
     const purgeAttendance=document.getElementById('etcPurgeAttendanceCount'),purgeAssessments=document.getElementById('etcPurgeAssessmentCount');
-    purgeAttendance.textContent=records.length.toLocaleString('ckb');purgeAttendance.dataset.count=String(records.length);
+    purgeAttendance.textContent=records.length.toLocaleString('ckb');purgeAttendance.dataset.count=String(records.length);purgeAttendance.dataset.updatedAt=String(result.updatedAt||'');
     purgeAssessments.textContent=evaluations.length.toLocaleString('ckb');purgeAssessments.dataset.count=String(evaluations.length);
     updatePurgeButton();
     integrityEl.textContent=issues===0?'کێشەی دیاریکراو نەدۆزرایەوە ✓':issues.toLocaleString('ckb')+' کێشە';integrityEl.style.color=issues===0?'#168653':'#bd3e3e';
