@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 820</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 821</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1560,7 +1560,7 @@ $('naturalTrainerDetail').addEventListener('click',e=>{
   const index=Number(arrival.dataset.naturalArrival),day=arrival.dataset.day,childIndex=Number(arrival.dataset.childIndex);
   if(index<0||index>2||!NATURAL_DAYS.some(([key])=>key===day))return;
   const entry=naturalSchedule[index][day]?.[childIndex];if(!entry)return;
-  if(scheduleDateForDay(day)!==today()||scheduleAttendance(entry,day,true).state!=='waiting')return;if(!entry.arrival||entry.arrivalDate!==today()){entry.arrival=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});entry.arrivalDate=today();entry.attendanceHistory=Array.isArray(entry.attendanceHistory)?entry.attendanceHistory:[];entry.attendanceHistory.push({date:entry.arrivalDate,time:entry.arrival});save();}
+  if(scheduleDateForDay(day)!==today()||scheduleAttendance(entry,day,true).state!=='waiting')return;if(!entry.arrival||entry.arrivalDate!==today()){entry.arrival=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});entry.arrivalDate=today();entry.attendanceHistory=Array.isArray(entry.attendanceHistory)?entry.attendanceHistory:[];entry.attendanceHistory.push({date:entry.arrivalDate,time:entry.arrival});save();}
   return;
  }
  const clear=e.target.closest('[data-natural-clear-arrival]');if(clear&&isAdmin){const index=Number(clear.dataset.naturalClearArrival),day=clear.dataset.day,childIndex=Number(clear.dataset.childIndex);if(index>=0&&index<3&&NATURAL_DAYS.some(([key])=>key===day)){const entry=naturalSchedule[index][day]?.[childIndex];if(entry){entry.attendanceHistory=(entry.attendanceHistory||[]).filter(x=>x.date!==today());entry.arrival='';delete entry.arrivalDate;save();alert('تۆماری هاتنی ئەمڕۆ لابرا.');}}return;}
@@ -1653,7 +1653,7 @@ $('attendanceChildPanel').addEventListener('click',e=>{
 });
 function updateClearArrivalButton(){const button=$('clearArrivalBtn');if(!button)return;const record=currentRecord($('attChild').value,$('attDate').value);button.classList.toggle('hidden',!isAdmin||!record||!record.arrival);}
  function currentRecord(id,date){return records.find(r=>String(r.childId)===String(id)&&r.date===date)}
-function clock(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function clock(){return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true})}
 function mark(type){const id=$('attChild').value,date=$('attDate').value;const selectedRoom=$('attendanceRoomList').dataset.selectedRoom;if(!selectedRoom||!id||!children.some(c=>c.id===id&&c.room===selectedRoom)){alert('سەرەتا ژوور و ناوی منداڵ هەڵبژێرە.');return}let r=currentRecord(id,date);if(!r){const child=children.find(c=>c.id===id);r={childId:id,childName:child?.name||'',childStatus:child?.status||'',childGender:child?.gender||'',childRoom:child?.room||'',date,room:child?.room||'',arrival:'',departure:''};records.push(r)}if(type==='arrival'){if(r.arrival){alert('هاتن پێشتر تۆمار کراوە.');return}r.arrival=clock()}else{if(!r.arrival){alert('سەرەتا هاتن تۆمار بکە.');return}r.departure=clock()}save()}
 $('arriveBtn').onclick=()=>{mark('arrival');updateClearArrivalButton();};
  $('clearArrivalBtn').onclick=()=>{if(!isAdmin)return;const id=$('attChild').value,date=$('attDate').value,record=currentRecord(id,date);if(!record||!record.arrival)return;const child=children.find(c=>c.id===id);if(!confirm('دڵنیایت لە سڕینەوەی تۆماری هاتنی '+(child?.name||'منداڵ')+' لە '+date+'؟ ئەگەر کاتی چوونیش هەبێت ئەویش لەگەڵی دەسڕدرێتەوە.'))return;record.arrival='';record.departure='';if(!record.arrival&&!record.departure)records=records.filter(x=>x!==record);save();updateClearArrivalButton();alert('تۆماری هاتن سڕایەوە.');};
