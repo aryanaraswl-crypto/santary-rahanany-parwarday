@@ -2643,84 +2643,42 @@ main{margin:0 auto!important;padding:0 12px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){font-size:8px!important}
 }
 
-/* PWA 813: make dashboard section names and icons clearer and larger */
+/* PWA 814: restore the five main dashboard tiles to their previous compact sizing.
+   Keep the size reduction limited to the four Center Status Summary KPI cards. */
 .group-switcher .group-tab{
- min-height:88px!important;
- font-size:17px!important;
- gap:10px!important;
-}
-.group-switcher .group-tab::before{
- flex:0 0 46px!important;
- width:46px!important;height:46px!important;
- font-size:25px!important;
-}
-@media(max-width:600px){
- .group-switcher .group-tab{
-  min-height:84px!important;
-  font-size:15px!important;
-  line-height:1.4!important;
-  gap:8px!important;
- }
- .group-switcher .group-tab::before{
-  flex:0 0 42px!important;
-  width:42px!important;height:42px!important;
-  font-size:23px!important;
- }
-}
-@media(max-width:380px){
- .group-switcher .group-tab{font-size:14px!important;gap:6px!important}
- .group-switcher .group-tab::before{
-  flex-basis:39px!important;width:39px!important;height:39px!important;
-  font-size:21px!important;
- }
-}
-
-/* PWA 813: enlarge the REAL icon span and label inside dashboard tiles */
-.group-switcher .group-tab{
- min-height:88px!important;
- font-size:16px!important;
- line-height:1.45!important;
- gap:10px!important;
- padding:10px 8px!important;
+ min-height:68px!important;
+ padding:9px 5px!important;
+ font-size:12px!important;
+ line-height:1.3!important;
+ gap:6px!important;
 }
 .group-switcher .group-tab .group-tab-icon{
- flex:0 0 46px!important;
- width:46px!important;height:46px!important;
- border-radius:13px!important;
+ flex:0 0 36px!important;width:36px!important;height:36px!important;
 }
-.group-switcher .group-tab .group-tab-icon svg{
- width:29px!important;height:29px!important;
- stroke-width:2.1!important;
-}
-.group-switcher .group-tab>span:last-child{
- font-size:16px!important;
- font-weight:800!important;
- line-height:1.45!important;
-}
+.group-switcher .group-tab .group-tab-icon svg{width:22px!important;height:22px!important}
+.group-switcher .group-tab>span:last-child{font-size:12px!important;line-height:1.3!important}
 @media(max-width:600px){
- .group-switcher .group-tab{
-  min-height:82px!important;
-  padding:8px 5px!important;
-  gap:8px!important;
-  font-size:15px!important;
- }
- .group-switcher .group-tab .group-tab-icon{
-  flex-basis:42px!important;width:42px!important;height:42px!important;
- }
- .group-switcher .group-tab .group-tab-icon svg{
-  width:27px!important;height:27px!important;
- }
- .group-switcher .group-tab>span:last-child{
-  font-size:14px!important;
-  line-height:1.45!important;
- }
+ .group-switcher .group-tab{min-height:60px!important;padding:7px 3px!important;font-size:11px!important;gap:5px!important}
+ .group-switcher .group-tab .group-tab-icon{flex-basis:32px!important;width:32px!important;height:32px!important}
+ .group-switcher .group-tab .group-tab-icon svg{width:20px!important;height:20px!important}
+ .group-switcher .group-tab>span:last-child{font-size:11px!important}
 }
-@media(max-width:380px){
- .group-switcher .group-tab{font-size:13px!important;gap:6px!important}
- .group-switcher .group-tab .group-tab-icon{
-  flex-basis:38px!important;width:38px!important;height:38px!important;
- }
- .group-switcher .group-tab .group-tab-icon svg{width:24px!important;height:24px!important}
- .group-switcher .group-tab>span:last-child{font-size:13px!important}
+/* Compact only the four cards in Center Status Summary. */
+#mainDashboard .dash-kpis > .dash-card.dash-kpi{
+ min-height:48px!important;height:auto!important;padding:4px 6px!important;
+ gap:4px!important;border-radius:9px!important;
+}
+#mainDashboard .dash-kpis > .dash-card.dash-kpi .dash-icon{
+ width:21px!important;height:21px!important;flex:0 0 21px!important;
+ font-size:12px!important;border-radius:6px!important;
+}
+#mainDashboard .dash-kpis > .dash-card.dash-kpi strong{font-size:15px!important;line-height:1!important}
+#mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){font-size:8px!important;line-height:1.15!important}
+#mainDashboard .dash-kpis{gap:5px!important;margin-bottom:7px!important}
+@media(max-width:700px){
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi{min-height:44px!important;padding:4px!important;gap:3px!important}
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi .dash-icon{width:19px!important;height:19px!important;flex-basis:19px!important;font-size:11px!important}
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi strong{font-size:14px!important}
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){font-size:7px!important}
 }
 </style>
