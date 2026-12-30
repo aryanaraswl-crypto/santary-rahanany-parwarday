@@ -952,7 +952,6 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
  document.getElementById('themeToggle')?.addEventListener('click',()=>window.setTimeout(updateThemeLabel,0));
  updateThemeLabel();
  window.addEventListener('load',updateThemeLabel,{once:true});
-})();
   const detail=document.getElementById('etcSettingsDetail');
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
   const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
@@ -1008,6 +1007,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    finally{button.disabled=!isAdmin;}
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&detail.classList.contains('open'))closeSettingsPage();});
+})();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
