@@ -607,6 +607,9 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 
 
 #authGate{z-index:10000!important;pointer-events:auto!important}#authGate .panel{position:relative;z-index:1;pointer-events:auto!important}#authGate input,#authGate button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation}
+
+/* Hide the redundant current-role summary card in user management; keep its value node for existing scripts. */
+#etcSettingsUsers .etc-settings-stat{display:none!important}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
