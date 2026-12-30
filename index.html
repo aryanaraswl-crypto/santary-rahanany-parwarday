@@ -765,12 +765,51 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <button type="button" class="etc-drawer-item" id="etcThemeAction"><span id="etcThemeIcon">🌙</span><b id="etcThemeLabel">دارک مۆد</b></button>
     <button type="button" class="etc-drawer-item" id="etcRefreshAction"><span>🔄</span><b>ریفڕێش</b></button>
     <div class="etc-drawer-item etc-language-item"><span>🌐</span><b>زمانی کوردی</b><small>چالاکە</small></div>
+    <button type="button" class="etc-drawer-item" data-settings-page="data"><span>🛡️</span><b>ناوەندی پاراستنی داتا</b></button>
+    <button type="button" class="etc-drawer-item" data-settings-page="backup"><span>💾</span><b>پاشەکەوتی داتا (Backup)</b></button>
+    <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>بەڕێوەبردنی بەکارهێنەران</b></button>
+    <button type="button" class="etc-drawer-item" data-settings-page="about"><span>ℹ️</span><b>زانیارییەکانی سیستەم</b></button>
   </div>
 </aside>
 <div id="etcBottomNav" class="etc-bottom-nav" aria-label="مینیۆی سەرەکی">
   <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
+</div>
+<div id="etcSettingsDetail" class="etc-settings-detail" aria-hidden="true">
+  <section class="etc-settings-sheet">
+    <div class="etc-settings-sheet-head"><button type="button" id="etcSettingsBack">گەڕانەوە</button><strong id="etcSettingsDetailTitle">ڕێکخستن</strong><button type="button" id="etcSettingsDetailClose" aria-label="داخستن">×</button></div>
+    <div id="etcSettingsData" class="etc-settings-page hidden">
+      <h2>🛡️ ناوەندی پاراستنی داتا</h2>
+      <p>ئەم بەشە بۆ چاودێریکردنی بیرگەی وێبگە لەم ئامێرەدا و ئاگادارکردنەوەی پێشوەختەیە.</p>
+      <div class="etc-settings-stat"><span>بەکارهێنانی بیرگەی ئەم ئامێرە</span><b id="etcStorageUsage">لە پشکنیندایە...</b></div>
+      <div class="etc-settings-progress"><span id="etcStorageProgress"></span></div>
+      <p id="etcStorageMessage" class="small">ئەم ژمارەیە بیرگەی وێبگە لەم ئامێرە پیشان دەدات؛ قەبارەی داتابەیسی هاوبەشی Supabase نییە.</p>
+      <button type="button" class="btn primary" id="etcStorageRefresh">پشکنینەوە</button>
+      <p class="small">ئاگادارکردنەوە لە ٧٠٪ بەکارهێنانەوە پیشان دەدرێت. تۆمارە کۆنەکان بە شێوەی ئۆتۆماتیکی ناسڕدرێنەوە.</p>
+    </div>
+    <div id="etcSettingsBackup" class="etc-settings-page hidden">
+      <h2>💾 پاشەکەوتی داتا (Backup)</h2>
+      <p>پاشەکەوتێکی JSON لە داتای هاوبەشی سەنتەر و هەموو تۆمارەکانی هەڵسەنگاندن و هاتن و چوون وەردەگرێت.</p>
+      <button type="button" class="btn primary" id="etcBackupDownload">داگرتنی پاشەکەوتی ئێستا</button>
+      <p id="etcBackupStatus" class="small">تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت. ئەم کردارە هیچ تۆمارێک ناسڕێتەوە.</p>
+      <p class="small">پاشەکەوتەکە بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە؛ ئەم دوگمەیە داتای هاوبەش دابەزێنێت و خۆکارانە restore ناکات.</p>
+    </div>
+    <div id="etcSettingsUsers" class="etc-settings-page hidden">
+      <h2>👥 بەڕێوەبردنی بەکارهێنەران</h2>
+      <div class="etc-settings-stat"><span>ڕۆڵی ئەم چوونەژوورەوەیە</span><b id="etcCurrentRole">بەکارهێنەری ستاف</b></div>
+      <p>بەڕێوبەر: زیادکردن و دەستکاریکردنی منداڵان، ڕێکخستنی ڕاهێنەران و بەڕێوەبردنی تۆمارەکان.</p>
+      <p>ستاف: تۆمارکردنی هاتن و چوون و ئەو کارانەی ڕێگەپێدراون.</p>
+      <p class="small">لە وەشانی ئێستادا زیادکردن/سڕینەوەی هەژماری نوێ لەم ڕووکارییەوە پشتگیری ناکرێت؛ دەستڕاگەیشتن بە سیستەم لە ڕێگەی سیستەمی ئێستای PIN ـی بەڕێوبەر و دەستڕاگەیشتنی ستافەوەیە.</p>
+    </div>
+    <div id="etcSettingsAbout" class="etc-settings-page hidden">
+      <h2>ℹ️ زانیارییەکانی سیستەم</h2>
+      <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>وەشانی وێبی / PWA</b></div>
+      <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
+      <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
+    </div>
+  </section>
 </div>
 <style>
 /* ETC fixed bottom navigation and half-screen glass drawers */
@@ -834,6 +873,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
 @media(prefers-reduced-motion:reduce){
  .etc-drawer-backdrop,.etc-side-drawer{transition:none}
 }
+.etc-settings-detail{position:fixed;inset:0;z-index:5000;background:rgba(5,12,22,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:stretch;justify-content:center;padding:0}.etc-settings-detail.open{display:flex}.etc-settings-sheet{width:100%;max-width:720px;height:100%;overflow:auto;background:var(--bg,#f3f6fa);color:var(--ink,#172536);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px))}.etc-settings-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:22px}.etc-settings-sheet-head button{border:0;border-radius:9px;padding:9px 12px;background:#e3edf7;color:#174d79;font-weight:bold}.etc-settings-sheet-head strong{font-size:16px}.etc-settings-page h2{font-size:19px;margin:8px 0 14px}.etc-settings-page p{line-height:1.9}.etc-settings-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:12px}.etc-settings-stat span{font-size:13px;color:var(--muted)}.etc-settings-stat b{font-size:13px;text-align:left}.etc-settings-progress{height:13px;background:#dce5ef;border-radius:99px;overflow:hidden;margin:12px 0}.etc-settings-progress span{display:block;width:0;height:100%;background:#168653;border-radius:99px;transition:width .3s}.etc-settings-page .btn:disabled{opacity:.5;cursor:not-allowed}body.dark-theme .etc-settings-sheet{background:#172536;color:#edf3fa}body.dark-theme .etc-settings-stat{background:#26374b;border-color:#40536b}body.dark-theme .etc-settings-sheet-head button{background:#30465e;color:#eaf4ff}
 </style>
 <script>
 (function(){
@@ -913,6 +953,61 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
  updateThemeLabel();
  window.addEventListener('load',updateThemeLabel,{once:true});
 })();
+  const detail=document.getElementById('etcSettingsDetail');
+  const detailTitle=document.getElementById('etcSettingsDetailTitle');
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
+  function openSettingsPage(key){
+   closeDrawer();
+   detail.querySelectorAll('.etc-settings-page').forEach(page=>page.classList.add('hidden'));
+   document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
+   detailTitle.textContent=pages[key];
+   detail.classList.add('open');detail.setAttribute('aria-hidden','false');
+   const admin=!!isAdmin;
+   document.getElementById('etcCurrentRole').textContent=admin?'بەڕێوبەر':'بەکارهێنەری ستاف';
+   document.getElementById('etcBackupDownload').disabled=!admin;
+   document.getElementById('etcBackupStatus').textContent=admin?'دەتوانیت پاشەکەوتی داتای هاوبەش دابگریت.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
+   if(key==='data')refreshStorageInfo();
+  }
+  document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
+  function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
+  document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();openDrawer('settings');});
+  document.getElementById('etcSettingsDetailClose').addEventListener('click',closeSettingsPage);
+  async function refreshStorageInfo(){
+   const usage=document.getElementById('etcStorageUsage'),bar=document.getElementById('etcStorageProgress'),msg=document.getElementById('etcStorageMessage');
+   try{
+    if(!navigator.storage?.estimate)throw new Error('unsupported');
+    const info=await navigator.storage.estimate(),used=Number(info.usage||0),quota=Number(info.quota||0);
+    if(!quota)throw new Error('empty');
+    const pct=Math.min(100,Math.round(used/quota*100));
+    const fmt=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+    usage.textContent=fmt(used)+' / '+fmt(quota)+' ('+pct+'٪)';
+    bar.style.width=pct+'%';
+    msg.textContent=pct>=70?'ئاگاداری: بەکارهێنانی بیرگە گەیشتووەتە ٧٠٪ یان زیاتر. تکایە پاشەکەوتی داتا دابگرە و بیرگەکە چاودێری بکە.':'ئەم ژمارەیە بیرگەی وێبگە لەم ئامێرە پیشان دەدات؛ قەبارەی داتابەیسی هاوبەشی Supabase نییە.';
+    msg.style.color=pct>=70?'#d97706':'';
+   }catch(e){usage.textContent='بەردەست نییە';bar.style.width='0%';msg.textContent='ئەم وێبگەیە لەم وێبگەڕەدا زانیاریی بیرگەی بەردەست نییە.';}
+  }
+  document.getElementById('etcStorageRefresh').addEventListener('click',refreshStorageInfo);
+  document.getElementById('etcBackupDownload').addEventListener('click',async()=>{
+   const status=document.getElementById('etcBackupStatus'),button=document.getElementById('etcBackupDownload');
+   if(!isAdmin){status.textContent='ئەم کردارە تەنها بۆ بەڕێوبەرە.';return;}
+   button.disabled=true;status.textContent='پاشەکەوت ئامادە دەکرێت...';
+   try{
+    const token=sessionStorage.getItem('center_admin_token');
+    if(!token)throw new Error('تکایە سەرەتا وەک بەڕێوبەر بچۆ ژوورەوە.');
+    const response=await fetch('/api/data',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+    if(!response.ok)throw new Error('وەرگرتنی داتا سەرکەوتوو نەبوو؛ تکایە چوونەژوورەوە بپشکنە.');
+    const result=await response.json();
+    if(!result.data||!Array.isArray(result.data.records)||!Array.isArray(result.data.children))throw new Error('داتای هاوبەش بە شێوەی چاوەڕوانکراو نییە.');
+    const backup={app:'ETC',type:'center-data-backup',createdAt:new Date().toISOString(),data:result.data};
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='ETC-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    status.textContent='پاشەکەوتەکە بە سەرکەوتوویی داگیرا. تۆمارەکانی سیستەم نەگۆڕدراون.';
+   }catch(e){status.textContent=e.message||'هەڵەیەک ڕوویدا.';}
+   finally{button.disabled=!isAdmin;}
+  });
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&detail.classList.contains('open'))closeSettingsPage();});
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
