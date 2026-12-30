@@ -39,12 +39,16 @@ export default async function handler(req, res) {
     const deletedAttendance = current.records.length;
     const deletedAssessments = assessments.length;
     const next = { ...current, records: [], evaluationRecords: [] };
-    const saved = await fetch(endpoint + '?on_conflict=id', {
-      method: 'POST',
-      headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ id: 'main', data: next, updated_at: new Date().toISOString() })
+    const filter = '?id=eq.main&updated_at=eq.' + encodeURIComponent(rows[0].updated_at);
+    const saved = await fetch(endpoint + filter, {
+      method: 'PATCH',
+      headers: { ...headers, Prefer: 'return=representation' },
+      body: JSON.stringify({ data: next, updated_at: new Date().toISOString() })
     });
     if (!saved.ok) throw new Error('Database write failed');
+    const savedRows = await saved.json();
+    if (!Array.isArray(savedRows) || savedRows.length !== 1)
+      return res.status(409).json({ error: 'Data changed during cleanup; refresh and review again. No records were overwritten.' });
     return res.status(200).json({
       ok: true,
       deletedAttendance,
