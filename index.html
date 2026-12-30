@@ -605,9 +605,11 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 @media(max-width:420px){#evaluationWorkspace .eval-meta-grid,#evaluationWorkspace .eval-date-grid,#evaluationWorkspace .eval-sign-grid{grid-template-columns:1fr}}
 @media print{body *{visibility:hidden!important}#evaluationWorkspace,#evaluationWorkspace *{visibility:visible!important}#evaluationWorkspace{position:absolute;left:0;top:0;width:100%}#evaluationWorkspace .group-heading,#evaluationWorkspace .eval-actions,#evaluationWorkspace .eval-saved-item,#evaluationWorkspace .eval-intro{display:none!important}#evaluationWorkspace .panel{box-shadow:none;border:0;break-inside:avoid}#evaluationWorkspace .eval-section{break-inside:avoid}#evaluationWorkspace .eval-table{min-width:0}}
 
+
+#authGate{z-index:10000!important;pointer-events:auto!important}#authGate .panel{position:relative;z-index:1;pointer-events:auto!important}#authGate input,#authGate button{position:relative;z-index:2;pointer-events:auto!important;touch-action:manipulation}
 </style>
 </head>
-<body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:5000;display:none;align-items:center;justify-content:center;padding:18px"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><button id="refreshPage" type="button" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">🔄</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
 <main>
 
@@ -1161,7 +1163,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.openAdminPinGate = function() { const gate=document.getElementById('authGate'); gate.style.display='flex'; gate.style.zIndex='5000'; const pin=document.getElementById('adminPin'); setTimeout(()=>pin&&pin.focus(),80); };
+window.openAdminPinGate = function() { const gate=document.getElementById('authGate'); gate.style.display='flex'; gate.style.zIndex='10000'; const pin=document.getElementById('adminPin'); setTimeout(()=>pin&&pin.focus(),80); };
 window.loginAdminWithPin = async function(btn) {
   const status = document.getElementById('loginStatus');
   const pin = document.getElementById('adminPin').value.trim();
