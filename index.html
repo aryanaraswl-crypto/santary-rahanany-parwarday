@@ -808,10 +808,13 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     </div>
     <div id="etcSettingsBackup" class="etc-settings-page hidden">
       <h2>💾 پاشەکەوتی داتا (Backup)</h2>
-      <p>پاشەکەوتێکی JSON لە داتای هاوبەشی سەنتەر و هەموو تۆمارەکانی هەڵسەنگاندن و هاتن و چوون وەردەگرێت.</p>
-      <button type="button" class="btn primary" id="etcBackupDownload">داگرتنی پاشەکەوتی ئێستا</button>
-      <p id="etcBackupStatus" class="small">تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت. ئەم کردارە هیچ تۆمارێک ناسڕێتەوە.</p>
-      <p class="small">پاشەکەوتەکە بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە؛ ئەم دوگمەیە داتای هاوبەش دابەزێنێت و خۆکارانە restore ناکات.</p>
+      <p>ڕاپۆرتەکانی هاتن و چوون بە فایلی Excel و هەڵسەنگاندنەکان بە فایلی Word دابگرە. هەردوو فایلەکە هەموو تۆمارە پاشەکەوتکراوەکان لەخۆدەگرن.</p>
+      <div class="etc-backup-actions" style="display:grid;grid-template-columns:1fr;gap:8px">
+        <button type="button" class="btn primary" id="etcBackupExcel">📊 داگرتنی هەموو ڕاپۆرتەکان (Excel)</button>
+        <button type="button" class="btn primary" id="etcBackupWord">📝 داگرتنی هەموو هەڵسەنگاندنەکان (Word)</button>
+      </div>
+      <p id="etcBackupStatus" class="small">تەنها بەڕێوبەر دەتوانێت فایلەکانی پاشەکەوت دابگرێت. ئەم کردارە هیچ تۆمارێک ناگۆڕێت و ناسڕێتەوە.</p>
+      <p class="small">پاشەکەوتەکان بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە. هەر دوو جۆری فایل بە جیاواز دابەزێنرێن.</p>
     </div>
     <div id="etcSettingsUsers" class="etc-settings-page hidden">
       <h2>👥 بەڕێوەبردنی بەکارهێنەران</h2>
@@ -987,8 +990,9 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    detail.classList.add('open');detail.setAttribute('aria-hidden','false');
    const admin=!!isAdmin;
    document.getElementById('etcCurrentRole').textContent=admin?'بەڕێوبەر':'بەکارهێنەری ستاف';
-   document.getElementById('etcBackupDownload').disabled=!admin;
-   document.getElementById('etcBackupStatus').textContent=admin?'دەتوانیت پاشەکەوتی داتای هاوبەش دابگریت.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
+   document.getElementById('etcBackupExcel').disabled=!admin;
+   document.getElementById('etcBackupWord').disabled=!admin;
+   document.getElementById('etcBackupStatus').textContent=admin?'ڕاپۆرتەکان بە Excel و هەڵسەنگاندنەکان بە Word دابگرە.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
    if(key==='data'){refreshStorageInfo();refreshDataProtection();}
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
@@ -1068,39 +1072,87 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    }catch(e){health.textContent='پەیوەندی نەکرا';health.style.color='#bd3e3e';integrityEl.textContent='نەکرا پشکنین بکرێت';details.textContent=e.message||'هەڵەیەک لە پشکنینی داتا ڕوویدا.';}
    finally{button.disabled=false;}
   }
-  document.getElementById('etcBackupDownload').addEventListener('click',async()=>{
-   const status=document.getElementById('etcBackupStatus'),button=document.getElementById('etcBackupDownload');
-   if(!isAdmin){status.textContent='ئەم کردارە تەنها بۆ بەڕێوبەرە.';return;}
-   button.disabled=true;status.textContent='پاشەکەوت ئامادە دەکرێت...';
-   try{
-    const token=sessionStorage.getItem('center_admin_token');
-    if(!token)throw new Error('تکایە سەرەتا وەک بەڕێوبەر بچۆ ژوورەوە.');
-    const response=await fetch('/api/data',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
-    if(!response.ok)throw new Error('وەرگرتنی داتا سەرکەوتوو نەبوو؛ تکایە چوونەژوورەوە بپشکنە.');
-    const result=await response.json();
-    if(!result.data||!Array.isArray(result.data.records)||!Array.isArray(result.data.children))throw new Error('داتای هاوبەش بە شێوەی چاوەڕوانکراو نییە.');
-    const createdAt=new Date().toISOString();
-    const backup={app:'ETC',type:'center-data-backup',formatVersion:1,createdAt,counts:{children:result.data.children.length,attendance:result.data.records.length,assessments:Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords.length:0},data:result.data};
-    const serialized=JSON.stringify(backup,null,2);
-    let checksum='بەردەست نییە';
-    if(globalThis.crypto?.subtle){
-      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized));
-      checksum=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  async function loadBackupData(){
+   if(!isAdmin)throw new Error('ئەم کردارە تەنها بۆ بەڕێوبەرە.');
+   const token=sessionStorage.getItem('center_admin_token');
+   if(!token)throw new Error('تکایە سەرەتا وەک بەڕێوبەر بچۆ ژوورەوە.');
+   const response=await fetch('/api/data',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   if(!response.ok)throw new Error('وەرگرتنی داتا سەرکەوتوو نەبوو؛ تکایە چوونەژوورەوە و پەیوەندی بپشکنە.');
+   const result=await response.json();
+   if(!result.data||!Array.isArray(result.data.records)||!Array.isArray(result.data.children))throw new Error('داتای هاوبەش بە شێوەی چاوەڕوانکراو نییە.');
+   return result.data;
+  }
+  function backupCellValue(value){
+   if(value===null||value===undefined)return '';
+   if(typeof value==='object')return JSON.stringify(value);
+   return value;
+  }
+  function backupRows(items){
+   return (Array.isArray(items)?items:[]).map(item=>{
+    if(item&&typeof item==='object'&&!Array.isArray(item)){
+     const row={};Object.entries(item).forEach(([key,value])=>row[key]=backupCellValue(value));return row;
     }
-    backup.integrity={algorithm:'SHA-256',checksum,scope:'backup JSON before integrity field'};
-    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='ETC-backup-'+new Date().toISOString().slice(0,10)+'.json';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-    status.textContent='پاشەکەوت بە سەرکەوتوویی داگیرا. منداڵان: '+backup.counts.children+'، هاتن و چوون: '+backup.counts.attendance+'، هەڵسەنگاندن: '+backup.counts.assessments+'. SHA-256: '+checksum+'. هیچ تۆمارێک نەگۆڕدرا.';
-   }catch(e){status.textContent=e.message||'هەڵەیەک ڕوویدا.';}
+    return {تۆمار:backupCellValue(item)};
+   });
+  }
+  function saveBackupBlob(blob,filename){
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  async function runBackupExport(buttonId,kind){
+   const status=document.getElementById('etcBackupStatus'),button=document.getElementById(buttonId);
+   if(!isAdmin){status.textContent='ئەم کردارە تەنها بۆ بەڕێوبەرە.';return;}
+   button.disabled=true;status.textContent='داتاکان ئامادە دەکرێن...';
+   try{
+    const data=await loadBackupData(),date=new Date().toISOString().slice(0,10);
+    if(kind==='excel'){
+     if(!window.XLSX)throw new Error('کتێبخانەی Excel بارنەبووە؛ پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.');
+     const wb=XLSX.utils.book_new();
+     const attendance=backupRows(data.records);
+     const children=backupRows(data.children);
+     const summary=[{بەرواری_پاشەکەوت:date,کۆی_ڕاپۆرتەکان:attendance.length,کۆی_منداڵان:children.length,کۆی_هەڵسەنگاندنەکان:Array.isArray(data.evaluationRecords)?data.evaluationRecords.length:0}];
+     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(summary),'پوختە');
+     XLSX.utils.book_append_sheet(wb,attendance.length?XLSX.utils.json_to_sheet(attendance):XLSX.utils.aoa_to_sheet([['هیچ ڕاپۆرتێک نییە']]),'ڕاپۆرتەکانی هاتن و چوون');
+     XLSX.utils.book_append_sheet(wb,children.length?XLSX.utils.json_to_sheet(children):XLSX.utils.aoa_to_sheet([['هیچ منداڵێک نییە']]),'لیستی منداڵان');
+     const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+     saveBackupBlob(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'ETC-Reports-'+date+'.xlsx');
+     status.textContent='فایلی Excel داگیرا. ژمارەی ڕاپۆرتەکان: '+attendance.length+'، منداڵان: '+children.length+'. هیچ داتایەک نەگۆڕدرا.';
+    }else{
+     if(!window.docx)throw new Error('کتێبخانەی Word بارنەبووە؛ پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.');
+     const {Document,Packer,Paragraph,TextRun,HeadingLevel}=window.docx;
+     const assessments=Array.isArray(data.evaluationRecords)?data.evaluationRecords:[];
+     const paragraphs=[
+      new Paragraph({text:'ETC - هەموو هەڵسەنگاندنەکانی منداڵان',heading:HeadingLevel.TITLE,bidi:true}),
+      new Paragraph({children:[new TextRun({text:'بەرواری پاشەکەوت: '+date,bidi:true})]}),
+      new Paragraph({children:[new TextRun({text:'کۆی هەڵسەنگاندنەکان: '+assessments.length,bidi:true})]})
+     ];
+     const addValue=(value)=>value===null||value===undefined?'':(typeof value==='object'?JSON.stringify(value,null,2):String(value));
+     assessments.forEach((record,index)=>{
+      paragraphs.push(new Paragraph({text:'هەڵسەنگاندن '+(index+1),heading:HeadingLevel.HEADING_1,bidi:true}));
+      if(record&&typeof record==='object'&&!Array.isArray(record)){
+       Object.entries(record).forEach(([key,value])=>{
+        paragraphs.push(new Paragraph({children:[new TextRun({text:key+': '+addValue(value),bidi:true})],spacing:{after:120}}));
+       });
+      }else paragraphs.push(new Paragraph({children:[new TextRun({text:addValue(record),bidi:true})]}));
+     });
+     if(!assessments.length)paragraphs.push(new Paragraph({children:[new TextRun({text:'هیچ هەڵسەنگاندنێک تۆمار نەکراوە.',bidi:true})]}));
+     const doc=new Document({sections:[{properties:{},children:paragraphs}]});
+     const blob=await Packer.toBlob(doc);
+     saveBackupBlob(blob,'ETC-Assessments-'+date+'.docx');
+     status.textContent='فایلی Word داگیرا. کۆی هەڵسەنگاندنەکان: '+assessments.length+'. هیچ داتایەک نەگۆڕدرا.';
+    }
+   }catch(error){status.textContent=error.message||'هەڵەیەک لە پاشەکەوتدا ڕوویدا.';}
    finally{button.disabled=!isAdmin;}
-  });
+  }
+  document.getElementById('etcBackupExcel').addEventListener('click',()=>runBackupExport('etcBackupExcel','excel'));
+  document.getElementById('etcBackupWord').addEventListener('click',()=>runBackupExport('etcBackupWord','word'));
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&detail.classList.contains('open'))closeSettingsPage();});
 })();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 window.loginAdminWithPin = async function(btn) {
