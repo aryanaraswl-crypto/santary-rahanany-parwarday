@@ -781,12 +781,20 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div class="etc-settings-sheet-head"><button type="button" id="etcSettingsBack">گەڕانەوە</button><strong id="etcSettingsDetailTitle">ڕێکخستن</strong><button type="button" id="etcSettingsDetailClose" aria-label="داخستن">×</button></div>
     <div id="etcSettingsData" class="etc-settings-page hidden">
       <h2>🛡️ ناوەندی پاراستنی داتا</h2>
-      <p>ئەم بەشە بۆ چاودێریکردنی بیرگەی وێبگە لەم ئامێرەدا و ئاگادارکردنەوەی پێشوەختەیە.</p>
+      <p>چاودێری داتابەیسی هاوبەش، پشکنینی یەکپارچەیی تۆمارەکان و پاراستنی زانیارییەکانی سەنتەر.</p>
+      <div class="etc-settings-stat"><span>پەیوەندی بە داتابەیس</span><b id="etcDbHealth">لە پشکنین‌دایە...</b></div>
+      <div class="etc-settings-stat"><span>کۆی منداڵان</span><b id="etcProtectChildren">—</b></div>
+      <div class="etc-settings-stat"><span>تۆمارەکانی هاتن و چوون</span><b id="etcProtectAttendance">—</b></div>
+      <div class="etc-settings-stat"><span>تۆمارەکانی هەڵسەنگاندن</span><b id="etcProtectAssessments">—</b></div>
+      <div class="etc-settings-stat"><span>قەبارەی خەمڵێنراوی داتای هاوبەش</span><b id="etcProtectSize">—</b></div>
+      <div class="etc-settings-stat"><span>دۆخی پشکنینی یەکپارچەیی</span><b id="etcProtectIntegrity">چاوەڕێی پشکنین</b></div>
+      <p id="etcProtectDetails" class="small">پشکنینەکە هیچ داتایەک ناگۆڕێت؛ تەنها داتای هاوبەش دەخوێنێتەوە.</p>
+      <button type="button" class="btn primary" id="etcProtectionCheck">پشکنینەوەی داتا</button>
       <div class="etc-settings-stat"><span>بەکارهێنانی بیرگەی ئەم ئامێرە</span><b id="etcStorageUsage">لە پشکنیندایە...</b></div>
       <div class="etc-settings-progress"><span id="etcStorageProgress"></span></div>
-      <p id="etcStorageMessage" class="small">ئەم ژمارەیە بیرگەی وێبگە لەم ئامێرە پیشان دەدات؛ قەبارەی داتابەیسی هاوبەشی Supabase نییە.</p>
-      <button type="button" class="btn primary" id="etcStorageRefresh">پشکنینەوە</button>
-      <p class="small">ئاگادارکردنەوە لە ٧٠٪ بەکارهێنانەوە پیشان دەدرێت. تۆمارە کۆنەکان بە شێوەی ئۆتۆماتیکی ناسڕدرێنەوە.</p>
+      <p id="etcStorageMessage" class="small">ئەم ڕێژەیە تەنها بیرگەی وێبگە لەم ئامێرە پیشان دەدات، نەک قەبارەی داتابەیسی هاوبەش.</p>
+      <button type="button" class="btn" id="etcStorageRefresh">پشکنینی بیرگەی ئامێر</button>
+      <p class="small">لە ٧٠٪ بەکارهێنانی بیرگەی ئامێر ئاگادارکردنەوە دەردەکەوێت. هیچ تۆمارێکی کۆن بە شێوەی ئۆتۆماتیکی ناسڕدرێتەوە.</p>
     </div>
     <div id="etcSettingsBackup" class="etc-settings-page hidden">
       <h2>💾 پاشەکەوتی داتا (Backup)</h2>
@@ -965,7 +973,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    document.getElementById('etcCurrentRole').textContent=admin?'بەڕێوبەر':'بەکارهێنەری ستاف';
    document.getElementById('etcBackupDownload').disabled=!admin;
    document.getElementById('etcBackupStatus').textContent=admin?'دەتوانیت پاشەکەوتی داتای هاوبەش دابگریت.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
-   if(key==='data')refreshStorageInfo();
+   if(key==='data'){refreshStorageInfo();refreshDataProtection();}
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
   function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
