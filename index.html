@@ -738,16 +738,182 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 <section id="weeklyWorkspace" class="group-workspace hidden"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">سەردانی هەفتانە <span class="group-count" data-group-count="weekly">0</span></span></div>
 <div class="panel"><p class="small">پەنجەرەی ڕاهێنەرکە هەڵبژێرە؛ پاشان لیستی منداڵان بەپێی ڕۆژەکانی یەکشەممە تا پێنجشەممە تۆمار بکە.</p></div>
 <div id="weeklyRoomGrid"></div><div id="weeklyDetail" class="weekly-detail hidden"></div>
-<div class="panel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
+<div class="panel" id="weeklyReportPanel"><h2>ڕاپۆرتی تایبەتی سەردانی هەفتانە</h2><label for="weeklyReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="weeklyReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportWeeklyReport">داگرتنی ڕاپۆرتی سەردانی هەفتانە</button><div id="weeklyReportTable"></div></div>
 </section>
 <section id="monthlyWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">ڕاپۆڕتی مانگانە <span class="group-count" data-monthly-count>0</span></span></div>
 <div class="panel"><h2>لیستی یەکتای منداڵانی هەموو بەشەکان</h2><label for="monthlyReportMonth">مانگ</label><input id="monthlyReportMonth" type="month"><p class="small" id="monthlyReportRange"></p><div id="monthlyReportTable"></div><button class="btn primary" type="button" id="exportMonthlyReport">داگرتنی ڕاپۆڕتی مانگانە</button></div></section>
 <section id="naturalWorkspace" class="group-workspace hidden tab"><div class="group-heading"><button type="button" class="btn group-back" data-back-groups>گەڕانەوە بۆ داشبۆرد</button><span class="group-current-title">چارەسەری سروشتی <span class="group-count" data-group-count="natural">0</span></span></div>
 <div class="panel"><div id="naturalTrainerGrid" class="natural-trainer-grid"></div><div id="naturalTrainerDetail" class="natural-trainer-detail"></div></div>
-<div class="panel"><h2>ڕاپۆرتی تایبەتی چارەسەری سروشتی</h2><label for="naturalReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="naturalReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportNaturalReport">داگرتنی ڕاپۆرتی چارەسەری سروشتی</button><div id="naturalReportTable"></div></div>
+<div class="panel" id="naturalReportPanel"><h2>ڕاپۆرتی تایبەتی چارەسەری سروشتی</h2><label for="naturalReportDate">هەفتە (هەر بەروارێک لەو هەفتەیە هەڵبژێرە)</label><input id="naturalReportDate" type="date"><p class="small">تۆمارەکانی هەموو هەفتەکە پیشان دەدرێن؛ بۆ بینینی هەفتەکانی پێشوو بەروارەکە بگۆڕە. تۆمارە کۆنەکان لە سیستەمدا دەمێننەوە.</p><button class="btn primary" type="button" id="exportNaturalReport">داگرتنی ڕاپۆرتی چارەسەری سروشتی</button><div id="naturalReportTable"></div></div>
 </section>
 </main>
 <footer>سیستەمی ناوخۆیی سەنتەری ڕاهێنانی پەروەردەیی<br><span style="display:inline-block;margin-top:6px;font-weight:bold;font-size:15px;color:#1769aa">دروستکەری سیستەم ( ئاریان علی ڕسوڵ )</span></footer>
+
+<!-- مینیۆی خوارەوەی ETC -->
+<div id="etcDrawerBackdrop" class="etc-drawer-backdrop" aria-hidden="true"></div>
+<aside id="etcSideDrawer" class="etc-side-drawer" aria-hidden="true" aria-label="مینیۆی لاوەکی">
+  <div class="etc-drawer-head">
+    <strong id="etcDrawerTitle">ڕاپۆڕتەکان</strong>
+    <button type="button" id="etcDrawerClose" class="etc-drawer-close" aria-label="داخستن">×</button>
+  </div>
+  <div id="etcReportsDrawer" class="etc-drawer-content hidden">
+    <button type="button" class="etc-drawer-item" data-report-target="daily"><span>📅</span><b>ڕاپۆڕتی سەردانی ڕۆژانە</b></button>
+    <button type="button" class="etc-drawer-item" data-report-target="weekly"><span>🗓️</span><b>ڕاپۆڕتی سەردانی هەفتانە</b></button>
+    <button type="button" class="etc-drawer-item" data-report-target="natural"><span>🌿</span><b>ڕاپۆڕتی چارەسەری سروشتی</b></button>
+  </div>
+  <div id="etcSettingsDrawer" class="etc-drawer-content hidden">
+    <button type="button" class="etc-drawer-item" id="etcThemeAction"><span id="etcThemeIcon">🌙</span><b id="etcThemeLabel">دارک مۆد</b></button>
+    <button type="button" class="etc-drawer-item" id="etcRefreshAction"><span>🔄</span><b>ریفڕێش</b></button>
+    <div class="etc-drawer-item etc-language-item"><span>🌐</span><b>زمانی کوردی</b><small>چالاکە</small></div>
+  </div>
+</aside>
+<nav id="etcBottomNav" class="etc-bottom-nav" aria-label="مینیۆی سەرەکی">
+  <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
+  <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
+  <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
+</nav>
+<style>
+/* ETC fixed bottom navigation and half-screen glass drawers */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+#themeToggle,#refreshPage{display:none!important}
+.etc-bottom-nav{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:4000!important;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+ min-height:68px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+ background:rgba(255,255,255,.96);border-top:1px solid rgba(23,105,170,.22);
+ box-shadow:0 -5px 22px rgba(18,48,75,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.etc-bottom-item{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-width:0;min-height:54px;padding:4px 3px;border:0;border-radius:12px;
+ background:transparent;color:#536477;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+.etc-bottom-item.active{background:#e8f3fc;color:#1769aa}
+.etc-bottom-icon{font-size:24px;line-height:1.05;font-weight:700}
+.etc-drawer-backdrop{
+ position:fixed;inset:0;z-index:4100;background:rgba(7,14,24,.48);
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease;
+}
+.etc-side-drawer{
+ position:fixed;top:0;left:0;bottom:0;z-index:4101;width:50vw;max-width:430px;min-width:245px;
+ padding:calc(18px + env(safe-area-inset-top,0px)) 13px calc(18px + env(safe-area-inset-bottom,0px));
+ overflow-y:auto;overscroll-behavior:contain;direction:rtl;
+ color:#f8fafc;background:rgba(13,18,27,.88);
+ border-right:1px solid rgba(255,255,255,.16);border-radius:0 0 18px 0;
+ box-shadow:14px 0 42px rgba(0,0,0,.30);
+ backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+ transform:translateX(-105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.75,.25,1),visibility .28s ease;
+}
+body.etc-drawer-open .etc-drawer-backdrop{opacity:1;visibility:visible}
+body.etc-drawer-open .etc-side-drawer{transform:translateX(0);visibility:visible}
+body.etc-drawer-open{overflow:hidden!important}
+.etc-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 2px 15px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18);font-size:17px}
+.etc-drawer-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.10);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.etc-drawer-content{display:flex;flex-direction:column;gap:9px}
+.etc-drawer-item{width:100%;display:flex;align-items:center;gap:9px;text-align:right;padding:12px 10px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.09);color:#f8fafc;font-family:inherit;font-size:13px;line-height:1.65;cursor:pointer}
+.etc-drawer-item>span{flex:0 0 25px;text-align:center;font-size:18px}
+.etc-drawer-item b{font-weight:700}
+.etc-language-item{cursor:default}
+.etc-language-item small{margin-right:auto;color:#9ee6bd;font-size:11px;white-space:nowrap}
+.etc-bottom-nav button:focus-visible,.etc-drawer-item:focus-visible,.etc-drawer-close:focus-visible{outline:3px solid #69b8ff;outline-offset:2px}
+body.dark-theme .etc-bottom-nav{background:rgba(20,30,44,.97);border-top-color:#52647a;box-shadow:0 -5px 22px rgba(0,0,0,.3)}
+body.dark-theme .etc-bottom-item{color:#cbd5e1}
+body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
+#weeklyReportPanel,#naturalReportPanel{scroll-margin-top:18px}
+@media(max-width:500px){
+ .etc-side-drawer{width:50vw;min-width:0;padding-left:9px;padding-right:9px}
+ .etc-drawer-head{font-size:15px}
+ .etc-drawer-item{gap:6px;padding:10px 7px;font-size:11px;line-height:1.55}
+ .etc-drawer-item>span{flex-basis:20px;font-size:16px}
+ .etc-language-item small{font-size:9px}
+ .etc-bottom-nav{min-height:64px}
+ .etc-bottom-item{font-size:11px;min-height:50px}
+ .etc-bottom-icon{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ .etc-drawer-backdrop,.etc-side-drawer{transition:none}
+}
+</style>
+<script>
+(function(){
+ const body=document.body;
+ const drawer=document.getElementById('etcSideDrawer');
+ const backdrop=document.getElementById('etcDrawerBackdrop');
+ const title=document.getElementById('etcDrawerTitle');
+ const reports=document.getElementById('etcReportsDrawer');
+ const settings=document.getElementById('etcSettingsDrawer');
+ const bottom=document.getElementById('etcBottomNav');
+ const closeButton=document.getElementById('etcDrawerClose');
+ let lastAction='home';
+ function setActive(action){
+  bottom.querySelectorAll('[data-bottom-action]').forEach(button=>{
+   const active=button.dataset.bottomAction===action;
+   button.classList.toggle('active',active);
+   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+ }
+ function closeDrawer(){
+  body.classList.remove('etc-drawer-open');
+  drawer.setAttribute('aria-hidden','true');
+  backdrop.setAttribute('aria-hidden','true');
+  bottom.querySelectorAll('[data-bottom-action]').forEach(button=>button.setAttribute('aria-expanded','false'));
+ }
+ function openDrawer(action){
+  lastAction=action;
+  title.textContent=action==='reports'?'ڕاپۆڕتەکان':'ڕێکخستن';
+  reports.classList.toggle('hidden',action!=='reports');
+  settings.classList.toggle('hidden',action!=='settings');
+  body.classList.add('etc-drawer-open');
+  drawer.setAttribute('aria-hidden','false');
+  backdrop.setAttribute('aria-hidden','false');
+  bottom.querySelectorAll('[data-bottom-action]').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.bottomAction===action)));
+  closeButton.focus();
+ }
+ function goHome(){
+  closeDrawer();setActive('home');
+  if(typeof showGroupMenu==='function')showGroupMenu(document.querySelector('[data-bottom-action="home"]'));
+  else{
+   body.classList.add('group-landing');
+   ['dailyWorkspace','weeklyWorkspace','naturalWorkspace','monthlyWorkspace','evaluationWorkspace'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+ bottom.querySelector('[data-bottom-action="home"]').addEventListener('click',goHome);
+ bottom.querySelector('[data-bottom-action="reports"]').addEventListener('click',()=>{setActive('reports');openDrawer('reports')});
+ bottom.querySelector('[data-bottom-action="settings"]').addEventListener('click',()=>{setActive('settings');openDrawer('settings')});
+ closeButton.addEventListener('click',closeDrawer);
+ backdrop.addEventListener('click',closeDrawer);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&body.classList.contains('etc-drawer-open'))closeDrawer()});
+ document.querySelectorAll('[data-report-target]').forEach(button=>button.addEventListener('click',()=>{
+  const target=button.dataset.reportTarget;
+  closeDrawer();setActive('reports');
+  if(target==='daily'){
+   openGroup('daily');
+   window.setTimeout(()=>document.querySelector('#dailyWorkspace nav button[data-tab="reports"]')?.click(),80);
+  }else if(target==='weekly'){
+   openGroup('weekly');
+   window.setTimeout(()=>document.getElementById('weeklyReportPanel')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+  }else if(target==='natural'){
+   openGroup('natural');
+   window.setTimeout(()=>document.getElementById('naturalReportPanel')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+  }
+ }));
+ document.getElementById('etcThemeAction').addEventListener('click',()=>{
+  document.getElementById('themeToggle')?.click();
+  updateThemeLabel();
+ });
+ document.getElementById('etcRefreshAction').addEventListener('click',()=>document.getElementById('refreshPage')?.click());
+ function updateThemeLabel(){
+  const dark=body.classList.contains('dark-theme');
+  document.getElementById('etcThemeIcon').textContent=dark?'☀️':'🌙';
+  document.getElementById('etcThemeLabel').textContent=dark?'گۆڕین بۆ ڕووناکی':'دارک مۆد';
+ }
+ document.getElementById('themeToggle')?.addEventListener('click',()=>window.setTimeout(updateThemeLabel,0));
+ updateThemeLabel();
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
