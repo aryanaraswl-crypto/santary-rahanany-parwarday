@@ -643,7 +643,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 .group-switcher .group-tab[data-group="daily"] .daily-sun-disc{fill:#facc15!important;stroke:#eab308!important;stroke-width:1.5!important}
 .group-switcher .group-tab[data-group="daily"] .daily-sun-rays{stroke:#eab308!important;stroke-width:2.1!important}
 
-/* PWA 811: compact center-status summary cards */
+/* PWA 812: compact center-status summary cards */
 #mainDashboard .dash-kpis{gap:7px!important;margin-bottom:9px!important}
 #mainDashboard .dash-kpi{min-height:68px!important;padding:8px!important;gap:7px!important}
 #mainDashboard .dash-kpi .dash-icon{width:32px!important;height:32px!important;flex:0 0 32px!important;font-size:18px!important;border-radius:10px!important}
@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 810</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 812</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2624,7 +2624,7 @@ main{margin:0 auto!important;padding:0 12px!important}
  #mainDashboard .dash-kpi span{font-size:11px!important}
 }
 
-/* PWA 811: force compact dimensions for the four dashboard KPI cards */
+/* PWA 812: force compact dimensions for the four dashboard KPI cards */
 #mainDashboard .dash-kpis > .dash-card.dash-kpi{
  min-height:54px!important;height:auto!important;padding:5px 7px!important;
  gap:5px!important;border-radius:10px!important;
@@ -2641,5 +2641,37 @@ main{margin:0 auto!important;padding:0 12px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi .dash-icon{width:21px!important;height:21px!important;flex-basis:21px!important;font-size:12px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi strong{font-size:15px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){font-size:8px!important}
+}
+
+/* PWA 812: make dashboard section names and icons clearer and larger */
+.group-switcher .group-tab{
+ min-height:88px!important;
+ font-size:17px!important;
+ gap:10px!important;
+}
+.group-switcher .group-tab::before{
+ flex:0 0 46px!important;
+ width:46px!important;height:46px!important;
+ font-size:25px!important;
+}
+@media(max-width:600px){
+ .group-switcher .group-tab{
+  min-height:84px!important;
+  font-size:15px!important;
+  line-height:1.4!important;
+  gap:8px!important;
+ }
+ .group-switcher .group-tab::before{
+  flex:0 0 42px!important;
+  width:42px!important;height:42px!important;
+  font-size:23px!important;
+ }
+}
+@media(max-width:380px){
+ .group-switcher .group-tab{font-size:14px!important;gap:6px!important}
+ .group-switcher .group-tab::before{
+  flex-basis:39px!important;width:39px!important;height:39px!important;
+  font-size:21px!important;
+ }
 }
 </style>
