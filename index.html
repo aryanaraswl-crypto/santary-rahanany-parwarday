@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 818</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 819</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1086,6 +1086,11 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
     const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'purgeHistory',confirmText:'سڕینەوە',backupSaved:true,adminReviewed:true,expectedAttendance:Number(document.getElementById('etcPurgeAttendanceCount').dataset.count),expectedAssessments:Number(document.getElementById('etcPurgeAssessmentCount').dataset.count),expectedUpdatedAt:document.getElementById('etcPurgeAttendanceCount').dataset.updatedAt||''})});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'سڕینەوە سەرکەوتوو نەبوو.');
+    records=[];evaluationRecords=[];
+    localStorage.setItem('center_records','[]');
+    localStorage.setItem('center_evaluation_records','[]');
+    if(result.historyPurgeAt)localStorage.setItem('center_history_purge_at',String(result.historyPurgeAt));
+    render();
     status.textContent='تەواو بوو. '+result.deletedAttendance+' تۆماری هاتن و چوون و '+result.deletedAssessments+' هەڵسەنگاندن سڕدرانەوە. لیستی '+result.preservedChildren+' منداڵ پارێزرا.';
     purgeReviewed.checked=false;purgeBackupSaved.checked=false;
     await refreshDataProtection();
@@ -1354,6 +1359,15 @@ async function connectSharedData(){
    deletedChildIds=[...new Set([...deletedChildIds,...remoteDeleted])];
    const remoteChildren=result.data.children.map(c=>({...c,room:ROOM_MAP[c.room]||c.room})).filter(c=>!deletedChildIds.includes(c.id));
    const remoteRecords=result.data.records;
+   const remotePurgeAt=String(result.data.historyPurgeAt||'');
+   const localPurgeAt=localStorage.getItem('center_history_purge_at')||'';
+   if(remotePurgeAt && remotePurgeAt!==localPurgeAt){
+    records=[];
+    localStorage.setItem('center_records','[]');
+    localStorage.setItem('center_evaluation_records','[]');
+    evaluationRecords=[];
+    localStorage.setItem('center_history_purge_at',remotePurgeAt);
+   }
    const mergedChildren=[...remoteChildren];
    for(const child of children){
     if(!deletedChildIds.includes(child.id) && !mergedChildren.some(x=>x.id===child.id || (x.name===child.name && x.room===child.room))) mergedChildren.push(child);
@@ -2736,3 +2750,5 @@ main{margin:0 auto!important;padding:0 12px!important}
  }
 }
 </style>
+
+/* PWA 819: prevent purged attendance from being restored by stale browser storage. */
