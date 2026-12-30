@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY)
     return res.status(503).json({ error: 'Shared database is not configured.' });
 
-  const base = SUPABASE_URL.replace(/\\/$/, '');
+  const base = SUPABASE_URL.replace(/\/$/, '');
   const endpoint = base + '/rest/v1/center_data';
   const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
 
