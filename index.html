@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 813</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 816</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2686,6 +2686,19 @@ main{margin:0 auto!important;padding:0 12px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi strong{font-size:18px!important}
  #mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){
   font-size:9px!important;line-height:1.2!important;
+ }
+}
+
+/* PWA 816: reduce the height of the five main dashboard tiles to match the four summary cards.
+   Preserve their existing widths and horizontal layout. */
+.group-switcher .group-tab{
+ min-height:62px!important;height:auto!important;
+ padding-top:6px!important;padding-bottom:6px!important;
+}
+@media(max-width:600px){
+ .group-switcher .group-tab{
+  min-height:58px!important;
+  padding-top:5px!important;padding-bottom:5px!important;
  }
 }
 </style>
