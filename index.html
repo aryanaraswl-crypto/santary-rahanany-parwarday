@@ -837,7 +837,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 800</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 801</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2487,4 +2487,99 @@ body>#attendanceChildPanel.attendance-room-fullscreen.room-tone-6{background:#e4
 body>#attendanceChildPanel.attendance-room-fullscreen.room-tone-7{background:#ffedcf!important;border-color:#dfb65e!important}
 body>#attendanceChildPanel.attendance-room-fullscreen.room-tone-8{background:#dff3f3!important;border-color:#7ebfc0!important}
 body>#attendanceChildPanel.attendance-room-fullscreen.room-tone-9{background:#f1e7e0!important;border-color:#c49d83!important}
+</style>
+
+<style id="etc-dashboard-reference-refresh">
+/* ETC dashboard appearance aligned with the supplied reference image.
+   Keep the existing theme, refresh and administrator controls hidden. */
+header{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ min-height:292px!important;padding:76px 16px 86px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;text-align:center!important;
+ background:
+  radial-gradient(ellipse 72% 90% at 0% 0%,rgba(104,161,255,.22) 0 48%,transparent 49%),
+  radial-gradient(ellipse 68% 95% at 100% 100%,rgba(75,150,255,.20) 0 48%,transparent 49%),
+  linear-gradient(125deg,#2447a7 0%,#2858c5 52%,#2867df 100%)!important;
+ color:#fff!important;
+}
+header::before,header::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;
+}
+header::before{width:390px;height:260px;left:-150px;top:-145px;background:rgba(116,161,255,.13);transform:rotate(-22deg)}
+header::after{width:440px;height:300px;right:-180px;bottom:-210px;background:rgba(112,165,255,.12);transform:rotate(18deg)}
+header h1,header p{position:relative;z-index:1}
+header h1{font-size:23px!important;margin:0 0 2px!important;line-height:1.6!important}
+header p{font-size:14px!important;line-height:1.7!important}
+header #syncStatus{display:inline-block!important;margin-top:1px!important;padding:5px 13px!important;border-radius:22px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.10)!important}
+#themeToggle,#refreshPage{display:none!important}
+main{margin:0 auto!important;padding:0 12px!important}
+.group-switcher{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:9px!important;margin:0 0 22px!important;padding:14px 0 8px!important;
+ width:100%!important;align-items:stretch!important;
+}
+.group-switcher .group-tab{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;min-width:0!important;min-height:78px!important;padding:10px 7px!important;
+ border:1px solid #dce3eb!important;border-radius:15px!important;background:#fff!important;
+ color:#182536!important;font-size:14px!important;font-weight:800!important;line-height:1.45!important;
+ text-align:center!important;box-shadow:0 2px 6px rgba(20,38,60,.10)!important;
+}
+.group-switcher .group-tab:nth-child(-n+3){grid-column:span 2}
+.group-switcher .group-tab:nth-child(n+4){grid-column:span 3}
+.group-switcher .group-tab::before{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+ border-radius:50%!important;background:#eaf2ff!important;font-size:20px!important;line-height:1!important;
+}
+.group-switcher .group-tab[data-group="daily"]::before{content:"▣"}
+.group-switcher .group-tab[data-group="weekly"]::before{content:"▦"}
+.group-switcher .group-tab[data-group="natural"]::before{content:"✿"}
+.group-switcher .group-tab[data-group="monthly"]::before{content:"▤"}
+.group-switcher .group-tab[data-group="evaluation"]::before{content:"♟"}
+.group-switcher .group-tab.active{
+ background:#fff!important;color:#182536!important;border-color:#dce3eb!important;
+}
+.group-switcher .group-tab:active{transform:scale(.985)}
+#mainDashboard{margin:10px 0 20px!important}
+#mainDashboard .dash-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:nowrap!important;gap:8px!important;margin-bottom:12px!important;
+}
+#mainDashboard .dash-head h2{font-size:19px!important;color:#111827!important;white-space:nowrap!important}
+#mainDashboard .dash-date{
+ flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;
+ padding:6px 10px!important;border:0!important;border-radius:22px!important;
+ background:#f0f2f5!important;color:#4b5563!important;font-size:11px!important;
+}
+#mainDashboard .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#mainDashboard .dash-kpi{
+ min-height:126px!important;padding:14px!important;border:1px solid #e0e4e9!important;
+ border-radius:17px!important;background:#fff!important;box-shadow:0 3px 8px rgba(20,35,50,.10)!important;
+}
+#mainDashboard .dash-kpi .dash-icon{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:14px!important;font-size:24px!important}
+#mainDashboard .dash-kpi strong{font-size:31px!important}
+#mainDashboard .dash-kpi span{font-size:13px!important;line-height:1.5!important;color:#303b49!important}
+@media(max-width:600px){
+ header{min-height:292px!important;padding:66px 15px 76px!important}
+ header h1{font-size:22px!important}
+ header p{font-size:13px!important}
+ .group-switcher{gap:7px!important;padding-top:13px!important;margin-bottom:19px!important}
+ .group-switcher .group-tab{min-height:76px!important;padding:9px 5px!important;gap:6px!important;font-size:12px!important}
+ .group-switcher .group-tab::before{flex-basis:35px!important;width:35px!important;height:35px!important;font-size:19px!important}
+ #mainDashboard .dash-head{gap:7px!important}
+ #mainDashboard .dash-head h2{font-size:17px!important}
+ #mainDashboard .dash-date{font-size:10px!important;padding:5px 8px!important}
+ #mainDashboard .dash-kpis{gap:8px!important}
+ #mainDashboard .dash-kpi{min-height:124px!important;padding:12px!important;gap:8px!important}
+ #mainDashboard .dash-kpi .dash-icon{width:43px!important;height:43px!important;flex-basis:43px!important}
+ #mainDashboard .dash-kpi strong{font-size:29px!important}
+ #mainDashboard .dash-kpi span{font-size:12px!important}
+}
+@media(max-width:380px){
+ .group-switcher .group-tab{font-size:11px!important;gap:4px!important}
+ .group-switcher .group-tab::before{flex-basis:31px!important;width:31px!important;height:31px!important}
+ #mainDashboard .dash-kpi{padding:9px!important;gap:6px!important}
+ #mainDashboard .dash-kpi span{font-size:11px!important}
+}
 </style>
