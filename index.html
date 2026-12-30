@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 817</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 818</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2710,6 +2710,29 @@ main{margin:0 auto!important;padding:0 12px!important}
 @media(max-width:700px){
  #mainDashboard .dash-kpis > .dash-card.dash-kpi{
   min-height:66px!important;padding:8px!important;
+ }
+}
+
+/* PWA 818: enlarge only the labels, values and icons inside the four Center Status Summary cards.
+   Preserve card dimensions and the five main dashboard tiles. */
+#mainDashboard .dash-kpis > .dash-card.dash-kpi .dash-icon{
+ width:34px!important;height:34px!important;flex:0 0 34px!important;
+ font-size:20px!important;border-radius:9px!important;
+}
+#mainDashboard .dash-kpis > .dash-card.dash-kpi strong{
+ font-size:22px!important;line-height:1.12!important;
+}
+#mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){
+ font-size:12px!important;line-height:1.3!important;
+}
+@media(max-width:700px){
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi .dash-icon{
+  width:30px!important;height:30px!important;flex-basis:30px!important;
+  font-size:18px!important;
+ }
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi strong{font-size:20px!important}
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi span:not(.dash-icon){
+  font-size:11px!important;line-height:1.25!important;
  }
 }
 </style>
