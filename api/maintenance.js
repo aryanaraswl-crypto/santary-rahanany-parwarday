@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
   if (!body || body.action !== 'purgeHistory' || body.confirmText !== 'سڕینەوە' ||
       body.backupSaved !== true || body.adminReviewed !== true ||
-      !Number.isInteger(body.expectedAttendance) || !Number.isInteger(body.expectedAssessments)) {
+      !Number.isInteger(body.expectedAttendance) || !Number.isInteger(body.expectedAssessments) || typeof body.expectedUpdatedAt !== 'string' || !body.expectedUpdatedAt) {
     return res.status(400).json({ error: 'Administrator review, backup confirmation, and explicit confirmation are required.' });
   }
 
@@ -24,16 +24,16 @@ export default async function handler(req, res) {
   const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' };
 
   try {
-    const read = await fetch(endpoint + '?id=eq.main&select=data', { headers, cache: 'no-store' });
+    const read = await fetch(endpoint + '?id=eq.main&select=data,updated_at', { headers, cache: 'no-store' });
     if (!read.ok) throw new Error('Database read failed');
     const rows = await read.json();
-    if (!rows.length || !rows[0]?.data || !Array.isArray(rows[0].data.children) ||
+    if (!rows.length || !rows[0]?.data || !rows[0]?.updated_at || !Array.isArray(rows[0].data.children) ||
         !Array.isArray(rows[0].data.records)) {
       return res.status(409).json({ error: 'Database data shape is not valid; nothing was deleted.' });
     }
     const current = rows[0].data;
     const assessments = Array.isArray(current.evaluationRecords) ? current.evaluationRecords : [];
-    if (current.records.length !== body.expectedAttendance || assessments.length !== body.expectedAssessments) {
+    if (current.records.length !== body.expectedAttendance || assessments.length !== body.expectedAssessments || rows[0].updated_at !== body.expectedUpdatedAt) {
       return res.status(409).json({ error: 'Data changed after the administrator review. Refresh the protection center and review again; nothing was deleted.' });
     }
     const deletedAttendance = current.records.length;
