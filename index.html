@@ -878,7 +878,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 816</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 817</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2699,6 +2699,17 @@ main{margin:0 auto!important;padding:0 12px!important}
  .group-switcher .group-tab{
   min-height:58px!important;
   padding-top:5px!important;padding-bottom:5px!important;
+ }
+}
+
+/* PWA 817: slightly increase the overall height of the four Center Status Summary cards only.
+   Keep the five main dashboard tiles unchanged. */
+#mainDashboard .dash-kpis > .dash-card.dash-kpi{
+ min-height:70px!important;padding:9px 9px!important;
+}
+@media(max-width:700px){
+ #mainDashboard .dash-kpis > .dash-card.dash-kpi{
+  min-height:66px!important;padding:8px!important;
  }
 }
 </style>
