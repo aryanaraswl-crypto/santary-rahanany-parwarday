@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
   try {
     if(req.method==='GET') {
-      const response=await fetch(endpoint+'?id=eq.main&select=data',{headers});
+      const response=await fetch(endpoint+'?id=eq.main&select=data,updated_at',{headers});
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
       const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[],evaluationControls:emptyEvaluationControls()};
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
       if(!Array.isArray(data.naturalTrainers) || data.naturalTrainers.length !== 3) data.naturalTrainers=emptyNaturalTrainers();
       if(!validNaturalSchedule(data.naturalSchedule)) data.naturalSchedule=emptyNaturalSchedule();
-      return res.status(200).json({data});
+      return res.status(200).json({data,updatedAt:rows[0]?.updated_at||null});
     }
 
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
