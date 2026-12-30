@@ -1163,7 +1163,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.openAdminPinGate = function() { const gate=document.getElementById('authGate'); gate.style.display='flex'; gate.style.zIndex='10000'; const pin=document.getElementById('adminPin'); setTimeout(()=>pin&&pin.focus(),80); };
+window.openAdminPinGate = function() { const gate=document.getElementById('authGate'); const pin=document.getElementById('adminPin'); if(!gate||!pin)return; if(gate.parentElement!==document.body)document.body.appendChild(gate); gate.style.setProperty('position','fixed','important'); gate.style.setProperty('inset','0','important'); gate.style.setProperty('z-index','2147483647','important'); gate.style.setProperty('display','flex','important'); gate.style.setProperty('pointer-events','auto','important'); gate.style.setProperty('visibility','visible','important'); gate.style.setProperty('opacity','1','important'); gate.removeAttribute('aria-hidden'); pin.disabled=false; pin.readOnly=false; pin.style.setProperty('pointer-events','auto','important'); pin.style.setProperty('user-select','text','important'); pin.style.setProperty('-webkit-user-select','text','important'); pin.style.setProperty('touch-action','auto','important'); pin.value=''; setTimeout(()=>{pin.focus({preventScroll:true});},150); };
 window.loginAdminWithPin = async function(btn) {
   const status = document.getElementById('loginStatus');
   const pin = document.getElementById('adminPin').value.trim();
