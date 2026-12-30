@@ -38,7 +38,8 @@ export default async function handler(req, res) {
     }
     const deletedAttendance = current.records.length;
     const deletedAssessments = assessments.length;
-    const next = { ...current, records: [], evaluationRecords: [] };
+    const historyPurgeAt = new Date().toISOString();
+    const next = { ...current, records: [], evaluationRecords: [], historyPurgeAt };
     const filter = '?id=eq.main&updated_at=eq.' + encodeURIComponent(rows[0].updated_at);
     const saved = await fetch(endpoint + filter, {
       method: 'PATCH',
@@ -53,6 +54,7 @@ export default async function handler(req, res) {
       ok: true,
       deletedAttendance,
       deletedAssessments,
+      historyPurgeAt,
       preservedChildren: current.children.length,
       preservedOtherData: true
     });
