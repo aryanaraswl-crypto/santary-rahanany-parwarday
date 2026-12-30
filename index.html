@@ -970,7 +970,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
   function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
-  document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();openDrawer('settings');});
+  document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();bottom.querySelector('[data-bottom-action="settings"]').click();});
   document.getElementById('etcSettingsDetailClose').addEventListener('click',closeSettingsPage);
   async function refreshStorageInfo(){
    const usage=document.getElementById('etcStorageUsage'),bar=document.getElementById('etcStorageProgress'),msg=document.getElementById('etcStorageMessage');
