@@ -1032,12 +1032,20 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
     if(!response.ok)throw new Error('وەرگرتنی داتا سەرکەوتوو نەبوو؛ تکایە چوونەژوورەوە بپشکنە.');
     const result=await response.json();
     if(!result.data||!Array.isArray(result.data.records)||!Array.isArray(result.data.children))throw new Error('داتای هاوبەش بە شێوەی چاوەڕوانکراو نییە.');
-    const backup={app:'ETC',type:'center-data-backup',createdAt:new Date().toISOString(),data:result.data};
+    const createdAt=new Date().toISOString();
+    const backup={app:'ETC',type:'center-data-backup',formatVersion:1,createdAt,counts:{children:result.data.children.length,attendance:result.data.records.length,assessments:Array.isArray(result.data.evaluationRecords)?result.data.evaluationRecords.length:0},data:result.data};
+    const serialized=JSON.stringify(backup,null,2);
+    let checksum='بەردەست نییە';
+    if(globalThis.crypto?.subtle){
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized));
+      checksum=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    backup.integrity={algorithm:'SHA-256',checksum,scope:'backup JSON before integrity field'};
     const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download='ETC-backup-'+new Date().toISOString().slice(0,10)+'.json';
-    document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-    status.textContent='پاشەکەوتەکە بە سەرکەوتوویی داگیرا. تۆمارەکانی سیستەم نەگۆڕدراون.';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    status.textContent='پاشەکەوت بە سەرکەوتوویی داگیرا. منداڵان: '+backup.counts.children+'، هاتن و چوون: '+backup.counts.attendance+'، هەڵسەنگاندن: '+backup.counts.assessments+'. SHA-256: '+checksum+'. هیچ تۆمارێک نەگۆڕدرا.';
    }catch(e){status.textContent=e.message||'هەڵەیەک ڕوویدا.';}
    finally{button.disabled=!isAdmin;}
   });
