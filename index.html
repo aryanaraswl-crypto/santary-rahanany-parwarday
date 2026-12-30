@@ -790,6 +790,16 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
       <div class="etc-settings-stat"><span>دۆخی پشکنینی یەکپارچەیی</span><b id="etcProtectIntegrity">چاوەڕێی پشکنین</b></div>
       <p id="etcProtectDetails" class="small">پشکنینەکە هیچ داتایەک ناگۆڕێت؛ تەنها داتای هاوبەش دەخوێنێتەوە.</p>
       <button type="button" class="btn primary" id="etcProtectionCheck">پشکنینەوەی داتا</button>
+      <div class="panel danger" style="margin-top:14px">
+        <h3 style="margin:0 0 8px">پاککردنەوەی تۆمارە کۆنەکان</h3>
+        <p class="small">ئەم کردارە تەنها تۆمارەکانی هاتن و چوون و هەڵسەنگاندن دەسڕێتەوە. لیستی منداڵان و زانیارییەکانیان دەپارێزرێت. پێش سڕینەوە پاشەکەوت و پشکنینی بەڕێوبەر پێویستە.</p>
+        <div class="etc-settings-stat"><span>تۆمارەکانی هاتن و چوون بۆ سڕینەوە</span><b id="etcPurgeAttendanceCount">—</b></div>
+        <div class="etc-settings-stat"><span>تۆمارەکانی هەڵسەنگاندن بۆ سڕینەوە</span><b id="etcPurgeAssessmentCount">—</b></div>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input id="etcPurgeReviewed" type="checkbox" style="width:auto;margin-top:3px"> من وەک بەڕێوبەر ژمارە و دۆخی تۆمارەکانم پشکنین کردووە.</label>
+        <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><input id="etcPurgeBackupSaved" type="checkbox" style="width:auto;margin-top:3px"> پاشەکەوتی تەواوم دابەزاندووە و لە شوێنێکی پارێزراو هەڵمگرتووە.</label>
+        <button type="button" class="btn danger" id="etcPurgeHistory" disabled>سڕینەوەی تۆمارەکان</button>
+        <p id="etcPurgeStatus" class="small">دوگمەی سڕینەوە تا پشکنین و پاشەکەوت پشتڕاست نەکرێتەوە ناچالاکە.</p>
+      </div>
       <div class="etc-settings-stat"><span>بەکارهێنانی بیرگەی ئەم ئامێرە</span><b id="etcStorageUsage">لە پشکنیندایە...</b></div>
       <div class="etc-settings-progress"><span id="etcStorageProgress"></span></div>
       <p id="etcStorageMessage" class="small">ئەم ڕێژەیە تەنها بیرگەی وێبگە لەم ئامێرە پیشان دەدات، نەک قەبارەی داتابەیسی هاوبەش.</p>
@@ -964,6 +974,12 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
   const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
+   if(key==='data'&&!isAdmin){
+    alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
+    const gate=document.getElementById('authGate');
+    if(gate)gate.style.display='flex';
+    return;
+   }
    closeDrawer();
    detail.querySelectorAll('.etc-settings-page').forEach(page=>page.classList.add('hidden'));
    document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
@@ -995,6 +1011,33 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
   }
   document.getElementById('etcStorageRefresh').addEventListener('click',refreshStorageInfo);
   document.getElementById('etcProtectionCheck').addEventListener('click',refreshDataProtection);
+  const purgeReviewed=document.getElementById('etcPurgeReviewed');
+  const purgeBackupSaved=document.getElementById('etcPurgeBackupSaved');
+  const purgeButton=document.getElementById('etcPurgeHistory');
+  function updatePurgeButton(){if(purgeButton)purgeButton.disabled=!isAdmin||!purgeReviewed?.checked||!purgeBackupSaved?.checked;}
+  purgeReviewed?.addEventListener('change',updatePurgeButton);
+  purgeBackupSaved?.addEventListener('change',updatePurgeButton);
+  purgeButton?.addEventListener('click',async()=>{
+   if(!isAdmin){alert('تەنها بەڕێوبەر دەتوانێت ئەم کردارە ئەنجام بدات.');return;}
+   if(!purgeReviewed.checked||!purgeBackupSaved.checked)return;
+   const confirmText=prompt('بۆ پشتڕاستکردنەوەی سڕینەوە، وشەی «سڕینەوە» بنووسە. لیستی منداڵان دەمێنێتەوە.');
+   if(confirmText!=='سڕینەوە')return;
+   purgeButton.disabled=true;
+   const status=document.getElementById('etcPurgeStatus');
+   status.textContent='پێش سڕینەوە داتاکە دووبارە پشکنین دەکرێت...';
+   try{
+    const token=sessionStorage.getItem('center_admin_token');
+    const response=await fetch('/api/maintenance',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'purgeHistory',confirmText:'سڕینەوە',backupSaved:true,adminReviewed:true,expectedAttendance:Number(document.getElementById('etcPurgeAttendanceCount').dataset.count),expectedAssessments:Number(document.getElementById('etcPurgeAssessmentCount').dataset.count)})});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'سڕینەوە سەرکەوتوو نەبوو.');
+    status.textContent='تەواو بوو. '+result.deletedAttendance+' تۆماری هاتن و چوون و '+result.deletedAssessments+' هەڵسەنگاندن سڕدرانەوە. لیستی '+result.preservedChildren+' منداڵ پارێزرا.';
+    purgeReviewed.checked=false;purgeBackupSaved.checked=false;
+    await refreshDataProtection();
+    document.getElementById('etcPurgeAttendanceCount').textContent='٠';
+    document.getElementById('etcPurgeAssessmentCount').textContent='٠';
+   }catch(error){status.textContent=error.message||'هەڵەیەک ڕوویدا.';}
+   finally{updatePurgeButton();}
+  });
   async function refreshDataProtection(){
    const health=document.getElementById('etcDbHealth'),childrenEl=document.getElementById('etcProtectChildren'),attendanceEl=document.getElementById('etcProtectAttendance'),assessmentsEl=document.getElementById('etcProtectAssessments'),sizeEl=document.getElementById('etcProtectSize'),integrityEl=document.getElementById('etcProtectIntegrity'),details=document.getElementById('etcProtectDetails'),button=document.getElementById('etcProtectionCheck');
    button.disabled=true;health.textContent='لە پشکنین‌دایە...';details.textContent='پەیوەندی بە داتابەیسی هاوبەش پشکنین دەکرێت...';
@@ -1015,6 +1058,10 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
     const fmt=n=>n<1024?(n+' B'):n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
     health.textContent='پەیوەندی سەرکەوتووە ✓';health.style.color='#168653';
     childrenEl.textContent=children.length.toLocaleString('ckb');attendanceEl.textContent=records.length.toLocaleString('ckb');assessmentsEl.textContent=evaluations.length.toLocaleString('ckb');sizeEl.textContent=fmt(bytes);
+    const purgeAttendance=document.getElementById('etcPurgeAttendanceCount'),purgeAssessments=document.getElementById('etcPurgeAssessmentCount');
+    purgeAttendance.textContent=records.length.toLocaleString('ckb');purgeAttendance.dataset.count=String(records.length);
+    purgeAssessments.textContent=evaluations.length.toLocaleString('ckb');purgeAssessments.dataset.count=String(evaluations.length);
+    updatePurgeButton();
     integrityEl.textContent=issues===0?'کێشەی دیاریکراو نەدۆزرایەوە ✓':issues.toLocaleString('ckb')+' کێشە';integrityEl.style.color=issues===0?'#168653':'#bd3e3e';
     details.textContent=issues===0?'پشکنین تەواو بوو؛ لە پشکنینی سادەدا هیچ تۆماری دووبارە، بەرواری نادروست یان تۆماری بێ‌منداڵ نەدۆزرایەوە.':'ئەنجامی پشکنین: '+duplicates+' تۆماری دووبارە، '+invalidDates+' بەرواری نادروست، '+orphanAttendance+' تۆماری هاتن و چوونی بێ‌منداڵ، '+orphanAssessments+' هەڵسەنگاندنی بێ‌منداڵ. تکایە پێش هەر دەستکارییەک پاشەکەوت و پشکنینی بەڕێوبەر ئەنجام بدرێت.';
     if(result.updatedAt){const d=new Date(result.updatedAt);if(!Number.isNaN(d.getTime()))details.textContent+=' دوا نوێکردنەوەی داتابەیس: '+d.toLocaleString('ckb');}
