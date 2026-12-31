@@ -847,7 +847,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
   <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
-  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon"><img class="etc-users-nav-icon" src="/images/users-children-icon.svg?v=840" alt=""></span><span>بەکارهێنەران</span></button>
+  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon"><img class="etc-users-nav-icon" src="/images/users-children-icon.svg?v=841" alt=""></span><span>بەکارهێنەران</span></button>
 </div>
 <div id="etcSettingsDetail" class="etc-settings-detail" aria-hidden="true">
   <section class="etc-settings-sheet">
@@ -901,7 +901,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 840</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 841</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1087,7 +1087,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    closeDrawer();
    detail.querySelectorAll('.etc-settings-page').forEach(page=>page.classList.add('hidden'));
    document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
-   if(key==='users'){detailTitle.innerHTML='<img class="etc-users-heading-icon" src="/images/users-children-icon.svg?v=840" alt=""> <span>لیستی بەکارهێنەران</span>';}else{detailTitle.textContent=pages[key];}
+   if(key==='users'){detailTitle.innerHTML='<img class="etc-users-heading-icon" src="/images/users-children-icon.svg?v=841" alt=""> <span>لیستی بەکارهێنەران</span>';}else{detailTitle.textContent=pages[key];}
    detail.classList.toggle('etc-users-mode',key==='users');
    lockSettingsBackground();
    detail.classList.add('open');detail.setAttribute('aria-hidden','false');
