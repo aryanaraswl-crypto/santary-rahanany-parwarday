@@ -877,7 +877,6 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
       <p class="small">پاشەکەوتەکان بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە. هەر دوو جۆری فایل بە جیاواز دابەزێنرێن.</p>
     </div>
     <div id="etcSettingsUsers" class="etc-settings-page hidden">
-      <h2>👥 لیست</h2>
       <div class="panel" style="margin:12px 0;padding:14px">
        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <h3 style="margin:0">بەکارهێنەران</h3>
@@ -889,7 +888,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 828</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 829</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1051,7 +1050,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
  window.addEventListener('load',updateThemeLabel,{once:true});
   const detail=document.getElementById('etcSettingsDetail');
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
-  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'لیست',about:'زانیارییەکانی سیستەم'};
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'👥 لیست',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
