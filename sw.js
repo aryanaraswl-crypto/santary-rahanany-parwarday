@@ -1,4 +1,4 @@
-const CACHE_NAME = "center-attendance-shell-v36-users-children-icon";
+const CACHE_NAME = "center-attendance-shell-v37-user-id-icon";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/icons/etc-apple-touch-icon.png?v=etc-20261229", "/icons/etc-app-icon.jpg?v=etc-20261229"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
