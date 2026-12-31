@@ -893,7 +893,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 825</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 826</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1080,6 +1080,8 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
   function closeSettingsPage(){detail.classList.remove('open','etc-users-mode');detail.setAttribute('aria-hidden','true');}
   document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();bottom.querySelector('[data-bottom-action="settings"]').click();});
   document.getElementById('etcSettingsDetailClose').addEventListener('click',closeSettingsPage);
+  detail.addEventListener('click',event=>{if(event.target===detail&&detail.classList.contains('open'))closeSettingsPage();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&detail.classList.contains('open'))closeSettingsPage();});
   async function refreshStorageInfo(){
    const usage=document.getElementById('etcStorageUsage'),bar=document.getElementById('etcStorageProgress'),msg=document.getElementById('etcStorageMessage');
    try{
@@ -2329,14 +2331,14 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 <style id="etc-users-drawer-switch">
-/* PWA 825: users opens as a dark half-screen drawer, matching Settings. */
+/* PWA 826: dismiss on outside tap and keep each user card on one line. */
 #etcSettingsDetail.etc-users-mode{
  direction:ltr!important;justify-content:flex-start!important;
  background:rgba(0,0,0,.62)!important;
 }
 #etcSettingsDetail.etc-users-mode .etc-settings-sheet{
- direction:rtl!important;width:50vw!important;min-width:min(245px,50vw)!important;
- max-width:430px!important;height:100%!important;margin:0 auto 0 0!important;
+ direction:rtl!important;width:76vw!important;min-width:285px!important;
+ max-width:600px!important;height:100%!important;margin:0 auto 0 0!important;
  overflow-y:auto!important;background:rgba(13,18,27,.97)!important;
  color:#f8fafc!important;border-right:1px solid rgba(255,255,255,.15)!important;
  box-shadow:14px 0 42px rgba(0,0,0,.35)!important;
@@ -2355,36 +2357,42 @@ if ('serviceWorker' in navigator) {
  color:#f8fafc!important;box-shadow:none!important
 }
 #etcSettingsDetail.etc-users-mode .etc-user-card{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:8px!important;min-width:0!important;
  background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.16)!important;
  color:#f8fafc!important;box-shadow:0 3px 12px rgba(0,0,0,.16)!important
 }
 #etcSettingsDetail.etc-users-mode .etc-admin-card{background:linear-gradient(110deg,#3c3523,#29271f)!important;border-color:#92732b!important}
 #etcSettingsDetail.etc-users-mode .etc-user-date{color:#aebdce!important}
+#etcSettingsDetail.etc-users-mode .etc-user-main{flex:1 1 auto!important;min-width:0!important;flex-basis:0!important}
+#etcSettingsDetail.etc-users-mode .etc-user-main b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#etcSettingsDetail.etc-users-mode .etc-user-status{flex:0 0 auto!important;white-space:nowrap!important;font-size:11px!important}
 #etcSettingsDetail.etc-users-mode .etc-user-status.pending{background:#59451b!important;color:#ffe2a0!important}
 #etcSettingsDetail.etc-users-mode .etc-user-status.approved{background:#174b37!important;color:#a8f0c8!important}
 #etcSettingsDetail.etc-users-mode .etc-user-status.rejected,
 #etcSettingsDetail.etc-users-mode .etc-user-status.revoked{background:#542c32!important;color:#ffc1c8!important}
-.etc-access-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;cursor:pointer;user-select:none}
+.etc-access-switch{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;cursor:pointer;user-select:none}
 .etc-access-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .etc-switch-track{width:44px;height:25px;padding:3px;border-radius:99px;background:#596273;display:inline-flex;align-items:center;transition:background .18s}
 .etc-switch-track i{display:block;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .18s}
 .etc-access-switch input:checked+.etc-switch-track{background:#168653}
 .etc-access-switch input:checked+.etc-switch-track i{transform:translateX(-19px)}
-.etc-access-switch small{min-width:25px;font-size:10px;font-weight:900;color:#cbd5e1;letter-spacing:.4px}
+.etc-access-switch small{min-width:22px;font-size:10px;font-weight:900;color:#cbd5e1;letter-spacing:.4px}
 .etc-access-switch input:checked~small{color:#8ce0b4}
 .etc-access-switch.readonly{cursor:default;opacity:.9}
 .etc-access-switch input:focus-visible+.etc-switch-track{outline:3px solid #69b8ff;outline-offset:3px}
 .etc-access-switch input:disabled+.etc-switch-track{cursor:not-allowed}
 @media(max-width:520px){
- #etcSettingsDetail.etc-users-mode .etc-settings-sheet{width:50vw!important;min-width:min(210px,50vw)!important;padding-left:10px!important;padding-right:10px!important}
- #etcSettingsDetail.etc-users-mode .etc-user-card{gap:6px!important;padding:9px!important}
- #etcSettingsDetail.etc-users-mode .etc-user-main{flex-basis:90px!important}
+ #etcSettingsDetail.etc-users-mode .etc-settings-sheet{width:82vw!important;min-width:285px!important;max-width:380px!important;padding-left:10px!important;padding-right:10px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-card{gap:6px!important;padding:8px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-main{flex:1 1 0!important;min-width:0!important}
  #etcSettingsDetail.etc-users-mode .etc-user-main b{font-size:12px!important}
- #etcSettingsDetail.etc-users-mode .etc-user-status{font-size:9px!important;padding:4px 6px!important}
- #etcSettingsDetail.etc-users-mode .etc-user-rank{width:25px;height:25px;flex-basis:25px}
- .etc-switch-track{width:39px;height:23px}
- .etc-switch-track i{width:17px;height:17px}
- .etc-access-switch input:checked+.etc-switch-track i{transform:translateX(-16px)}
+ #etcSettingsDetail.etc-users-mode .etc-user-status{font-size:9px!important;padding:4px 5px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-rank{width:24px;height:24px;flex:0 0 24px!important}
+ .etc-switch-track{width:37px;height:22px}
+ .etc-switch-track i{width:16px;height:16px}
+ .etc-access-switch input:checked+.etc-switch-track i{transform:translateX(-15px)}
+ .etc-access-switch small{font-size:9px;min-width:19px}
 }
 </style>
 </body></html>
