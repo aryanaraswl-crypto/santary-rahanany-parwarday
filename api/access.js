@@ -26,8 +26,11 @@ export default async function handler(req,res){
   const users=Array.isArray(data.accessUsers)?data.accessUsers:[];
   if(req.method==='GET'){
    if(req.query?.list==='1'){
-    if(!admin)return res.status(401).json({error:'تەنها بەڕێوبەر دەتوانێت لیستی بەکارهێنەران ببینێت.'});
-    return res.status(200).json({users});
+    const visibleUsers=users.map(item=>admin?item:{
+     name:cleanName(item.name),status:String(item.status||'pending'),
+     requestedAt:item.requestedAt||null,approvedAt:item.approvedAt||null
+    });
+    return res.status(200).json({users:visibleUsers});
    }
    const deviceId=String(req.query?.deviceId||'');
    if(!validDevice(deviceId))return res.status(400).json({error:'ناسنامەی ئامێر دروست نییە.'});
