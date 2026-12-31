@@ -1,6 +1,6 @@
 import { isAdminRequest, issueDeviceToken, verifyDeviceToken } from '../lib/admin-auth.js';
 
-const base = () => String(process.env.SUPABASE_URL||'').replace(/\\/$/,'');
+const base = () => String(process.env.SUPABASE_URL||'').replace(/\/$/,'');
 const headers = () => ({ apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type':'application/json' });
 async function readData(){
  const response=await fetch(base()+'/rest/v1/center_data?id=eq.main&select=data',{headers:headers()});
@@ -13,7 +13,7 @@ async function writeData(data){
  if(!response.ok)throw new Error('Database write failed');
 }
 const validDevice=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{12,100}$/.test(id);
-const cleanName=name=>String(name||'').trim().replace(/\\s+/g,' ');
+const cleanName=name=>String(name||'').trim().replace(/\s+/g,' ');
 const norm=name=>cleanName(name).toLocaleLowerCase();
 
 export default async function handler(req,res){
@@ -33,7 +33,7 @@ export default async function handler(req,res){
    if(!validDevice(deviceId))return res.status(400).json({error:'ناسنامەی ئامێر دروست نییە.'});
    const user=users.find(item=>item.deviceId===deviceId);
    if(user?.status==='approved'){
-    const supplied=String(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+    const supplied=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
     const validToken=verifyDeviceToken(supplied,APP_AUTH_SECRET)===deviceId;
     return res.status(200).json({status:'approved',accessToken:validToken?supplied:issueDeviceToken(deviceId,APP_AUTH_SECRET)});
    }
