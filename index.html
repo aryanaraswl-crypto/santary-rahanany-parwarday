@@ -893,7 +893,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 824</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 825</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1067,6 +1067,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    detail.querySelectorAll('.etc-settings-page').forEach(page=>page.classList.add('hidden'));
    document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
    detailTitle.textContent=pages[key];
+   detail.classList.toggle('etc-users-mode',key==='users');
    detail.classList.add('open');detail.setAttribute('aria-hidden','false');
    const admin=!!isAdmin;
    document.getElementById('etcCurrentRole').textContent=admin?'بەڕێوبەر':'بەکارهێنەری ستاف';
@@ -1076,7 +1077,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    if(key==='data'){refreshStorageInfo();refreshDataProtection();} if(key==='users')window.loadAccessUsers?.();
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
-  function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
+  function closeSettingsPage(){detail.classList.remove('open','etc-users-mode');detail.setAttribute('aria-hidden','true');}
   document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();bottom.querySelector('[data-bottom-action="settings"]').click();});
   document.getElementById('etcSettingsDetailClose').addEventListener('click',closeSettingsPage);
   async function refreshStorageInfo(){
@@ -2090,28 +2091,32 @@ window.loadAccessUsers=async function(){
   const result=await response.json();if(!response.ok)throw new Error(result.error||'وەرگرتنی لیست سەرکەوتوو نەبوو.');
   const users=Array.isArray(result.users)?result.users:[];
   users.sort((a,b)=>new Date(a.requestedAt||0)-new Date(b.requestedAt||0));
-  const labels={pending:'چاوەڕێی قبووڵکردن',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
+  const labels={pending:'چاوەڕێی ڕێگەپێدان',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
   const statusClass={pending:'pending',approved:'approved',rejected:'rejected',revoked:'revoked'};
   const adminCard='<div class="etc-user-card etc-admin-card"><div class="etc-user-rank">—</div><div class="etc-user-main"><b>ئاریان علی ڕسوڵ</b><span class="etc-user-date">بەڕێوبەری سیستەم</span></div><span class="etc-admin-badge">ADMIN</span></div>';
   const userCards=users.map((user,index)=>{
    const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'—';
-   const actions=isAdmin?(user.status==='pending'?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">قبووڵکردن</button> <button class="btn danger" data-access-action="reject" data-device="'+esc(user.deviceId)+'">ڕەتکردنەوە</button>':user.status==='approved'?'<button class="btn danger" data-access-action="revoke" data-device="'+esc(user.deviceId)+'">هەڵوەشاندنەوەی ڕێگەپێدان</button>':(user.status==='revoked'||user.status==='rejected')?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">چالاککردنەوەی ڕێگەپێدان</button>':''):' ';
-   return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+(actions.trim()?'<div class="etc-user-actions">'+actions+'</div>':'')+'</div>';
+   const approved=user.status==='approved';
+   const toggle='<label class="etc-access-switch '+(isAdmin?'':'readonly')+'" title="'+(isAdmin?'تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت':'تەنها بینین')+'"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' '+(isAdmin?'':'disabled')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>';
+   return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+toggle+'</div>';
   }).join('');
   host.innerHTML=adminCard+(userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>');
  }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
 };
 document.getElementById('accessUsersRefresh')?.addEventListener('click',()=>window.loadAccessUsers?.());
-document.getElementById('accessUsersList')?.addEventListener('click',async event=>{
- const button=event.target.closest('[data-access-action]');if(!button||!isAdmin)return;
- const action=button.dataset.accessAction,deviceId=button.dataset.device;
- if(!confirm(action==='approve'?'ئایا دەتەوێت ئەم داواکارییە قبووڵ بکەیت؟':action==='reject'?'ئایا دڵنیایت لە ڕەتکردنەوەی ئەم داواکارییە؟':'ئایا دڵنیایت لە هەڵوەشاندنەوەی ڕێگەپێدانی ئەم بەکارهێنەرە؟'))return;
- button.disabled=true;
+document.getElementById('accessUsersList')?.addEventListener('change',async event=>{
+ const toggle=event.target.closest('[data-access-toggle]');if(!toggle)return;
+ if(!isAdmin){toggle.checked=!toggle.checked;return;}
+ const deviceId=toggle.dataset.device,action=toggle.checked?'approve':'revoke';
+ if(!deviceId){toggle.checked=!toggle.checked;return;}
+ const question=action==='approve'?'ئایا دەتەوێت ڕێگە بە ئەم بەکارهێنەرە بدەیت؟':'ئایا دەتەوێت ڕێگەپێدانی ئەم بەکارهێنەرە هەڵبوەشێنیتەوە؟';
+ if(!confirm(question)){toggle.checked=!toggle.checked;return;}
+ toggle.disabled=true;
  try{
   const response=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('center_admin_token')},body:JSON.stringify({action,deviceId})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'کردارەکە سەرکەوتوو نەبوو.');
   await window.loadAccessUsers();
- }catch(error){alert(error.message||'هەڵەیەک ڕوویدا.');button.disabled=false;}
+ }catch(error){alert(error.message||'هەڵەیەک ڕوویدا.');toggle.checked=!toggle.checked;toggle.disabled=false;}
 });
 
 async function initializeAuth(){
@@ -2323,6 +2328,65 @@ if ('serviceWorker' in navigator) {
  renderEval();
 })();
 </script>
+<style id="etc-users-drawer-switch">
+/* PWA 825: users opens as a dark half-screen drawer, matching Settings. */
+#etcSettingsDetail.etc-users-mode{
+ direction:ltr!important;justify-content:flex-start!important;
+ background:rgba(0,0,0,.62)!important;
+}
+#etcSettingsDetail.etc-users-mode .etc-settings-sheet{
+ direction:rtl!important;width:50vw!important;min-width:min(245px,50vw)!important;
+ max-width:430px!important;height:100%!important;margin:0 auto 0 0!important;
+ overflow-y:auto!important;background:rgba(13,18,27,.97)!important;
+ color:#f8fafc!important;border-right:1px solid rgba(255,255,255,.15)!important;
+ box-shadow:14px 0 42px rgba(0,0,0,.35)!important;
+ backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+}
+#etcSettingsDetail.etc-users-mode .etc-settings-sheet-head{border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:12px}
+#etcSettingsDetail.etc-users-mode .etc-settings-sheet-head strong,
+#etcSettingsDetail.etc-users-mode #etcSettingsUsers h2,
+#etcSettingsDetail.etc-users-mode #etcSettingsUsers h3{color:#fff!important}
+#etcSettingsDetail.etc-users-mode .etc-settings-sheet-head button,
+#etcSettingsDetail.etc-users-mode #accessUsersRefresh{
+ background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important
+}
+#etcSettingsDetail.etc-users-mode #etcSettingsUsers .panel{
+ background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.13)!important;
+ color:#f8fafc!important;box-shadow:none!important
+}
+#etcSettingsDetail.etc-users-mode .etc-user-card{
+ background:rgba(255,255,255,.075)!important;border-color:rgba(255,255,255,.16)!important;
+ color:#f8fafc!important;box-shadow:0 3px 12px rgba(0,0,0,.16)!important
+}
+#etcSettingsDetail.etc-users-mode .etc-admin-card{background:linear-gradient(110deg,#3c3523,#29271f)!important;border-color:#92732b!important}
+#etcSettingsDetail.etc-users-mode .etc-user-date{color:#aebdce!important}
+#etcSettingsDetail.etc-users-mode .etc-user-status.pending{background:#59451b!important;color:#ffe2a0!important}
+#etcSettingsDetail.etc-users-mode .etc-user-status.approved{background:#174b37!important;color:#a8f0c8!important}
+#etcSettingsDetail.etc-users-mode .etc-user-status.rejected,
+#etcSettingsDetail.etc-users-mode .etc-user-status.revoked{background:#542c32!important;color:#ffc1c8!important}
+.etc-access-switch{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;cursor:pointer;user-select:none}
+.etc-access-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.etc-switch-track{width:44px;height:25px;padding:3px;border-radius:99px;background:#596273;display:inline-flex;align-items:center;transition:background .18s}
+.etc-switch-track i{display:block;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .18s}
+.etc-access-switch input:checked+.etc-switch-track{background:#168653}
+.etc-access-switch input:checked+.etc-switch-track i{transform:translateX(-19px)}
+.etc-access-switch small{min-width:25px;font-size:10px;font-weight:900;color:#cbd5e1;letter-spacing:.4px}
+.etc-access-switch input:checked~small{color:#8ce0b4}
+.etc-access-switch.readonly{cursor:default;opacity:.9}
+.etc-access-switch input:focus-visible+.etc-switch-track{outline:3px solid #69b8ff;outline-offset:3px}
+.etc-access-switch input:disabled+.etc-switch-track{cursor:not-allowed}
+@media(max-width:520px){
+ #etcSettingsDetail.etc-users-mode .etc-settings-sheet{width:50vw!important;min-width:min(210px,50vw)!important;padding-left:10px!important;padding-right:10px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-card{gap:6px!important;padding:9px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-main{flex-basis:90px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-main b{font-size:12px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-status{font-size:9px!important;padding:4px 6px!important}
+ #etcSettingsDetail.etc-users-mode .etc-user-rank{width:25px;height:25px;flex-basis:25px}
+ .etc-switch-track{width:39px;height:23px}
+ .etc-switch-track i{width:17px;height:17px}
+ .etc-access-switch input:checked+.etc-switch-track i{transform:translateX(-16px)}
+}
+</style>
 </body></html>
 <style>
 #roomShortcut{cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;text-align:right}#roomShortcut b,#roomShortcut span{width:100%;text-align:right}
