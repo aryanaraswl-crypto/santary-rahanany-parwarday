@@ -654,6 +654,17 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
+<div id="accessGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto">
+ <div class="panel" style="width:min(100%,440px);margin:0;padding:22px">
+  <h2>داواکاری ڕێگەپێدان بۆ سیستەمی ETC</h2>
+  <p class="small">بۆ بەکارهێنانی سیستەم، تکایە ناوی سیانی خۆت بنووسە و داواکاری بۆ بەڕێوبەر بنێرە.</p>
+  <label for="accessFullName">ناوی سیانی بەکارهێنەر</label>
+  <input id="accessFullName" type="text" maxlength="160" autocomplete="name" placeholder="ناوی سیانی خۆت بنووسە">
+  <button id="accessRequestBtn" type="button" class="btn primary" style="width:100%">ناردنی داواکاری ڕێگەپێدان</button>
+  <p id="accessRequestStatus" class="small" aria-live="polite"></p>
+  <button id="accessCheckBtn" type="button" class="btn" style="width:100%">پشکنینەوەی دۆخی داواکاری</button>
+ </div>
+</div>
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><button id="refreshPage" type="button" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">🔄</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
 <main>
 
@@ -864,6 +875,13 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     </div>
     <div id="etcSettingsUsers" class="etc-settings-page hidden">
       <h2>👥 بەڕێوەبردنی بەکارهێنەران</h2>
+      <div class="panel" style="margin:12px 0;padding:14px">
+       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">داواکاری و ڕێگەپێدراوەکان</h3>
+        <button type="button" class="btn" id="accessUsersRefresh" style="margin:0">نوێکردنەوە</button>
+       </div>
+       <div id="accessUsersList" class="small" style="margin-top:10px">بۆ بینینی لیستەکە وەک بەڕێوبەر بچۆ ژوورەوە.</div>
+      </div>
       <div class="etc-settings-stat"><span>ڕۆڵی ئەم چوونەژوورەوەیە</span><b id="etcCurrentRole">بەکارهێنەری ستاف</b></div>
       <p>بەڕێوبەر: زیادکردن و دەستکاریکردنی منداڵان، ڕێکخستنی ڕاهێنەران و بەڕێوەبردنی تۆمارەکان.</p>
       <p>ستاف: تۆمارکردنی هاتن و چوون و ئەو کارانەی ڕێگەپێدراون.</p>
@@ -878,7 +896,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 821</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 822</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1029,6 +1047,11 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
   const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
+   if(key==='users'&&!isAdmin){
+    alert('بەڕێوەبردنی بەکارهێنەران تەنها بۆ بەڕێوبەرە.');
+    window.openAdminPinGate?.();
+    return;
+   }
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
     const gate=document.getElementById('authGate');
@@ -1045,7 +1068,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    document.getElementById('etcBackupExcel').disabled=!admin;
    document.getElementById('etcBackupWord').disabled=!admin;
    document.getElementById('etcBackupStatus').textContent=admin?'ڕاپۆرتەکان بە Excel و هەڵسەنگاندنەکان بە Word دابگرە.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
-   if(key==='data'){refreshStorageInfo();refreshDataProtection();}
+   if(key==='data'){refreshStorageInfo();refreshDataProtection();} if(key==='users'&&admin)window.loadAccessUsers?.();
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
   function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
@@ -1103,7 +1126,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    const health=document.getElementById('etcDbHealth'),childrenEl=document.getElementById('etcProtectChildren'),attendanceEl=document.getElementById('etcProtectAttendance'),assessmentsEl=document.getElementById('etcProtectAssessments'),sizeEl=document.getElementById('etcProtectSize'),integrityEl=document.getElementById('etcProtectIntegrity'),details=document.getElementById('etcProtectDetails'),button=document.getElementById('etcProtectionCheck');
    button.disabled=true;health.textContent='لە پشکنین‌دایە...';details.textContent='پەیوەندی بە داتابەیسی هاوبەش پشکنین دەکرێت...';
    try{
-    const response=await fetch('/api/data',{cache:'no-store'});
+    const response=await fetch('/api/data',{headers:authSession?{Authorization:'Bearer '+authSession.access_token}:{},cache:'no-store'});
     if(!response.ok)throw new Error(response.status===503?'داتابەیس ئامادە نییە یان ڕێکخستنەکانی پێویست نییە.':'پەیوەندی بە داتابەیس سەرکەوتوو نەبوو (HTTP '+response.status+').');
     const result=await response.json(),data=result.data;
     if(!data||!Array.isArray(data.children)||!Array.isArray(data.records))throw new Error('شێوازی داتای وەرگیراو دروست نییە.');
@@ -2004,10 +2027,87 @@ restorePushNotificationStatus();
 
 if(resetWeeklyAttendanceOnFriday())save();fillRooms();render();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&resetWeeklyAttendanceOnFriday())save();});
+
+function getAccessDeviceId(){
+ let id=localStorage.getItem('etc_access_device_id');
+ if(!id){id=(crypto.randomUUID?crypto.randomUUID():('etc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)));localStorage.setItem('etc_access_device_id',id);}
+ return id;
+}
+function showAccessGate(message){
+ const gate=document.getElementById('accessGate');
+ if(gate)gate.style.display='flex';
+ const status=document.getElementById('accessRequestStatus');
+ if(status&&message)status.textContent=message;
+}
+async function checkDeviceAccess(){
+ const deviceId=getAccessDeviceId(),saved=localStorage.getItem('etc_access_token')||'';
+ const headers={};if(saved)headers.Authorization='Bearer '+saved;
+ const response=await fetch('/api/access?deviceId='+encodeURIComponent(deviceId),{headers,cache:'no-store'});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||'پشکنینی ڕێگەپێدان سەرکەوتوو نەبوو.');
+ if(result.status==='approved'&&result.accessToken){
+  localStorage.setItem('etc_access_token',result.accessToken);
+  authSession={access_token:result.accessToken};isAdmin=false;
+  document.getElementById('accessGate').style.display='none';
+  await connectSharedData();
+  return true;
+ }
+ authSession=null;isAdmin=false;
+ const messages={pending:'داواکارییەکەت نێردراوە و چاوەڕێی قبووڵکردنی بەڕێوبەرە.',rejected:'داواکارییەکەت ڕەتکراوەتەوە. بۆ زانیاری زیاتر پەیوەندی بە بەڕێوبەرەوە بکە.',revoked:'ڕێگەپێدانی ئەم ئامێرە هەڵوەشێنراوەتەوە. تکایە پەیوەندی بە بەڕێوبەرەوە بکە.'};
+ showAccessGate(messages[result.status]||'تکایە ناوی سیانی خۆت بنووسە و داواکاری ڕێگەپێدان بنێرە.');
+ document.getElementById('accessRequestBtn').disabled=result.status==='pending'||result.status==='rejected'||result.status==='revoked';
+ document.getElementById('accessFullName').disabled=result.status==='pending'||result.status==='rejected'||result.status==='revoked';
+ return false;
+}
+async function submitDeviceAccessRequest(){
+ const name=document.getElementById('accessFullName').value.trim(),status=document.getElementById('accessRequestStatus'),button=document.getElementById('accessRequestBtn');
+ if(name.split(/\\s+/).filter(Boolean).length<3){status.textContent='تکایە ناوی سیانی تەواو بنووسە.';return;}
+ button.disabled=true;status.textContent='داواکارییەکەت دەنێردرێت...';
+ try{
+  const response=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',deviceId:getAccessDeviceId(),name})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'ناردنی داواکاری سەرکەوتوو نەبوو.');
+  if(result.status==='approved'&&result.accessToken){localStorage.setItem('etc_access_token',result.accessToken);authSession={access_token:result.accessToken};document.getElementById('accessGate').style.display='none';await connectSharedData();return;}
+  status.textContent='داواکارییەکەت بە سەرکەوتوویی نێردرا. چاوەڕێی قبووڵکردنی بەڕێوبەر بە.';
+ }catch(error){status.textContent=error.message||'هەڵەیەک ڕوویدا.';button.disabled=false;}
+}
+document.getElementById('accessRequestBtn')?.addEventListener('click',submitDeviceAccessRequest);
+document.getElementById('accessCheckBtn')?.addEventListener('click',()=>checkDeviceAccess().catch(e=>showAccessGate(e.message)));
+window.loadAccessUsers=async function(){
+ const host=document.getElementById('accessUsersList');if(!host||!isAdmin)return;
+ host.textContent='لیستەکە بار دەکرێت...';
+ try{
+  const token=sessionStorage.getItem('center_admin_token');
+  const response=await fetch('/api/access?list=1',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'وەرگرتنی لیست سەرکەوتوو نەبوو.');
+  const users=Array.isArray(result.users)?result.users:[];
+  if(!users.length){host.textContent='هیچ داواکارییەک یان بەکارهێنەرێکی تۆمارکراو نییە.';return;}
+  const order={pending:0,approved:1,rejected:2,revoked:3};
+  const labels={pending:'چاوەڕێی قبووڵکردن',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
+  host.innerHTML=users.sort((a,b)=>(order[a.status]??9)-(order[b.status]??9)).map(user=>{
+   const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'';
+   const actions=user.status==='pending'?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">قبووڵکردن</button> <button class="btn danger" data-access-action="reject" data-device="'+esc(user.deviceId)+'">ڕەتکردنەوە</button>':user.status==='approved'?'<button class="btn danger" data-access-action="revoke" data-device="'+esc(user.deviceId)+'">هەڵوەشاندنەوەی ڕێگەپێدان</button>':'';
+   return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(user.name)+'</b><div>'+labels[user.status]+'</div><small>'+date+'</small><div>'+actions+'</div></div>';
+  }).join('');
+ }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
+};
+document.getElementById('accessUsersRefresh')?.addEventListener('click',()=>window.loadAccessUsers?.());
+document.getElementById('accessUsersList')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-access-action]');if(!button||!isAdmin)return;
+ const action=button.dataset.accessAction,deviceId=button.dataset.device;
+ if(!confirm(action==='approve'?'ئایا دەتەوێت ئەم داواکارییە قبووڵ بکەیت؟':action==='reject'?'ئایا دڵنیایت لە ڕەتکردنەوەی ئەم داواکارییە؟':'ئایا دڵنیایت لە هەڵوەشاندنەوەی ڕێگەپێدانی ئەم بەکارهێنەرە؟'))return;
+ button.disabled=true;
+ try{
+  const response=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('center_admin_token')},body:JSON.stringify({action,deviceId})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'کردارەکە سەرکەوتوو نەبوو.');
+  await window.loadAccessUsers();
+ }catch(error){alert(error.message||'هەڵەیەک ڕوویدا.');button.disabled=false;}
+});
+
 async function initializeAuth(){
  const token=sessionStorage.getItem('center_admin_token');
- if(token){authSession={access_token:token};isAdmin=true;$('adminLoginBtn').style.display='none';$('logoutBtn').style.display='inline-block';$('etcCurrentRole').textContent='بەڕێوبەر';render();}
- await connectSharedData();
+ if(token){authSession={access_token:token};isAdmin=true;$('adminLoginBtn').style.display='none';$('logoutBtn').style.display='inline-block';$('etcCurrentRole').textContent='بەڕێوبەر';render();await connectSharedData();return;}
+ try{await checkDeviceAccess();}catch(error){showAccessGate(error.message||'پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.');}
 }
 $('logoutBtn').onclick=async()=>{if(syncBusy){alert('تکایە چاوەڕێ بکە؛ هاوبەشکردنی زانیارییەکان هێشتا لە کاردایە.');return;}const synced=await syncToServer();if(!synced){alert('چوونەدەرەوە ڕاگیرا؛ زانیارییەکان هێشتا لە مۆبایلەکەت پارێزراون. سەرەتا کێشەی هاوبەشکردن چارەسەر دەکەین.');return;}sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';$('authGate').style.display='none';render();await connectSharedData();};
 $('adminLoginBtn').onclick=()=>window.openAdminPinGate();
