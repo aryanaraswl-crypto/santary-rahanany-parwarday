@@ -827,6 +827,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <button type="button" class="etc-drawer-item" data-settings-page="backup"><span>💾</span><b>پاشەکەوتی داتا (Backup)</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>بەڕێوەبردنی بەکارهێنەران</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="about"><span>ℹ️</span><b>زانیارییەکانی سیستەم</b></button>
+    <div class="etc-admin-access"><button id="adminLoginBtn" type="button" class="etc-drawer-item" onclick="window.openAdminPinGate()">🔐 <b>چوونەژوورەوەی بەڕێوبەری سیستەم</b></button><button id="logoutBtn" type="button" class="etc-drawer-item" style="display:none">↩️ <b>چوونەدەرەوەی بەڕێوبەر</b></button></div>
   </div>
 </aside>
 <div id="etcBottomNav" class="etc-bottom-nav" aria-label="مینیۆی سەرەکی">
@@ -882,17 +883,11 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
         <h3 style="margin:0">داواکاری و ڕێگەپێدراوەکان</h3>
         <button type="button" class="btn" id="accessUsersRefresh" style="margin:0">نوێکردنەوە</button>
        </div>
-       <div id="accessUsersList" class="small" style="margin-top:10px">بۆ بینینی لیستەکە وەک بەڕێوبەر بچۆ ژوورەوە.</div>
+       <div id="accessUsersList" class="etc-users-list small" style="margin-top:10px">بۆ بینینی لیستەکە وەک بەڕێوبەر بچۆ ژوورەوە.</div>
       </div>
       <div class="etc-settings-stat"><span>ڕۆڵی ئەم چوونەژوورەوەیە</span><b id="etcCurrentRole">بەکارهێنەری ستاف</b></div>
       <p>بەڕێوبەر: زیادکردن و دەستکاریکردنی منداڵان، ڕێکخستنی ڕاهێنەران و بەڕێوەبردنی تۆمارەکان.</p>
       <p>ستاف: تۆمارکردنی هاتن و چوون و ئەو کارانەی ڕێگەپێدراون.</p>
-      <div class="panel" style="margin-top:12px;padding:14px">
-        <h3 style="margin:0 0 8px">دەستڕاگەیشتنی بەڕێوەبەر</h3>
-        <p class="small">بۆ چوونەژوورەوەی بەڕێوەبەر، PIN ـی تایبەت بنووسە.</p>
-        <button id="adminLoginBtn" type="button" class="btn primary" style="width:100%" onclick="window.openAdminPinGate()">چوونەژوورەوەی بەڕێوەبەری سیستەم</button>
-        <button id="logoutBtn" type="button" class="btn" style="display:none;width:100%;margin-top:8px">چوونەدەرەوە</button>
-      </div>
       <p class="small">بەڕێوبەر دەتوانێت داواکاریی بەکارهێنەری نوێ قبووڵ بکات یان ڕەتی بکاتەوە، ڕێگەپێدانی بەکارهێنەرێکی چالاک هەڵبوەشێنێتەوە و دووبارە چالاکی بکاتەوە. هەر بەکارهێنەرێک بە ناسنامەی ئەو ئامێرەی داواکارییەکەی ناردووە دەبەسترێتەوە.</p>
     </div>
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
@@ -1050,11 +1045,6 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
   const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
-   if(key==='users'&&!isAdmin){
-    alert('بەڕێوەبردنی بەکارهێنەران تەنها بۆ بەڕێوبەرە.');
-    window.openAdminPinGate?.();
-    return;
-   }
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
     const gate=document.getElementById('authGate');
@@ -1071,7 +1061,7 @@ body.dark-theme .etc-bottom-item.active{background:#263f59;color:#8dcaff}
    document.getElementById('etcBackupExcel').disabled=!admin;
    document.getElementById('etcBackupWord').disabled=!admin;
    document.getElementById('etcBackupStatus').textContent=admin?'ڕاپۆرتەکان بە Excel و هەڵسەنگاندنەکان بە Word دابگرە.':'تەنها بەڕێوبەر دەتوانێت پاشەکەوت دابگرێت.';
-   if(key==='data'){refreshStorageInfo();refreshDataProtection();} if(key==='users'&&admin)window.loadAccessUsers?.();
+   if(key==='data'){refreshStorageInfo();refreshDataProtection();} if(key==='users')window.loadAccessUsers?.();
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
   function closeSettingsPage(){detail.classList.remove('open');detail.setAttribute('aria-hidden','true');}
