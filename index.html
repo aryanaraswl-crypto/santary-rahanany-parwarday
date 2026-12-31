@@ -661,6 +661,9 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
   .etc-center-partner-logo{display:flex;justify-content:center;align-items:center;width:100%;padding:18px 12px 24px;margin:0 auto 8px;}
   .etc-center-partner-logo img{display:block;width:min(132px,38vw);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(20,75,110,.12);}
   body.dark-theme .etc-center-partner-logo img{box-shadow:0 3px 16px rgba(0,0,0,.28);}
+.etc-users-nav-icon{display:block;width:30px;height:30px;object-fit:contain}
+.etc-users-heading-icon{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-inline-end:7px}
+.etc-settings-sheet-head strong{display:flex;align-items:center;gap:5px}
 </style>
 </head>
 <body class="group-landing"><div id="authGate" style="position:fixed;inset:0;background:#f3f6fa;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto"><div class="panel" style="width:min(100%,420px);margin:0"><h2>چوونەژوورەوەی سەنتەر</h2><p class="small">PIN ـی بەڕێوەبەر بنووسە بۆ چوونەژوورەوە.</p><label for="adminPin">PIN ـی بەڕێوەبەر</label><input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="PIN"><button id="sendLoginLink" type="button" class="btn primary" style="width:100%" onclick="window.loginAdminWithPin(this)">چوونەژوورەوە</button><p id="loginStatus" class="small" aria-live="polite"></p></div></div>
@@ -844,7 +847,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
   <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
-  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon">👦🏻👧🏻</span><span>بەکارهێنەران</span></button>
+  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon"><img class="etc-users-nav-icon" src="/images/users-children-icon.svg?v=840" alt=""></span><span>بەکارهێنەران</span></button>
 </div>
 <div id="etcSettingsDetail" class="etc-settings-detail" aria-hidden="true">
   <section class="etc-settings-sheet">
@@ -898,7 +901,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 839</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 840</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1073,7 +1076,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    document.body.style.removeProperty('--etc-settings-lock-top');
    window.scrollTo(0,etcSettingsScrollY);
   }
-  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'👦🏻👧🏻 لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
@@ -1084,7 +1087,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    closeDrawer();
    detail.querySelectorAll('.etc-settings-page').forEach(page=>page.classList.add('hidden'));
    document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
-   detailTitle.textContent=pages[key];
+   if(key==='users'){detailTitle.innerHTML='<img class="etc-users-heading-icon" src="/images/users-children-icon.svg?v=840" alt=""> <span>لیستی بەکارهێنەران</span>';}else{detailTitle.textContent=pages[key];}
    detail.classList.toggle('etc-users-mode',key==='users');
    lockSettingsBackground();
    detail.classList.add('open');detail.setAttribute('aria-hidden','false');
