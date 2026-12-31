@@ -825,7 +825,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div class="etc-drawer-item etc-language-item"><span>🌐</span><b>زمانی کوردی</b><small>چالاکە</small></div>
     <button type="button" class="etc-drawer-item" data-settings-page="data"><span>🛡️</span><b>ناوەندی پاراستنی داتا</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="backup"><span>💾</span><b>پاشەکەوتی داتا (Backup)</b></button>
-    <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>بەڕێوەبردنی بەکارهێنەران</b></button>
+    <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>لیستی بەکارهێنەران</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="about"><span>ℹ️</span><b>زانیارییەکانی سیستەم</b></button>
     <div class="etc-admin-access"><button id="adminLoginBtn" type="button" class="etc-drawer-item" onclick="window.openAdminPinGate()">🔐 <b>چوونەژوورەوەی بەڕێوبەری سیستەم</b></button><button id="logoutBtn" type="button" class="etc-drawer-item" style="display:none">↩️ <b>چوونەدەرەوەی بەڕێوبەر</b></button></div>
   </div>
@@ -877,23 +877,20 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
       <p class="small">پاشەکەوتەکان بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە. هەر دوو جۆری فایل بە جیاواز دابەزێنرێن.</p>
     </div>
     <div id="etcSettingsUsers" class="etc-settings-page hidden">
-      <h2>👥 بەڕێوەبردنی بەکارهێنەران</h2>
+      <h2>👥 لیستی بەکارهێنەران</h2>
       <div class="panel" style="margin:12px 0;padding:14px">
        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <h3 style="margin:0">داواکاری و ڕێگەپێدراوەکان</h3>
+        <h3 style="margin:0">بەکارهێنەران</h3>
         <button type="button" class="btn" id="accessUsersRefresh" style="margin:0">نوێکردنەوە</button>
        </div>
        <div id="accessUsersList" class="etc-users-list small" style="margin-top:10px">ناوی سیانی هەموو ئەوانەی داوای بەکارهێنانی سیستەمیان کردووە لێرە دەردەکەوێت.</div>
       </div>
-      <div class="etc-settings-stat"><span>ڕۆڵی ئەم چوونەژوورەوەیە</span><b id="etcCurrentRole">بەکارهێنەری ستاف</b></div>
-      <p>بەڕێوبەر: زیادکردن و دەستکاریکردنی منداڵان، ڕێکخستنی ڕاهێنەران و بەڕێوەبردنی تۆمارەکان.</p>
-      <p>ستاف: تۆمارکردنی هاتن و چوون و ئەو کارانەی ڕێگەپێدراون.</p>
-      <p class="small">بەڕێوبەر دەتوانێت داواکاریی بەکارهێنەری نوێ قبووڵ بکات یان ڕەتی بکاتەوە، ڕێگەپێدانی بەکارهێنەرێکی چالاک هەڵبوەشێنێتەوە و دووبارە چالاکی بکاتەوە. هەر بەکارهێنەرێک بە ناسنامەی ئەو ئامێرەی داواکارییەکەی ناردووە دەبەسترێتەوە.</p>
+
     </div>
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 826</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 827</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1055,7 +1052,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
  window.addEventListener('load',updateThemeLabel,{once:true});
   const detail=document.getElementById('etcSettingsDetail');
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
-  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'بەڕێوەبردنی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
@@ -2091,18 +2088,25 @@ window.loadAccessUsers=async function(){
   const listHeaders={};if(isAdmin&&token)listHeaders.Authorization='Bearer '+token;
   const response=await fetch('/api/access?list=1',{headers:listHeaders,cache:'no-store'});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'وەرگرتنی لیست سەرکەوتوو نەبوو.');
-  const users=Array.isArray(result.users)?result.users:[];
-  users.sort((a,b)=>new Date(a.requestedAt||0)-new Date(b.requestedAt||0));
+  const rawUsers=Array.isArray(result.users)?result.users:[];
+  rawUsers.sort((a,b)=>new Date(a.requestedAt||0)-new Date(b.requestedAt||0));
+  const seenNames=new Set();
+  const users=rawUsers.filter(user=>{
+   const key=String(user.name||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+   if(!key||seenNames.has(key))return false;
+   seenNames.add(key);return true;
+  });
   const labels={pending:'چاوەڕێی ڕێگەپێدان',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
   const statusClass={pending:'pending',approved:'approved',rejected:'rejected',revoked:'revoked'};
-  const adminCard='<div class="etc-user-card etc-admin-card"><div class="etc-user-rank">—</div><div class="etc-user-main"><b>ئاریان علی ڕسوڵ</b><span class="etc-user-date">بەڕێوبەری سیستەم</span></div><span class="etc-admin-badge">ADMIN</span></div>';
   const userCards=users.map((user,index)=>{
    const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'—';
    const approved=user.status==='approved';
+   const isAdminName=String(user.name||'').trim().replace(/\\s+/g,' ')==='ئاریان علی ڕسوڵ';
+   const adminBadge=isAdminName?'<span class="etc-admin-badge '+(isAdmin?'active':'inactive')+'">ADMIN</span>':'';
    const toggle='<label class="etc-access-switch '+(isAdmin?'':'readonly')+'" title="'+(isAdmin?'تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت':'تەنها بینین')+'"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' '+(isAdmin?'':'disabled')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>';
-   return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+toggle+'</div>';
+   return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+adminBadge+toggle+'</div>';
   }).join('');
-  host.innerHTML=adminCard+(userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>');
+  host.innerHTML=userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>';
  }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
 };
 document.getElementById('accessUsersRefresh')?.addEventListener('click',()=>window.loadAccessUsers?.());
@@ -2348,6 +2352,9 @@ if ('serviceWorker' in navigator) {
 #etcSettingsDetail.etc-users-mode .etc-settings-sheet-head strong,
 #etcSettingsDetail.etc-users-mode #etcSettingsUsers h2,
 #etcSettingsDetail.etc-users-mode #etcSettingsUsers h3{color:#fff!important}
+#etcSettingsDetail.etc-users-mode #etcSettingsUsers h2{font-size:18px!important;margin:0 0 10px!important}
+.etc-admin-badge.active{background:#168653!important;color:#fff!important}
+.etc-admin-badge.inactive{background:#596273!important;color:#d4dbe5!important;opacity:.65}
 #etcSettingsDetail.etc-users-mode .etc-settings-sheet-head button,
 #etcSettingsDetail.etc-users-mode #accessUsersRefresh{
  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important
