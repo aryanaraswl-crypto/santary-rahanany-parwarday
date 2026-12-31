@@ -840,7 +840,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
   <button type="button" class="etc-bottom-item active" data-bottom-action="home" aria-current="page"><span class="etc-bottom-icon">⌂</span><span>سەرەکی</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="reports" aria-expanded="false"><span class="etc-bottom-icon">▤</span><span>ڕاپۆڕتەکان</span></button>
   <button type="button" class="etc-bottom-item" data-bottom-action="settings" aria-expanded="false"><span class="etc-bottom-icon">⚙</span><span>ڕێکخستن</span></button>
-  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon">👥</span><span>بەکارهێنەران</span></button>
+  <button type="button" class="etc-bottom-item" data-bottom-action="users" aria-label="بەکارهێنەران"><span class="etc-bottom-icon">👦🏻👧🏻</span><span>بەکارهێنەران</span></button>
 </div>
 <div id="etcSettingsDetail" class="etc-settings-detail" aria-hidden="true">
   <section class="etc-settings-sheet">
@@ -894,7 +894,7 @@ body.etc-settings-scroll-locked{position:fixed!important;top:var(--etc-settings-
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 835</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 836</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1069,7 +1069,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    document.body.style.removeProperty('--etc-settings-lock-top');
    window.scrollTo(0,etcSettingsScrollY);
   }
-  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'👥 لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'👦🏻👧🏻 لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
@@ -2387,7 +2387,8 @@ if ('serviceWorker' in navigator) {
  box-shadow:14px 0 42px rgba(0,0,0,.35)!important;
  backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
 }
-#etcSettingsDetail.etc-users-mode .etc-settings-sheet-head{border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:12px}
+#etcSettingsDetail.etc-users-mode #etcSettingsBack{display:none!important}
+ #etcSettingsDetail.etc-users-mode .etc-settings-sheet-head{border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:12px}
 #etcSettingsDetail.etc-users-mode .etc-settings-sheet-head strong,
 #etcSettingsDetail.etc-users-mode #etcSettingsUsers h2,
 #etcSettingsDetail.etc-users-mode #etcSettingsUsers h3{color:#fff!important}
