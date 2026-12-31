@@ -2078,34 +2078,55 @@ async function submitDeviceAccessRequest(){
 document.getElementById('accessRequestBtn')?.addEventListener('click',submitDeviceAccessRequest);
 document.getElementById('accessCheckBtn')?.addEventListener('click',()=>checkDeviceAccess().catch(e=>showAccessGate(e.message)));
 document.getElementById('accessAdminLoginBtn')?.addEventListener('click',()=>window.openAdminPinGate?.());
+const accessUsersCacheKey='etc_access_users_cache_v1';
+let accessUsersLoadPromise=null;
+function renderAccessUsers(host,rawUsers){
+ rawUsers.sort((a,b)=>new Date(a.requestedAt||0)-new Date(b.requestedAt||0));
+ const seenNames=new Set();
+ const users=rawUsers.filter(user=>{
+  const key=String(user.name||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+  if(!key||seenNames.has(key))return false;
+  seenNames.add(key);return true;
+ });
+ const labels={pending:'چاوەڕێی ڕێگەپێدان',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
+ const statusClass={pending:'pending',approved:'approved',rejected:'rejected',revoked:'revoked'};
+ const userCards=users.map((user,index)=>{
+  const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'—';
+  const approved=user.status==='approved';
+  const isAdminName=String(user.name||'').trim().replace(/\\s+/g,' ')==='ئاریان علی ڕسوڵ';
+  const adminBadge=isAdminName?'<span class="etc-admin-badge '+(isAdmin?'active':'inactive')+'">ADMIN</span>':'';
+  const toggle=isAdmin?'<label class="etc-access-switch" title="تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>':'';
+  return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+adminBadge+toggle+'</div>';
+ }).join('');
+ host.innerHTML=userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>';
+}
 window.loadAccessUsers=async function(){
  const host=document.getElementById('accessUsersList');if(!host)return;
- host.textContent='لیستەکە بار دەکرێت...';
+ if(accessUsersLoadPromise)return accessUsersLoadPromise;
+ const cacheKey=accessUsersCacheKey+(isAdmin?':admin':':public');
+ let hasCache=false;
  try{
-  const token=sessionStorage.getItem('center_admin_token');
-  const listHeaders={};if(isAdmin&&token)listHeaders.Authorization='Bearer '+token;
-  const response=await fetch('/api/access?list=1',{headers:listHeaders,cache:'no-store'});
-  const result=await response.json();if(!response.ok)throw new Error(result.error||'وەرگرتنی لیست سەرکەوتوو نەبوو.');
-  const rawUsers=Array.isArray(result.users)?result.users:[];
-  rawUsers.sort((a,b)=>new Date(a.requestedAt||0)-new Date(b.requestedAt||0));
-  const seenNames=new Set();
-  const users=rawUsers.filter(user=>{
-   const key=String(user.name||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
-   if(!key||seenNames.has(key))return false;
-   seenNames.add(key);return true;
-  });
-  const labels={pending:'چاوەڕێی ڕێگەپێدان',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
-  const statusClass={pending:'pending',approved:'approved',rejected:'rejected',revoked:'revoked'};
-  const userCards=users.map((user,index)=>{
-   const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'—';
-   const approved=user.status==='approved';
-   const isAdminName=String(user.name||'').trim().replace(/\\s+/g,' ')==='ئاریان علی ڕسوڵ';
-   const adminBadge=isAdminName?'<span class="etc-admin-badge '+(isAdmin?'active':'inactive')+'">ADMIN</span>':'';
-   const toggle=isAdmin?'<label class="etc-access-switch" title="تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>':'';
-   return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+adminBadge+toggle+'</div>';
-  }).join('');
-  host.innerHTML=userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>';
- }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
+  const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');
+  if(cached&&Array.isArray(cached.users)){
+   renderAccessUsers(host,cached.users);hasCache=true;
+  }
+ }catch(e){}
+ if(!hasCache)host.textContent='لیستەکە بار دەکرێت...';
+ accessUsersLoadPromise=(async()=>{
+  try{
+   const token=sessionStorage.getItem('center_admin_token');
+   const listHeaders={};if(isAdmin&&token)listHeaders.Authorization='Bearer '+token;
+   const response=await fetch('/api/access?list=1',{headers:listHeaders,cache:'no-store'});
+   const result=await response.json();if(!response.ok)throw new Error(result.error||'وەرگرتنی لیست سەرکەوتوو نەبوو.');
+   const users=Array.isArray(result.users)?result.users:[];
+   renderAccessUsers(host,users);
+   try{sessionStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),users}));}catch(e){}
+  }catch(error){
+   if(!hasCache)host.textContent=error.message||'وەرگرتنی لیست سەرکەوتوو نەبوو.';
+   else host.dataset.refreshError='1';
+  }finally{accessUsersLoadPromise=null;}
+ })();
+ return accessUsersLoadPromise;
 };
 
 document.getElementById('accessUsersList')?.addEventListener('change',async event=>{
