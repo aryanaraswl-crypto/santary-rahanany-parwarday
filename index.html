@@ -888,7 +888,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 830</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 831</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -2101,7 +2101,7 @@ window.loadAccessUsers=async function(){
    const approved=user.status==='approved';
    const isAdminName=String(user.name||'').trim().replace(/\\s+/g,' ')==='ئاریان علی ڕسوڵ';
    const adminBadge=isAdminName?'<span class="etc-admin-badge '+(isAdmin?'active':'inactive')+'">ADMIN</span>':'';
-   const toggle='<label class="etc-access-switch '+(isAdmin?'':'readonly')+'" title="'+(isAdmin?'تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت':'تەنها بینین')+'"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' '+(isAdmin?'':'disabled')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>';
+   const toggle=isAdmin?'<label class="etc-access-switch" title="تەنها بەڕێوبەر دەتوانێت ڕێگەپێدان بگۆڕێت"><input type="checkbox" role="switch" data-access-toggle data-device="'+esc(user.deviceId||'')+'" '+(approved?'checked':'')+' aria-label="ڕێگەپێدانی '+esc(user.name)+'"><span class="etc-switch-track"><i></i></span><small>'+(approved?'ON':'OFF')+'</small></label>':'';
    return '<div class="etc-user-card"><div class="etc-user-rank">'+(index+1)+'</div><div class="etc-user-main"><b>'+esc(user.name)+'</b><span class="etc-user-date">داواکاری: '+date+'</span></div><span class="etc-user-status '+(statusClass[user.status]||'')+'">'+(labels[user.status]||'نادیار')+'</span>'+adminBadge+toggle+'</div>';
   }).join('');
   host.innerHTML=userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>';
