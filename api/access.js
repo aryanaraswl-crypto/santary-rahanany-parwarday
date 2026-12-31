@@ -51,7 +51,7 @@ export default async function handler(req,res){
     if(existing.status==='approved')return res.status(200).json({status:'approved',accessToken:issueDeviceToken(deviceId,APP_AUTH_SECRET)});
     return res.status(200).json({status:existing.status});
    }
-   if(users.some(item=>item.status==='approved'&&norm(item.name)===norm(name)))return res.status(409).json({error:'ئەم ناوە پێشتر لە ئامێرێکی تر ڕێگەپێدراوە. تکایە پەیوەندی بە بەڕێوبەرەوە بکە.'});
+   if(users.some(item=>['pending','approved'].includes(item.status)&&norm(item.name)===norm(name)))return res.status(409).json({error:'ئەم ناوە پێشتر لە ئامێرێکی تر ڕێگەپێدراوە. تکایە پەیوەندی بە بەڕێوبەرەوە بکە.'});
    if(users.length>=1000)return res.status(413).json({error:'ژمارەی بەکارهێنەران لە سنووری دیاریکراو زیاترە.'});
    users.push({deviceId,name,status:'pending',requestedAt:new Date().toISOString()});
    data.accessUsers=users;await writeData(data);
