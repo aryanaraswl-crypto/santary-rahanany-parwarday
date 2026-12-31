@@ -1348,7 +1348,7 @@ async function connectSharedData(){
   if(!info.configured) throw new Error('not configured');
   const readHeaders={};if(authSession)readHeaders.Authorization='Bearer '+authSession.access_token;
   const response=await fetch('/api/data',{headers:readHeaders,cache:'no-store'});
-  if(response.status===401){sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';render();$('syncStatus').textContent='PIN ـی بەڕێوەبەر دووبارە بنووسە.';return}
+  if(response.status===401||response.status===403){sessionStorage.removeItem('center_admin_token');localStorage.removeItem('etc_access_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';render();showAccessGate('ڕێگەپێدانی ئەم ئامێرە چالاک نییە. تکایە پەیوەندی بە بەڕێوبەرەوە بکە.');$('syncStatus').textContent='ڕێگەپێدان چالاک نییە.';return}
   if(!response.ok) throw new Error('read');
   const result=await response.json();
   if(result.data && Array.isArray(result.data.children) && Array.isArray(result.data.records)){
