@@ -1,17 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<circle cx="64" cy="64" r="61" fill="#e8f7fc" stroke="#159dcc" stroke-width="4"/>
-<circle cx="43" cy="46" r="17" fill="#f4c39d"/>
-<path d="M25 45c1-18 13-26 25-22 8 3 13 10 12 20-7-5-13-9-20-8-6 1-11 5-17 10z" fill="#263e58"/>
-<path d="M18 104c1-22 10-34 25-34s25 12 26 34" fill="#168fbd"/>
-<path d="M78 44c0-16 10-26 23-26s23 10 23 26v18c0 20-10 33-23 33S78 82 78 62z" fill="#159dcc"/>
-<path d="M72 52c0-23 12-37 29-37 17 0 28 13 28 34-7-8-17-12-28-12-10 0-20 5-29 15z" fill="#087da9"/>
-<path d="M76 48c7-10 16-15 27-15 10 0 20 5 27 15v18c0 25-13 40-29 40S72 91 72 66V53z" fill="#159dcc"/>
-<ellipse cx="101" cy="65" rx="14" ry="18" fill="#f4c39d"/>
-<path d="M76 52c7-11 16-17 27-17 12 0 21 6 27 17v15c-7-8-15-12-27-12-11 0-20 4-27 12z" fill="#087da9"/>
-<path d="M66 105c2-18 13-28 35-28 20 0 29 10 31 28" fill="#087da9"/>
-<path d="M35 53q7 5 14 0" fill="none" stroke="#754b3a" stroke-width="2" stroke-linecap="round"/>
-<circle cx="38" cy="46" r="2" fill="#263e58"/><circle cx="52" cy="46" r="2" fill="#263e58"/>
-<path d="M94 68q7 5 14 0" fill="none" stroke="#754b3a" stroke-width="2" stroke-linecap="round"/>
-<circle cx="96" cy="61" r="2" fill="#263e58"/><circle cx="108" cy="61" r="2" fill="#263e58"/>
-<path d="M36 60q7 6 14 0M94 75q7 6 14 0" fill="none" stroke="#a85f55" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="User identification card">
+  <circle cx="64" cy="64" r="61" fill="#e8f7fc" stroke="#159dcc" stroke-width="4"/>
+  <rect x="22" y="31" width="84" height="66" rx="11" fill="#ffffff" stroke="#087da9" stroke-width="5"/>
+  <circle cx="48" cy="55" r="11" fill="#159dcc"/>
+  <path d="M31 83c1-12 7-19 17-19s16 7 17 19" fill="#159dcc"/>
+  <path d="M75 51h19M75 63h19M75 75h13" fill="none" stroke="#087da9" stroke-width="5" stroke-linecap="round"/>
 </svg>
