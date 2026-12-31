@@ -2089,7 +2089,7 @@ window.loadAccessUsers=async function(){
   const labels={pending:'چاوەڕێی قبووڵکردن',approved:'ڕێگەپێدراو',rejected:'ڕەتکراوەتەوە',revoked:'ڕێگەپێدان هەڵوەشێنراوەتەوە'};
   host.innerHTML=users.sort((a,b)=>(order[a.status]??9)-(order[b.status]??9)).map(user=>{
    const date=user.requestedAt?new Date(user.requestedAt).toLocaleDateString('ckb-IQ'):'';
-   const actions=user.status==='pending'?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">قبووڵکردن</button> <button class="btn danger" data-access-action="reject" data-device="'+esc(user.deviceId)+'">ڕەتکردنەوە</button>':user.status==='approved'?'<button class="btn danger" data-access-action="revoke" data-device="'+esc(user.deviceId)+'">هەڵوەشاندنەوەی ڕێگەپێدان</button>':'';
+   const actions=user.status==='pending'?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">قبووڵکردن</button> <button class="btn danger" data-access-action="reject" data-device="'+esc(user.deviceId)+'">ڕەتکردنەوە</button>':user.status==='approved'?'<button class="btn danger" data-access-action="revoke" data-device="'+esc(user.deviceId)+'">هەڵوەشاندنەوەی ڕێگەپێدان</button>':(user.status==='revoked'||user.status==='rejected')?'<button class="btn success" data-access-action="approve" data-device="'+esc(user.deviceId)+'">چالاککردنەوەی ڕێگەپێدان</button>':'';
    return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(user.name)+'</b><div>'+labels[user.status]+'</div><small>'+date+'</small><div>'+actions+'</div></div>';
   }).join('');
  }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
