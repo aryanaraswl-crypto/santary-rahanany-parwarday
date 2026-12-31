@@ -888,7 +888,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 832</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 833</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1050,6 +1050,19 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
  window.addEventListener('load',updateThemeLabel,{once:true});
   const detail=document.getElementById('etcSettingsDetail');
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
+  let etcSettingsScrollY=0;
+  function lockSettingsBackground(){
+   if(document.body.classList.contains('etc-settings-scroll-locked'))return;
+   etcSettingsScrollY=window.scrollY||window.pageYOffset||0;
+   document.body.style.setProperty('--etc-settings-lock-top',(-etcSettingsScrollY)+'px');
+   document.body.classList.add('etc-settings-scroll-locked');
+  }
+  function unlockSettingsBackground(){
+   if(!document.body.classList.contains('etc-settings-scroll-locked'))return;
+   document.body.classList.remove('etc-settings-scroll-locked');
+   document.body.style.removeProperty('--etc-settings-lock-top');
+   window.scrollTo(0,etcSettingsScrollY);
+  }
   const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'👥 لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
@@ -1063,6 +1076,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    document.getElementById('etcSettings'+key[0].toUpperCase()+key.slice(1)).classList.remove('hidden');
    detailTitle.textContent=pages[key];
    detail.classList.toggle('etc-users-mode',key==='users');
+   lockSettingsBackground();
    detail.classList.add('open');detail.setAttribute('aria-hidden','false');
    const admin=!!isAdmin;
    document.getElementById('etcCurrentRole').textContent=admin?'بەڕێوبەر':'بەکارهێنەری ستاف';
@@ -1072,7 +1086,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
    if(key==='data'){refreshStorageInfo();refreshDataProtection();} if(key==='users')window.loadAccessUsers?.();
   }
   document.querySelectorAll('[data-settings-page]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsPage)));
-  function closeSettingsPage(){detail.classList.remove('open','etc-users-mode');detail.setAttribute('aria-hidden','true');}
+  function closeSettingsPage(){detail.classList.remove('open','etc-users-mode');detail.setAttribute('aria-hidden','true');unlockSettingsBackground();}
   document.getElementById('etcSettingsBack').addEventListener('click',()=>{closeSettingsPage();bottom.querySelector('[data-bottom-action="settings"]').click();});
   document.getElementById('etcSettingsDetailClose').addEventListener('click',closeSettingsPage);
   detail.addEventListener('click',event=>{if(event.target===detail&&detail.classList.contains('open'))closeSettingsPage();});
