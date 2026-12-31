@@ -1,4 +1,4 @@
-import { isAdminRequest } from '../lib/admin-auth.js';
+import { isAdminRequest, verifyDeviceToken } from '../lib/admin-auth.js';
 
 const emptyWeeklyGroups = () => Array.from({length:10},(_,i)=>({
   id:i+1, teacher:'', days:{sun:[],mon:[],tue:[],wed:[],thu:[]}
@@ -39,8 +39,9 @@ export default async function handler(req, res) {
   const headers={apikey:SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json'};
   const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
   const isAdmin=isAdminRequest(req);
-  if(token && !isAdmin)
-    return res.status(401).json({error:'Administrator session is invalid or expired.'});
+  const deviceId=isAdmin?null:verifyDeviceToken(token,process.env.APP_AUTH_SECRET);
+  if(!isAdmin && !deviceId)
+    return res.status(401).json({error:'Device access is missing or expired.'});
 
   try {
     if(req.method==='GET') {
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
       if(!response.ok) throw new Error('Database read failed');
       const rows=await response.json();
       const data=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[],evaluationControls:emptyEvaluationControls()};
+      if(!isAdmin && !(Array.isArray(data.accessUsers)&&data.accessUsers.some(user=>user.deviceId===deviceId&&user.status==='approved')))
+        return res.status(403).json({error:'ئەم ئامێرە ڕێگەپێدانی چالاکی نییە.'});
       if(!Array.isArray(data.evaluationRecords)) data.evaluationRecords=[];
       if(!validEvaluationControls(data.evaluationControls)) data.evaluationControls=emptyEvaluationControls();
       if(!Array.isArray(data.weeklyGroups)) data.weeklyGroups=emptyWeeklyGroups();
@@ -61,6 +64,8 @@ export default async function handler(req, res) {
     if(!read.ok) throw new Error('Database read failed');
     const rows=await read.json();
     const current=rows[0]?.data??{children:[],records:[],deletedChildIds:[],teachersByRoom:{},weeklyGroups:emptyWeeklyGroups(),naturalTrainers:emptyNaturalTrainers(),naturalSchedule:emptyNaturalSchedule(),evaluationRecords:[],evaluationControls:emptyEvaluationControls()};
+    if(!isAdmin && !(Array.isArray(current.accessUsers)&&current.accessUsers.some(user=>user.deviceId===deviceId&&user.status==='approved')))
+      return res.status(403).json({error:'ڕێگەپێدانی ئەم ئامێرە هەڵوەشێنراوەتەوە.'});
     if(!Array.isArray(current.evaluationRecords)) current.evaluationRecords=[];
     if(!validEvaluationControls(current.evaluationControls)) current.evaluationControls=emptyEvaluationControls();
     if(!Array.isArray(current.weeklyGroups)) current.weeklyGroups=emptyWeeklyGroups();
