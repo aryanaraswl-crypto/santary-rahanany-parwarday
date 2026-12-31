@@ -825,7 +825,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div class="etc-drawer-item etc-language-item"><span>🌐</span><b>زمانی کوردی</b><small>چالاکە</small></div>
     <button type="button" class="etc-drawer-item" data-settings-page="data"><span>🛡️</span><b>ناوەندی پاراستنی داتا</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="backup"><span>💾</span><b>پاشەکەوتی داتا (Backup)</b></button>
-    <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>لیستی بەکارهێنەران</b></button>
+    <button type="button" class="etc-drawer-item" data-settings-page="users"><span>👥</span><b>لیست</b></button>
     <button type="button" class="etc-drawer-item" data-settings-page="about"><span>ℹ️</span><b>زانیارییەکانی سیستەم</b></button>
     <div class="etc-admin-access"><button id="adminLoginBtn" type="button" class="etc-drawer-item" onclick="window.openAdminPinGate()">🔐 <b>چوونەژوورەوەی بەڕێوبەری سیستەم</b></button><button id="logoutBtn" type="button" class="etc-drawer-item" style="display:none">↩️ <b>چوونەدەرەوەی بەڕێوبەر</b></button></div>
   </div>
@@ -877,11 +877,10 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
       <p class="small">پاشەکەوتەکان بە پارێزراوی لە شوێنێکی دەرەوەی ئامێرەکەت هەڵبگرە. هەر دوو جۆری فایل بە جیاواز دابەزێنرێن.</p>
     </div>
     <div id="etcSettingsUsers" class="etc-settings-page hidden">
-      <h2>👥 لیستی بەکارهێنەران</h2>
+      <h2>👥 لیست</h2>
       <div class="panel" style="margin:12px 0;padding:14px">
        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <h3 style="margin:0">بەکارهێنەران</h3>
-        <button type="button" class="btn" id="accessUsersRefresh" style="margin:0">نوێکردنەوە</button>
        </div>
        <div id="accessUsersList" class="etc-users-list small" style="margin-top:10px">ناوی سیانی هەموو ئەوانەی داوای بەکارهێنانی سیستەمیان کردووە لێرە دەردەکەوێت.</div>
       </div>
@@ -890,7 +889,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
     <div id="etcSettingsAbout" class="etc-settings-page hidden">
       <h2>ℹ️ زانیارییەکانی سیستەم</h2>
       <div class="etc-settings-stat"><span>ناوی سیستەم</span><b>ETC</b></div>
-      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 827</b></div>
+      <div class="etc-settings-stat"><span>وەشان</span><b>PWA 828</b></div>
       <div class="etc-settings-stat"><span>ناوەند</span><b>سەنتەری ڕاهێنانی پەروەردەیی</b></div>
       <div class="etc-settings-stat"><span>دروستکەر</span><b>ئاریان علی ڕسوڵ</b></div>
     </div>
@@ -1052,7 +1051,7 @@ body.dark-theme .etc-user-card{background:#26374b;border-color:#40536b}body.dark
  window.addEventListener('load',updateThemeLabel,{once:true});
   const detail=document.getElementById('etcSettingsDetail');
   const detailTitle=document.getElementById('etcSettingsDetailTitle');
-  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'لیستی بەکارهێنەران',about:'زانیارییەکانی سیستەم'};
+  const pages={data:'ناوەندی پاراستنی داتا',backup:'پاشەکەوتی داتا (Backup)',users:'لیست',about:'زانیارییەکانی سیستەم'};
   function openSettingsPage(key){
    if(key==='data'&&!isAdmin){
     alert('ناوەندی پاراستنی داتا تەنها بۆ بەڕێوبەرە. تکایە وەک بەڕێوبەر بچۆ ژوورەوە.');
@@ -2109,7 +2108,7 @@ window.loadAccessUsers=async function(){
   host.innerHTML=userCards||'<p class="small">هێشتا هیچ بەکارهێنەرێک داواکاری نەکردووە.</p>';
  }catch(error){host.textContent=error.message||'هەڵەیەک ڕوویدا.';}
 };
-document.getElementById('accessUsersRefresh')?.addEventListener('click',()=>window.loadAccessUsers?.());
+
 document.getElementById('accessUsersList')?.addEventListener('change',async event=>{
  const toggle=event.target.closest('[data-access-toggle]');if(!toggle)return;
  if(!isAdmin){toggle.checked=!toggle.checked;return;}
@@ -2132,7 +2131,7 @@ async function initializeAuth(){
 }
 $('logoutBtn').onclick=async()=>{if(syncBusy){alert('تکایە چاوەڕێ بکە؛ هاوبەشکردنی زانیارییەکان هێشتا لە کاردایە.');return;}const synced=await syncToServer();if(!synced){alert('چوونەدەرەوە ڕاگیرا؛ زانیارییەکان هێشتا لە مۆبایلەکەت پارێزراون. سەرەتا کێشەی هاوبەشکردن چارەسەر دەکەین.');return;}sessionStorage.removeItem('center_admin_token');authSession=null;isAdmin=false;$('logoutBtn').style.display='none';$('adminLoginBtn').style.display='block';$('etcCurrentRole').textContent='بەکارهێنەری ستاف';$('authGate').style.display='none';render();await connectSharedData();};
 $('adminLoginBtn').onclick=()=>window.openAdminPinGate();
-initializeAuth();
+initializeAuth().finally(()=>window.loadAccessUsers?.());
 </script>
 
 <script>
