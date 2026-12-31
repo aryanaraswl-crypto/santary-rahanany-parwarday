@@ -663,6 +663,7 @@ body.dark-theme #evaluationWorkspace .eval-key{background:#253449;border-color:#
   <button id="accessRequestBtn" type="button" class="btn primary" style="width:100%">ناردنی داواکاری ڕێگەپێدان</button>
   <p id="accessRequestStatus" class="small" aria-live="polite"></p>
   <button id="accessCheckBtn" type="button" class="btn" style="width:100%">پشکنینەوەی دۆخی داواکاری</button>
+  <button id="accessAdminLoginBtn" type="button" class="btn" style="width:100%">چوونەژوورەوەی بەڕێوبەری سیستەم</button>
  </div>
 </div>
 <header><button id="themeToggle" type="button" aria-label="گۆڕینی دۆخی ڕووناکی و تاریکی" title="گۆڕینی دۆخی ڕووناکی و تاریکی">🌙</button><button id="refreshPage" type="button" aria-label="نوێکردنەوەی پەڕە" title="نوێکردنەوەی پەڕە">🔄</button><h1>سەنتەری ڕاهێنانی پەروەردەیی</h1><p>سیستەمی تۆمارکردنی هاتن و چوونی منداڵان</p><p id="syncStatus" class="small" style="color:white">هاوبەشی ئۆنلاین: پشکنین...</p></header>
@@ -1247,6 +1248,7 @@ window.loginAdminWithPin = async function(btn) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'چوونەژوورەوە سەرکەوتوو نەبوو.');
     sessionStorage.setItem('center_admin_token', result.token);
+    document.getElementById('accessGate').style.display = 'none';
     authSession = {access_token:result.token};
     isAdmin = true;
     document.getElementById('adminPin').value = '';
@@ -2061,7 +2063,7 @@ async function checkDeviceAccess(){
 }
 async function submitDeviceAccessRequest(){
  const name=document.getElementById('accessFullName').value.trim(),status=document.getElementById('accessRequestStatus'),button=document.getElementById('accessRequestBtn');
- if(name.split(/\\s+/).filter(Boolean).length<3){status.textContent='تکایە ناوی سیانی تەواو بنووسە.';return;}
+ if(name.split(/\s+/).filter(Boolean).length<3){status.textContent='تکایە ناوی سیانی تەواو بنووسە.';return;}
  button.disabled=true;status.textContent='داواکارییەکەت دەنێردرێت...';
  try{
   const response=await fetch('/api/access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',deviceId:getAccessDeviceId(),name})});
@@ -2073,6 +2075,7 @@ async function submitDeviceAccessRequest(){
 }
 document.getElementById('accessRequestBtn')?.addEventListener('click',submitDeviceAccessRequest);
 document.getElementById('accessCheckBtn')?.addEventListener('click',()=>checkDeviceAccess().catch(e=>showAccessGate(e.message)));
+document.getElementById('accessAdminLoginBtn')?.addEventListener('click',()=>window.openAdminPinGate?.());
 window.loadAccessUsers=async function(){
  const host=document.getElementById('accessUsersList');if(!host||!isAdmin)return;
  host.textContent='لیستەکە بار دەکرێت...';
