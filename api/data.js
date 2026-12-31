@@ -94,7 +94,7 @@ export default async function handler(req, res) {
       if(!validNaturalSchedule(naturalSchedule))
         return res.status(400).json({error:'Invalid natural therapy schedule.'});
       next={children:body.children,records:body.records,deletedChildIds:body.deletedChildIds||[],
-        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords,evaluationControls,
+        teachersByRoom:body.teachersByRoom||current.teachersByRoom||{},weeklyGroups,naturalTrainers,naturalSchedule,evaluationRecords,evaluationControls,accessUsers:Array.isArray(current.accessUsers)?current.accessUsers:[],
         ...(current.historyPurgeAt?{historyPurgeAt:current.historyPurgeAt}:{})};
     } else {
       if(!body||!Array.isArray(body.records)||
